@@ -32,7 +32,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <com.kunzisoft.keepass.view.ToolbarSpecial
+        <xyz.frentzel.custodian.view.ToolbarSpecial
             android:id="@+id/special_mode_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -113,7 +113,7 @@
                 android:background="?android:attr/windowBackground"
                 android:layout_below="@+id/toolbar" />
 
-            <com.kunzisoft.keepass.view.AddNodeButtonView
+            <xyz.frentzel.custodian.view.AddNodeButtonView
                 android:id="@+id/add_node_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -136,7 +136,7 @@
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner">
 
-            <com.kunzisoft.keepass.view.ToolbarAction
+            <xyz.frentzel.custodian.view.ToolbarAction
                 android:id="@+id/toolbar_action"
                 android:layout_width="match_parent"
                 android:layout_height="64dp"
@@ -171,7 +171,7 @@
             android:layout_height="match_parent"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <com.kunzisoft.keepass.view.NavigationDatabaseView
+    <xyz.frentzel.custodian.view.NavigationDatabaseView
         android:id="@+id/database_nav_view"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"

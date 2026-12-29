@@ -50,7 +50,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:name="com.kunzisoft.keepass.app.App"
+        android:name="xyz.frentzel.custodian.app.App"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/backup_rules"
         android:largeHeap="true"
@@ -60,7 +60,7 @@
         tools:targetApi="s"
         tools:ignore="CredentialDependency">
         <activity
-            android:name="com.kunzisoft.keepass.activities.FileDatabaseSelectActivity"
+            android:name="xyz.frentzel.custodian.activities.FileDatabaseSelectActivity"
             android:launchMode="singleTop"
             android:exported="true"
             android:configChanges="keyboardHidden"
@@ -71,7 +71,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.kunzisoft.keepass.activities.MainCredentialActivity"
+            android:name="xyz.frentzel.custodian.activities.MainCredentialActivity"
             android:exported="true"
             android:configChanges="keyboardHidden"
             android:windowSoftInputMode="adjustResize|stateUnchanged">
@@ -130,13 +130,13 @@
         </activity>
         <!-- Main Activity -->
         <activity
-            android:name="com.kunzisoft.keepass.activities.GroupActivity"
+            android:name="xyz.frentzel.custodian.activities.GroupActivity"
             android:exported="false"
             android:configChanges="keyboardHidden"
             android:windowSoftInputMode="adjustResize">
             <meta-data
                 android:name="android.app.default_searchable"
-                android:value="com.kunzisoft.keepass.search.SearchResults"
+                android:value="xyz.frentzel.custodian.search.SearchResults"
                 android:exported="false"/>
             <intent-filter>
                 <action android:name="android.intent.action.SEARCH" />
@@ -147,56 +147,56 @@
                 android:resource="@xml/searchable" />
         </activity>
         <activity
-            android:name="com.kunzisoft.keepass.activities.EntryActivity"
+            android:name="xyz.frentzel.custodian.activities.EntryActivity"
             android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
-            android:name="com.kunzisoft.keepass.activities.IconPickerActivity"
+            android:name="xyz.frentzel.custodian.activities.IconPickerActivity"
             android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
-            android:name="com.kunzisoft.keepass.activities.KeyGeneratorActivity"
+            android:name="xyz.frentzel.custodian.activities.KeyGeneratorActivity"
             android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
-            android:name="com.kunzisoft.keepass.activities.ImageViewerActivity"
+            android:name="xyz.frentzel.custodian.activities.ImageViewerActivity"
             android:exported="false"
             android:configChanges="keyboardHidden" />
         <activity
-            android:name="com.kunzisoft.keepass.activities.EntryEditActivity"
+            android:name="xyz.frentzel.custodian.activities.EntryEditActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <!-- About and Settings -->
         <activity
-            android:name="com.kunzisoft.keepass.activities.AboutActivity"
+            android:name="xyz.frentzel.custodian.activities.AboutActivity"
             android:exported="false"
             android:launchMode="singleTask"
             android:label="@string/about" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.SettingsActivity"
+            android:name="xyz.frentzel.custodian.settings.SettingsActivity"
             android:exported="false" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity"
+            android:name="xyz.frentzel.custodian.settings.DeviceUnlockSettingsActivity"
             android:exported="false" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.AutofillSettingsActivity"
+            android:name="xyz.frentzel.custodian.settings.AutofillSettingsActivity"
             android:exported="false"
             tools:targetApi="26" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.PasskeysSettingsActivity"
+            android:name="xyz.frentzel.custodian.settings.PasskeysSettingsActivity"
             android:exported="false"
             tools:targetApi="34" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.AppearanceSettingsActivity"
+            android:name="xyz.frentzel.custodian.settings.AppearanceSettingsActivity"
             android:exported="false" />
         <activity
-            android:name="com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity"
+            android:name="xyz.frentzel.custodian.credentialprovider.activity.AutofillLauncherActivity"
             android:theme="@style/Theme.Transparent"
             android:configChanges="keyboardHidden"
             android:exported="false"
             android:excludeFromRecents="true" />
         <activity
-            android:name="com.kunzisoft.keepass.credentialprovider.activity.EntrySelectionLauncherActivity"
+            android:name="xyz.frentzel.custodian.credentialprovider.activity.EntrySelectionLauncherActivity"
             android:theme="@style/Theme.Transparent"
             android:launchMode="singleInstance"
             android:exported="true"
@@ -216,42 +216,42 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.kunzisoft.keepass.credentialprovider.activity.PasswordLauncherActivity"
+            android:name="xyz.frentzel.custodian.credentialprovider.activity.PasswordLauncherActivity"
             android:theme="@style/Theme.Transparent"
             android:configChanges="keyboardHidden"
             android:exported="false"
             android:excludeFromRecents="true"
             tools:targetApi="upside_down_cake" />
         <activity
-            android:name="com.kunzisoft.keepass.credentialprovider.activity.PasskeyLauncherActivity"
+            android:name="xyz.frentzel.custodian.credentialprovider.activity.PasskeyLauncherActivity"
             android:theme="@style/Theme.Transparent"
             android:configChanges="keyboardHidden"
             android:exported="false"
             android:excludeFromRecents="true"
             tools:targetApi="upside_down_cake" />
         <service
-            android:name="com.kunzisoft.keepass.services.DatabaseTaskNotificationService"
+            android:name="xyz.frentzel.custodian.services.DatabaseTaskNotificationService"
             android:foregroundServiceType="dataSync"
             android:enabled="true"
             android:exported="false" />
         <service
-            android:name="com.kunzisoft.keepass.services.AttachmentFileNotificationService"
+            android:name="xyz.frentzel.custodian.services.AttachmentFileNotificationService"
             android:foregroundServiceType="dataSync"
             android:enabled="true"
             android:exported="false" />
         <service
-            android:name="com.kunzisoft.keepass.services.ClipboardEntryNotificationService"
+            android:name="xyz.frentzel.custodian.services.ClipboardEntryNotificationService"
             android:foregroundServiceType="specialUse"
             android:enabled="true"
             android:exported="false" />
         <service
-            android:name="com.kunzisoft.keepass.services.DeviceUnlockNotificationService"
+            android:name="xyz.frentzel.custodian.services.DeviceUnlockNotificationService"
             android:foregroundServiceType="specialUse"
             android:enabled="true"
             android:exported="false" />
         <!-- Receiver for Autofill -->
         <service
-            android:name="com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService"
+            android:name="xyz.frentzel.custodian.credentialprovider.autofill.KeeAutofillService"
             android:label="@string/app_name"
             android:exported="true"
             android:permission="android.permission.BIND_AUTOFILL_SERVICE">
@@ -263,7 +263,7 @@
             </intent-filter>
         </service>
         <service
-            android:name="com.kunzisoft.keepass.credentialprovider.passkey.PasskeyProviderService"
+            android:name="xyz.frentzel.custodian.credentialprovider.passkey.PasskeyProviderService"
             android:enabled="true"
             android:exported="true"
             android:label="@string/credential_provider_service_name"

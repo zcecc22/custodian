@@ -20,7 +20,7 @@ val releaseVersionCode: Int =
     } ?: 1
 
 android {
-    namespace = "com.kunzisoft.keepass"
+    namespace = "xyz.frentzel.custodian"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

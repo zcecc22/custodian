@@ -14,7 +14,7 @@
         errorLine1="                        this.searchQuery = searchQuery.trim { it &lt;= &apos; &apos; }"
         errorLine2="                                                            ~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/viewmodels/SearchViewModel.kt"
+            file="src/main/java/xyz/frentzel/custodian/viewmodels/SearchViewModel.kt"
             line="197"
             column="61"/>
     </issue>
@@ -25,7 +25,7 @@
         errorLine1="        setContentView(layoutInflater.inflate(R.layout.activity_group, null))"
         errorLine2="                                                                       ~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
             line="283"
             column="72"/>
     </issue>
@@ -36,7 +36,7 @@
         errorLine1="            rootView = inflater.inflate(R.layout.fragment_set_main_credential, null)"
         errorLine2="                                                                               ~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetMainCredentialDialogFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/dialogs/SetMainCredentialDialogFragment.kt"
             line="167"
             column="80"/>
     </issue>
@@ -47,7 +47,7 @@
         errorLine1="                    if (innerView is ActionMenuItemView) {"
         errorLine2="                                     ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/view/ViewUtil.kt"
+            file="src/main/java/xyz/frentzel/custodian/view/ViewUtil.kt"
             line="345"
             column="38"/>
     </issue>
@@ -211,7 +211,7 @@
         errorLine1="        notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/settings/preferencedialogfragment/adapter/AutofillBlocklistAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/settings/preferencedialogfragment/adapter/AutofillBlocklistAdapter.kt"
             line="59"
             column="9"/>
     </issue>
@@ -222,7 +222,7 @@
         errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/settings/preferencedialogfragment/adapter/AutofillBlocklistAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/settings/preferencedialogfragment/adapter/AutofillBlocklistAdapter.kt"
             line="66"
             column="13"/>
     </issue>
@@ -233,7 +233,7 @@
         errorLine1="        historyAdapter?.notifyDataSetChanged()"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/fragments/EntryHistoryFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/fragments/EntryHistoryFragment.kt"
             line="77"
             column="9"/>
     </issue>
@@ -244,7 +244,7 @@
         errorLine1="            iconPickerAdapter.notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/fragments/IconFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/fragments/IconFragment.kt"
             line="82"
             column="13"/>
     </issue>
@@ -255,7 +255,7 @@
         errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/settings/preferencedialogfragment/adapter/ListRadioItemAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/settings/preferencedialogfragment/adapter/ListRadioItemAdapter.kt"
             line="71"
             column="13"/>
     </issue>
@@ -288,7 +288,7 @@
         errorLine1="                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {"
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
             line="1326"
             column="49"/>
     </issue>
@@ -299,7 +299,7 @@
         errorLine1="                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {"
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
             line="1349"
             column="49"/>
     </issue>
@@ -1012,7 +1012,7 @@
         errorLine1="        get() = visibility == View.VISIBLE"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/view/AddNodeButtonView.kt"
+            file="src/main/java/xyz/frentzel/custodian/view/AddNodeButtonView.kt"
             line="63"
             column="17"/>
     </issue>
@@ -1023,7 +1023,7 @@
         errorLine1="               if (view.visibility == View.VISIBLE) {"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/view/AddNodeButtonView.kt"
+            file="src/main/java/xyz/frentzel/custodian/view/AddNodeButtonView.kt"
             line="305"
             column="20"/>
     </issue>
@@ -1034,7 +1034,7 @@
         errorLine1="        val typedArray: TypedArray = context.obtainStyledAttributes("
         errorLine2="                                     ^">
         <location
-            file="src/main/java/com/kunzisoft/keepass/adapters/EntryAttachmentsItemsAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/adapters/EntryAttachmentsItemsAdapter.kt"
             line="103"
             column="38"/>
     </issue>
@@ -1045,7 +1045,7 @@
         errorLine1="                    if (containerSectionView.childCount == 0) {"
         errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/view/SectionView.kt"
+            file="src/main/java/xyz/frentzel/custodian/view/SectionView.kt"
             line="69"
             column="25"/>
     </issue>
@@ -1056,7 +1056,7 @@
         errorLine1="                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(newUrl))"
         errorLine2="                                                        ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/utils/UriUtil.kt"
+            file="src/main/java/xyz/frentzel/custodian/utils/UriUtil.kt"
             line="163"
             column="57"/>
     </issue>
@@ -1078,7 +1078,7 @@
         errorLine1="            text = node.numberOfChildEntries.toString()"
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/adapters/BreadcrumbAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/adapters/BreadcrumbAdapter.kt"
             line="114"
             column="20"/>
     </issue>
@@ -1089,7 +1089,7 @@
         errorLine1="            holder.numberChildren?.text = node.numberOfChildEntries.toString()"
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/adapters/NodesAdapter.kt"
+            file="src/main/java/xyz/frentzel/custodian/adapters/NodesAdapter.kt"
             line="368"
             column="43"/>
     </issue>
@@ -1100,7 +1100,7 @@
         errorLine1="                    text = seconds.toString()"
         errorLine2="                           ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/view/OtpProgressView.kt"
+            file="src/main/java/xyz/frentzel/custodian/view/OtpProgressView.kt"
             line="119"
             column="28"/>
     </issue>
@@ -1111,7 +1111,7 @@
         errorLine1="                    lengthEditView.setText(value.toInt().toString())"
         errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/fragments/PasswordGeneratorFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/fragments/PasswordGeneratorFragment.kt"
             line="168"
             column="44"/>
     </issue>
@@ -1122,7 +1122,7 @@
         errorLine1="        lengthEditView.setText(passwordLength.toString())"
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/fragments/PasswordGeneratorFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/fragments/PasswordGeneratorFragment.kt"
             line="232"
             column="32"/>
     </issue>
@@ -1133,7 +1133,7 @@
         errorLine1="        otpCounterTextView?.setText(counter.toString())"
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/dialogs/SetOTPDialogFragment.kt"
             line="442"
             column="37"/>
     </issue>
@@ -1144,7 +1144,7 @@
         errorLine1="        otpPeriodTextView?.setText(period.toString())"
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/dialogs/SetOTPDialogFragment.kt"
             line="446"
             column="36"/>
     </issue>
@@ -1155,7 +1155,7 @@
         errorLine1="        otpDigitsTextView?.setText(digits.toString())"
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
+            file="src/main/java/xyz/frentzel/custodian/activities/dialogs/SetOTPDialogFragment.kt"
             line="450"
             column="36"/>
     </issue>

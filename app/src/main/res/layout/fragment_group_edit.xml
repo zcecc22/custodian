@@ -62,7 +62,7 @@
 				android:maxLines="3"
 				android:hint="@string/entry_notes"/>
 		</com.google.android.material.textfield.TextInputLayout>
-		<com.kunzisoft.keepass.view.DateTimeEditFieldView
+		<xyz.frentzel.custodian.view.DateTimeEditFieldView
 			android:id="@+id/group_edit_expiration"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content" />
@@ -72,7 +72,7 @@
 			android:hint="@string/searchable"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content">
-			<com.kunzisoft.keepass.view.InheritedCompletionView
+			<xyz.frentzel.custodian.view.InheritedCompletionView
 				android:id="@+id/group_edit_searchable"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
@@ -91,7 +91,7 @@
 				android:hint="@string/auto_type"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content">
-				<com.kunzisoft.keepass.view.InheritedCompletionView
+				<xyz.frentzel.custodian.view.InheritedCompletionView
 					android:id="@+id/group_edit_auto_type_inherited"
 					android:layout_width="match_parent"
 					android:layout_height="wrap_content"
@@ -116,7 +116,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:hint="@string/tags">
-			<com.kunzisoft.keepass.view.TagsEditView
+			<xyz.frentzel.custodian.view.TagsEditView
 				android:id="@+id/group_tags_completion_view"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"

@@ -1,0 +1,254 @@
+package xyz.frentzel.custodian.view
+
+import android.content.Context
+import android.util.AttributeSet
+import androidx.annotation.IdRes
+import androidx.core.view.isVisible
+import xyz.frentzel.custodian.R
+import xyz.frentzel.custodian.database.element.DateInstant
+import xyz.frentzel.custodian.database.element.Field
+import xyz.frentzel.custodian.database.element.icon.IconImage
+import xyz.frentzel.custodian.database.element.security.ProtectedString
+import xyz.frentzel.custodian.database.element.template.TemplateAttribute
+import xyz.frentzel.custodian.database.element.template.TemplateAttributeAction
+import xyz.frentzel.custodian.database.element.template.TemplateField
+import xyz.frentzel.custodian.database.helper.getLocalizedName
+import xyz.frentzel.custodian.database.helper.isStandardPasswordName
+import xyz.frentzel.custodian.model.AppOriginEntryField
+import xyz.frentzel.custodian.model.CreditCardEntryFields
+import xyz.frentzel.custodian.model.DataDate
+import xyz.frentzel.custodian.model.DataTime
+import xyz.frentzel.custodian.model.FieldProtection
+import xyz.frentzel.custodian.model.PasskeyEntryFields
+import xyz.frentzel.custodian.otp.OtpEntryFields
+
+
+class TemplateEditView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = 0
+) : TemplateAbstractView<TextEditFieldView, TextSelectFieldView, DateTimeEditFieldView>
+        (context, attrs, defStyle) {
+
+    // Current date time selection
+    @IdRes
+    private var mTempDateTimeViewId: Int? = null
+
+    private var mOnChangeFieldProtectionClickListener: ((FieldProtection) -> Unit)? = null
+    fun setOnChangeFieldProtectionClickListener(listener: ((FieldProtection) -> Unit)?) {
+        this.mOnChangeFieldProtectionClickListener = listener
+    }
+
+    private var mOnCustomEditionActionClickListener: ((Field) -> Unit)? = null
+    fun setOnCustomEditionActionClickListener(listener: ((Field) -> Unit)?) {
+        this.mOnCustomEditionActionClickListener = listener
+    }
+
+    private var mOnPasswordGenerationActionClickListener: ((Field) -> Unit)? = null
+    fun setOnPasswordGenerationActionClickListener(listener: ((Field) -> Unit)?) {
+        this.mOnPasswordGenerationActionClickListener = listener
+    }
+
+    private var mOnDateInstantClickListener: ((DateInstant) -> Unit)? = null
+    fun setOnDateInstantClickListener(listener: ((DateInstant) -> Unit)?) {
+        this.mOnDateInstantClickListener = listener
+    }
+
+    fun setOnIconClickListener(onClickListener: OnClickListener) {
+        entryIconView.setOnClickListener(onClickListener)
+    }
+
+    fun getIcon(): IconImage {
+        return mEntryInfo?.icon ?: IconImage()
+    }
+
+    fun setIcon(iconImage: IconImage) {
+        mEntryInfo?.icon = iconImage
+        refreshIcon()
+    }
+
+    override fun preProcessTemplate() {
+        headerContainerView.isVisible = true
+    }
+
+    override fun buildLinearTextView(
+        templateAttribute: TemplateAttribute,
+        field: Field
+    ): TextEditFieldView? {
+        return context?.let {
+            var buildTextEditView = TextEditFieldView(it)
+            val needUserVerificationToReveal = true
+            when {
+                TemplateField.isStandardPasswordName(context, templateAttribute.label) -> {
+                    buildTextEditView = PasswordTextEditFieldView(it)
+                }
+            }
+            buildTextEditView.apply {
+                // hiddenProtectedValue (mHideProtectedValue) don't work with TextInputLayout
+                onRevealChanged = {
+                    mOnChangeFieldProtectionClickListener?.invoke(
+                        FieldProtection(field, isRevealed(), needUserVerificationToReveal)
+                    )
+                }
+                setProtection(
+                    isProtected = field.protectedValue.isProtected,
+                    isRevealedByDefault = mRevealedFields.contains(field.name),
+                    needUserVerificationToReveal = needUserVerificationToReveal
+                )
+                // Trick to bypass the onSaveInstanceState in rebuild child
+                onSaveInstanceState = {
+                    saveUnprotectedFieldState(field, isRevealed())
+                }
+                default = templateAttribute.default.toCharArray()
+                setMaxChars(templateAttribute.options.getNumberChars())
+                setMaxLines(templateAttribute.options.getNumberLines())
+                setActionClick(templateAttribute, field, this)
+                if (field.protectedValue.isProtected) {
+                    textDirection = TEXT_DIRECTION_LTR
+                }
+                importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
+                mFields[field.name] = this
+            }
+        }
+    }
+
+    override fun buildListItemsView(templateAttribute: TemplateAttribute,
+                                    field: Field): TextSelectFieldView? {
+        return context?.let {
+            TextSelectFieldView(it).apply {
+                setItems(templateAttribute.options.getListItems())
+                default = templateAttribute.default.toCharArray()
+                setActionClick(templateAttribute, field, this)
+                importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
+            }
+        }
+    }
+
+    private fun setActionClick(templateAttribute: TemplateAttribute,
+                               field: Field,
+                               view: GenericTextFieldView) {
+        view.apply {
+            applyFontVisibility()
+            label = templateAttribute.alias
+                ?: TemplateField.getLocalizedName(context, field.name)
+            val fieldValue = field.protectedValue.charArrayValue
+            value = if (fieldValue.isEmpty())
+                templateAttribute.default.toCharArray()
+            else
+                fieldValue
+            // TODO edition and password generator at same time
+            when (templateAttribute.action) {
+                TemplateAttributeAction.NONE -> {
+                    setOnActionClickListener(null)
+                }
+                TemplateAttributeAction.CUSTOM_EDITION -> {
+                    setOnActionClickListener({
+                        mOnCustomEditionActionClickListener?.invoke(field)
+                    }, R.drawable.ic_more_white_24dp)
+                }
+            }
+            if (templateAttribute.options.isAssociatedWithPasswordGenerator()) {
+                setOnActionClickListener({
+                    mOnPasswordGenerationActionClickListener?.invoke(field)
+                }, R.drawable.ic_random_white_24dp)
+            }
+        }
+    }
+
+    override fun buildDataTimeView(templateAttribute: TemplateAttribute,
+                                  field: Field): DateTimeEditFieldView? {
+        return context?.let {
+            DateTimeEditFieldView(it).apply {
+                label = TemplateField.getLocalizedName(context, field.name)
+                val dateInstantType = templateAttribute.options.getDateFormat()
+                try {
+                    val value = field.protectedValue.toString().trim()
+                    type = dateInstantType
+                    activation = value.isNotEmpty()
+                } catch (_: Exception) {
+                    type = dateInstantType
+                    activation = false
+                }
+                setOnDateClickListener = { dateInstant ->
+                    mTempDateTimeViewId = id
+                    mOnDateInstantClickListener?.invoke(dateInstant)
+                }
+            }
+        }
+    }
+
+    fun setPasswordField(passwordField: Field) {
+        val passwordView = getFieldViewById(passwordField.name.hashCode())
+        if (passwordView is TextEditFieldView?) {
+            passwordView?.value = passwordField.protectedValue.charArrayValue
+        }
+    }
+
+    fun getPasswordField(): Field {
+        val passwordView: TextEditFieldView? = templateContainerView.findViewWithTag(FIELD_PASSWORD_TAG)
+        return Field(
+            name = TemplateField.LABEL_PASSWORD,
+            value = ProtectedString(true, passwordView?.value)
+        )
+    }
+
+    private fun setCurrentDateTimeSelection(action: (dateInstant: DateInstant) -> DateInstant) {
+        mTempDateTimeViewId?.let { viewId ->
+            val dateTimeView = getFieldViewById(viewId)
+            if (dateTimeView is DateTimeEditFieldView) {
+                dateTimeView.dateTime = DateInstant(
+                    action.invoke(dateTimeView.dateTime).instant,
+                    dateTimeView.dateTime.type
+                )
+            }
+        }
+    }
+
+    fun setCurrentDateTimeValue(date: DataDate) {
+        // Save the date
+        setCurrentDateTimeSelection { dateInstant ->
+            dateInstant.setDate(date.year, date.month, date.day)
+            if (dateInstant.type == DateInstant.Type.DATE_TIME) {
+                // Trick to recall selection with time
+                mOnDateInstantClickListener?.invoke(
+                    DateInstant(dateInstant.instant, DateInstant.Type.TIME)
+                )
+            }
+            dateInstant
+        }
+    }
+
+    fun setCurrentTimeValue(time: DataTime) {
+        setCurrentDateTimeSelection { dateInstant ->
+            dateInstant.setTime(time.hour, time.minute)
+            dateInstant
+        }
+    }
+
+    override fun populateViewsWithEntryInfo(showEmptyFields: Boolean): List<ViewField> {
+        refreshIcon()
+        return super.populateViewsWithEntryInfo(showEmptyFields)
+    }
+
+    override fun populateEntryInfoWithViews(
+        templateFieldNotEmpty: Boolean,
+        retrieveDefaultValues: Boolean
+    ) {
+        super.populateEntryInfoWithViews(templateFieldNotEmpty, retrieveDefaultValues)
+        val getField: (id: String) -> CharArray? = { key ->
+            getCustomFieldOrNull(key)?.protectedValue?.charArrayValue
+        }
+        mEntryInfo?.otpModel = OtpEntryFields.parseFields(getField)?.otpModel
+        mEntryInfo?.creditCard = CreditCardEntryFields.parseFields(getField)
+        mEntryInfo?.passkey = PasskeyEntryFields.parseFields(getField)
+        mEntryInfo?.appOrigin = AppOriginEntryField.parseFields(getUrlFromView(), getField)
+    }
+
+    override fun onRestoreEntryInstanceState(state: SavedState) {
+        mTempDateTimeViewId = state.tempDateTimeViewId
+    }
+
+    override fun onSaveEntryInstanceState(savedState: SavedState) {
+        savedState.tempDateTimeViewId = this.mTempDateTimeViewId
+    }
+}

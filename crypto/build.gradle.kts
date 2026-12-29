@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kunzisoft.encrypt"
+    namespace = "xyz.frentzel.custodian.encrypt"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

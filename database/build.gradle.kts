@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.kunzisoft.keepass.database"
+    namespace = "xyz.frentzel.custodian.database"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

@@ -101,7 +101,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <com.kunzisoft.keepass.view.SearchFiltersView
+            <xyz.frentzel.custodian.view.SearchFiltersView
                 android:id="@+id/search_filters"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

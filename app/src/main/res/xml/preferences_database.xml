@@ -24,19 +24,19 @@
         android:key="@string/database_category_general_key"
         android:title="@string/general">
 
-        <com.kunzisoft.keepass.settings.preference.InputTextPreference
+        <xyz.frentzel.custodian.settings.preference.InputTextPreference
 			android:key="@string/database_name_key"
 			android:persistent="false"
 			android:title="@string/database_name_title"
             android:positiveButtonText="@string/save"
             android:negativeButtonText="@string/entry_cancel"/>
-        <com.kunzisoft.keepass.settings.preference.InputTextPreference
+        <xyz.frentzel.custodian.settings.preference.InputTextPreference
             android:key="@string/database_description_key"
             android:persistent="false"
             android:title="@string/database_description_title"
             android:positiveButtonText="@string/save"
             android:negativeButtonText="@string/entry_cancel"/>
-        <com.kunzisoft.keepass.settings.preference.InputTextPreference
+        <xyz.frentzel.custodian.settings.preference.InputTextPreference
             android:key="@string/database_default_username_key"
             android:persistent="false"
             android:title="@string/database_default_username_title"
@@ -53,12 +53,12 @@
         android:key="@string/database_category_data_key"
         android:title="@string/data">
 
-        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
+        <xyz.frentzel.custodian.settings.preference.DialogListExplanationPreference
             android:key="@string/database_data_compression_key"
             android:persistent="false"
             android:title="@string/database_data_compression_title"/>
 
-        <com.kunzisoft.keepass.settings.preference.TextPreference
+        <xyz.frentzel.custodian.settings.preference.TextPreference
             android:key="@string/database_data_remove_unlinked_attachments_key"
             android:persistent="false"
             android:title="@string/database_data_remove_unlinked_attachments_title"
@@ -75,7 +75,7 @@
             android:title="@string/recycle_bin_title"
             android:summary="@string/recycle_bin_summary"
             android:checked="false"/>
-        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
+        <xyz.frentzel.custodian.settings.preference.DialogListExplanationPreference
             android:key="@string/recycle_bin_group_key"
             android:persistent="false"
             android:title="@string/recycle_bin_group_title"/>
@@ -92,7 +92,7 @@
             android:title="@string/templates_group_enable_title"
             android:summary="@string/templates_group_enable_summary"
             android:checked="false"/>
-        <com.kunzisoft.keepass.settings.preference.DialogListExplanationPreference
+        <xyz.frentzel.custodian.settings.preference.DialogListExplanationPreference
             android:key="@string/templates_group_uuid_key"
             android:persistent="false"
             android:title="@string/templates_group_uuid_title"/>
@@ -103,13 +103,13 @@
         android:key="@string/database_category_history_key"
         android:title="@string/entry_history">
 
-        <com.kunzisoft.keepass.settings.preference.InputNumberPreference
+        <xyz.frentzel.custodian.settings.preference.InputNumberPreference
             android:key="@string/max_history_items_key"
             android:persistent="false"
             android:title="@string/max_history_items_title"
             android:positiveButtonText="@string/save"
             android:negativeButtonText="@string/entry_cancel"/>
-        <com.kunzisoft.keepass.settings.preference.InputSizePreference
+        <xyz.frentzel.custodian.settings.preference.InputSizePreference
             android:key="@string/max_history_size_key"
             android:persistent="false"
             android:title="@string/max_history_size_title"
