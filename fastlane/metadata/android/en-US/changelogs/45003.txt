@@ -1,3 +1,0 @@
- * Add Passkey PRF Extension #2502 #2553
- * Fix URL actions #2604
- * Fix field value selection #2456
