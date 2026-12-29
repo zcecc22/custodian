@@ -785,7 +785,6 @@ class GroupActivity : DatabaseLockActivity() {
             adapter = mBreadcrumbAdapter
         }
 
-        mGroupEditViewModel.groupNamesNotAllowed = database.groupNamesNotAllowed
 
         loadGroup()
 

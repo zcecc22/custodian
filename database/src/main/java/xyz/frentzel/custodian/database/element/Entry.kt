@@ -25,7 +25,6 @@ import xyz.frentzel.custodian.database.element.binary.AttachmentPool
 import xyz.frentzel.custodian.database.element.database.DatabaseKDBX
 import xyz.frentzel.custodian.database.element.database.DatabaseVersioned
 import xyz.frentzel.custodian.database.element.entry.AutoType
-import xyz.frentzel.custodian.database.element.entry.EntryKDB
 import xyz.frentzel.custodian.database.element.entry.EntryKDBX
 import xyz.frentzel.custodian.database.element.entry.EntryVersionedInterface
 import xyz.frentzel.custodian.database.element.icon.IconImage
@@ -51,8 +50,6 @@ typealias EntryId = NodeId<UUID>
 
 class Entry : Node, EntryVersionedInterface<Group> {
 
-    var entryKDB: EntryKDB? = null
-        internal set
     var entryKDBX: EntryKDBX? = null
         internal set
 
@@ -60,32 +57,19 @@ class Entry : Node, EntryVersionedInterface<Group> {
      * Use this constructor to copy an Entry with exact same values
      */
     constructor(entry: Entry, copyHistory: Boolean = true) {
-        if (entry.entryKDB != null) {
-            this.entryKDB = EntryKDB()
-        }
         if (entry.entryKDBX != null) {
             this.entryKDBX = EntryKDBX()
-        }
-        entry.entryKDB?.let {
-            this.entryKDB?.updateWith(it)
         }
         entry.entryKDBX?.let {
             this.entryKDBX?.updateWith(it, copyHistory)
         }
     }
 
-    constructor(entry: EntryKDB) {
-        this.entryKDBX = null
-        this.entryKDB = entry
-    }
-
     constructor(entry: EntryKDBX) {
-        this.entryKDB = null
         this.entryKDBX = entry
     }
 
     constructor(parcel: Parcel) {
-        entryKDB = parcel.readParcelableCompat()
         entryKDBX = parcel.readParcelableCompat()
     }
 
@@ -94,30 +78,26 @@ class Entry : Node, EntryVersionedInterface<Group> {
     }
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
-        dest.writeParcelable(entryKDB, flags)
         dest.writeParcelable(entryKDBX, flags)
     }
 
     override var nodeId: EntryId
-        get() = entryKDBX?.nodeId ?: entryKDB?.nodeId ?: NodeIdUUID()
+        get() = entryKDBX?.nodeId ?: NodeIdUUID()
         set(value) {
-            entryKDB?.nodeId = value
             entryKDBX?.nodeId = value
         }
 
     override var title: String
-        get() = entryKDB?.title ?: entryKDBX?.title ?: ""
+        get() = entryKDBX?.title ?: ""
         set(value) {
-            entryKDB?.title = value
             entryKDBX?.title = value
         }
 
     override var icon: IconImage
         get() {
-            return entryKDB?.icon ?: entryKDBX?.icon ?: IconImage()
+            return entryKDBX?.icon ?: IconImage()
         }
         set(value) {
-            entryKDB?.icon = value
             entryKDBX?.icon = value
         }
 
@@ -140,21 +120,17 @@ class Entry : Node, EntryVersionedInterface<Group> {
 
     override var parent: Group?
         get() {
-            entryKDB?.parent?.let {
-                return Group(it)
-            }
             entryKDBX?.parent?.let {
                 return Group(it)
             }
             return null
         }
         set(value) {
-            entryKDB?.parent = value?.groupKDB
             entryKDBX?.parent = value?.groupKDBX
         }
 
     override fun containsParent(): Boolean {
-        return entryKDB?.containsParent() ?: entryKDBX?.containsParent() ?: false
+        return entryKDBX?.containsParent() ?: false
     }
 
     override fun afterAssignNewParent() {
@@ -162,15 +138,11 @@ class Entry : Node, EntryVersionedInterface<Group> {
     }
 
     override fun touch(modified: Boolean, touchParents: Boolean) {
-        entryKDB?.touch(modified, touchParents)
         entryKDBX?.touch(modified, touchParents)
     }
 
     override fun isContainedIn(container: Group): Boolean {
         var contained: Boolean? = false
-        container.groupKDB?.let {
-            contained = entryKDB?.isContainedIn(it)
-        }
         container.groupKDBX?.let {
             contained = entryKDBX?.isContainedIn(it)
         }
@@ -178,74 +150,64 @@ class Entry : Node, EntryVersionedInterface<Group> {
     }
 
     override fun indexInParent(): Int {
-        return entryKDB?.indexInParent()
-                ?: entryKDBX?.indexInParent()
+        return entryKDBX?.indexInParent()
                 ?: -1
     }
 
     override var creationTime: DateInstant
-        get() = entryKDB?.creationTime ?: entryKDBX?.creationTime ?: DateInstant()
+        get() = entryKDBX?.creationTime ?: DateInstant()
         set(value) {
-            entryKDB?.creationTime = value
             entryKDBX?.creationTime = value
         }
 
     override var lastModificationTime: DateInstant
-        get() = entryKDB?.lastModificationTime ?: entryKDBX?.lastModificationTime ?: DateInstant()
+        get() = entryKDBX?.lastModificationTime ?: DateInstant()
         set(value) {
-            entryKDB?.lastModificationTime = value
             entryKDBX?.lastModificationTime = value
         }
 
     override var lastAccessTime: DateInstant
-        get() = entryKDB?.lastAccessTime ?: entryKDBX?.lastAccessTime ?: DateInstant()
+        get() = entryKDBX?.lastAccessTime ?: DateInstant()
         set(value) {
-            entryKDB?.lastAccessTime = value
             entryKDBX?.lastAccessTime = value
         }
 
     override var expiryTime: DateInstant
-        get() = entryKDB?.expiryTime ?: entryKDBX?.expiryTime ?: DateInstant()
+        get() = entryKDBX?.expiryTime ?: DateInstant()
         set(value) {
-            entryKDB?.expiryTime = value
             entryKDBX?.expiryTime = value
         }
 
     override var expires: Boolean
-        get() = entryKDB?.expires ?: entryKDBX?.expires ?: false
+        get() = entryKDBX?.expires ?: false
         set(value) {
-            entryKDB?.expires = value
             entryKDBX?.expires = value
         }
 
     override val isCurrentlyExpires: Boolean
-        get() = entryKDB?.isCurrentlyExpires ?: entryKDBX?.isCurrentlyExpires ?: false
+        get() = entryKDBX?.isCurrentlyExpires ?: false
 
     override var username: String
-        get() = entryKDB?.username ?: entryKDBX?.username ?: ""
+        get() = entryKDBX?.username ?: ""
         set(value) {
-            entryKDB?.username = value
             entryKDBX?.username = value
         }
 
     override var password: CharArray
-        get() = entryKDB?.password ?: entryKDBX?.password ?: charArrayOf()
+        get() = entryKDBX?.password ?: charArrayOf()
         set(value) {
-            entryKDB?.password = value
             entryKDBX?.password = value
         }
 
     override var url: String
-        get() = entryKDB?.url ?: entryKDBX?.url ?: ""
+        get() = entryKDBX?.url ?: ""
         set(value) {
-            entryKDB?.url = value
             entryKDBX?.url = value
         }
 
     override var notes: String
-        get() = entryKDB?.notes ?: entryKDBX?.notes ?: ""
+        get() = entryKDBX?.notes ?: ""
         set(value) {
-            entryKDB?.notes = value
             entryKDBX?.notes = value
         }
 
@@ -396,23 +358,19 @@ class Entry : Node, EntryVersionedInterface<Group> {
         attachmentPool: AttachmentPool,
         inHistory: Boolean = false
     ): List<Attachment> {
-        return entryKDB?.getAttachment(attachmentPool)?.let { listOf(it) }
-            ?: entryKDBX?.getAttachments(attachmentPool, inHistory)
+        return entryKDBX?.getAttachments(attachmentPool, inHistory)
             ?: listOf()
     }
 
     fun containsAttachment(): Boolean {
-        return entryKDB?.containsAttachment() == true
-                || entryKDBX?.containsAttachment() == true
+        return entryKDBX?.containsAttachment() == true
     }
 
     private fun removeAttachment(attachment: Attachment) {
-        entryKDB?.removeAttachment(attachment)
         entryKDBX?.removeAttachment(attachment)
     }
 
     fun removeAllAttachments() {
-        entryKDB?.removeAttachment()
         entryKDBX?.removeAttachments()
     }
 
@@ -420,7 +378,6 @@ class Entry : Node, EntryVersionedInterface<Group> {
         attachment: Attachment,
         attachmentPool: AttachmentPool
     ) {
-        entryKDB?.putAttachment(attachment, attachmentPool)
         entryKDBX?.putAttachment(attachment, attachmentPool)
     }
 
@@ -472,16 +429,13 @@ class Entry : Node, EntryVersionedInterface<Group> {
 
         other as Entry
 
-        if (entryKDB != other.entryKDB) return false
         if (entryKDBX != other.entryKDBX) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = entryKDB?.hashCode() ?: 0
-        result = 31 * result + (entryKDBX?.hashCode() ?: 0)
-        return result
+        return entryKDBX?.hashCode() ?: 0
     }
 
     companion object {

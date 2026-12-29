@@ -27,14 +27,12 @@ import xyz.frentzel.custodian.database.element.binary.AttachmentPool
 import xyz.frentzel.custodian.database.element.binary.BinaryCache
 import xyz.frentzel.custodian.database.element.binary.BinaryData
 import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
-import xyz.frentzel.custodian.database.element.database.DatabaseKDB
 import xyz.frentzel.custodian.database.element.database.DatabaseKDBX
 import xyz.frentzel.custodian.database.element.icon.IconImageCustom
 import xyz.frentzel.custodian.database.element.icon.IconImageStandard
 import xyz.frentzel.custodian.database.element.icon.IconImageStandard.Companion.NUMBER_STANDARD_ICONS
 import xyz.frentzel.custodian.database.element.icon.IconsManager
 import xyz.frentzel.custodian.database.element.node.NodeHandler
-import xyz.frentzel.custodian.database.element.node.NodeIdInt
 import xyz.frentzel.custodian.database.element.node.NodeIdUUID
 import xyz.frentzel.custodian.database.element.template.Template
 import xyz.frentzel.custodian.database.element.template.TemplateEngine
@@ -42,14 +40,10 @@ import xyz.frentzel.custodian.database.exception.DatabaseException
 import xyz.frentzel.custodian.database.exception.DatabaseInputException
 import xyz.frentzel.custodian.database.exception.DatabaseOutputException
 import xyz.frentzel.custodian.database.exception.FileNotFoundDatabaseException
-import xyz.frentzel.custodian.database.exception.MergeDatabaseKDBException
 import xyz.frentzel.custodian.database.exception.SignatureDatabaseException
-import xyz.frentzel.custodian.database.file.DatabaseHeaderKDB
 import xyz.frentzel.custodian.database.file.DatabaseHeaderKDBX
 import xyz.frentzel.custodian.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_40
-import xyz.frentzel.custodian.database.file.input.DatabaseInputKDB
 import xyz.frentzel.custodian.database.file.input.DatabaseInputKDBX
-import xyz.frentzel.custodian.database.file.output.DatabaseOutputKDB
 import xyz.frentzel.custodian.database.file.output.DatabaseOutputKDBX
 import xyz.frentzel.custodian.database.merge.DatabaseKDBXMerger
 import xyz.frentzel.custodian.tasks.ProgressTaskUpdater
@@ -69,7 +63,6 @@ import java.util.UUID
 open class Database {
 
     // To keep a reference for specific methods provided by version
-    private var mDatabaseKDB: DatabaseKDB? = null
     private var mDatabaseKDBX: DatabaseKDBX? = null
 
     var isReadOnly = false
@@ -91,16 +84,15 @@ open class Database {
      */
     var binaryCache: BinaryCache
         private set(value) {
-            mDatabaseKDB?.binaryCache = value
             mDatabaseKDBX?.binaryCache = value
         }
         get() {
-            return mDatabaseKDB?.binaryCache ?: mDatabaseKDBX?.binaryCache ?: BinaryCache()
+            return mDatabaseKDBX?.binaryCache ?: BinaryCache()
         }
 
     private val iconsManager: IconsManager
         get() {
-            return mDatabaseKDB?.iconsManager ?: mDatabaseKDBX?.iconsManager
+            return mDatabaseKDBX?.iconsManager
             ?: IconsManager(NUMBER_STANDARD_ICONS)
         }
 
@@ -226,10 +218,9 @@ open class Database {
 
     var defaultUsername: String
         get() {
-            return mDatabaseKDB?.defaultUserName ?: mDatabaseKDBX?.defaultUserName ?: ""
+            return mDatabaseKDBX?.defaultUserName ?: ""
         }
         set(username) {
-            mDatabaseKDB?.defaultUserName = username
             mDatabaseKDBX?.defaultUserName = username
             notifyDefaultUserNameChange()
         }
@@ -238,7 +229,7 @@ open class Database {
         get() = mDatabaseKDBX != null
 
     val version: String
-        get() = mDatabaseKDB?.version ?: mDatabaseKDBX?.version ?: "-"
+        get() = mDatabaseKDBX?.version ?: "-"
 
     fun checkVersion() {
         mDatabaseKDBX?.getMinKdbxVersion()?.let {
@@ -247,10 +238,10 @@ open class Database {
     }
 
     val defaultFileExtension: String
-        get() = mDatabaseKDB?.defaultFileExtension ?: mDatabaseKDBX?.defaultFileExtension ?: ".bin"
+        get() = mDatabaseKDBX?.defaultFileExtension ?: ".bin"
 
     val type: Class<*>?
-        get() = mDatabaseKDB?.javaClass ?: mDatabaseKDBX?.javaClass
+        get() = mDatabaseKDBX?.javaClass
 
     val allowDataCompression: Boolean
         get() = mDatabaseKDBX != null
@@ -268,8 +259,6 @@ open class Database {
         }
 
     fun compressionForNewEntry(): Boolean {
-        if (mDatabaseKDB != null)
-            return false
         // Default compression not necessary if stored in header
         mDatabaseKDBX?.let {
             return it.compressionAlgorithm == CompressionAlgorithm.GZIP
@@ -289,21 +278,19 @@ open class Database {
         get() = mDatabaseKDBX != null
 
     val passwordEncoding: Charset
-        get() = mDatabaseKDB?.passwordEncoding
-            ?: mDatabaseKDBX?.passwordEncoding
+        get() = mDatabaseKDBX?.passwordEncoding
             ?: DEFAULT_PASSWORD_ENCODING
 
     fun getEncryptionAlgorithmName(): String {
-        return mDatabaseKDB?.encryptionAlgorithm?.toString()
-                ?: mDatabaseKDBX?.encryptionAlgorithm?.toString()
+        return mDatabaseKDBX?.encryptionAlgorithm?.toString()
                 ?: ""
     }
 
     val availableEncryptionAlgorithms: List<EncryptionAlgorithm>
-        get() = mDatabaseKDB?.availableEncryptionAlgorithms ?: mDatabaseKDBX?.availableEncryptionAlgorithms ?: listOf()
+        get() = mDatabaseKDBX?.availableEncryptionAlgorithms ?: listOf()
 
     var encryptionAlgorithm: EncryptionAlgorithm?
-        get() = mDatabaseKDB?.encryptionAlgorithm ?: mDatabaseKDBX?.encryptionAlgorithm
+        get() = mDatabaseKDBX?.encryptionAlgorithm
         set(algorithm) {
             algorithm?.let {
                 mDatabaseKDBX?.encryptionAlgorithm = algorithm
@@ -312,62 +299,43 @@ open class Database {
         }
 
     val availableKdfEngines: List<KdfEngine>
-        get() = mDatabaseKDB?.kdfAvailableList ?: mDatabaseKDBX?.kdfAvailableList ?: listOf()
+        get() = mDatabaseKDBX?.kdfAvailableList ?: listOf()
 
     val allowKdfModification: Boolean
         get() = availableKdfEngines.size > 1
 
     var kdfEngine: KdfEngine?
-        get() = mDatabaseKDB?.kdfEngine ?: mDatabaseKDBX?.kdfEngine
+        get() = mDatabaseKDBX?.kdfEngine
         set(kdfEngine) {
-            mDatabaseKDB?.kdfEngine = kdfEngine
             mDatabaseKDBX?.kdfEngine = kdfEngine
             notifySettingsChange()
         }
 
     var masterKey: ByteArray
-        get() = mDatabaseKDB?.masterKey ?: mDatabaseKDBX?.masterKey ?: ByteArray(32)
+        get() = mDatabaseKDBX?.masterKey ?: ByteArray(32)
         set(masterKey) {
-            mDatabaseKDB?.masterKey = masterKey
             mDatabaseKDBX?.masterKey = masterKey
             mDatabaseKDBX?.keyLastChanged = DateInstant()
             notifySettingsChange()
         }
 
     val transformSeed: ByteArray?
-        get() = mDatabaseKDB?.transformSeed ?: mDatabaseKDBX?.transformSeed
+        get() = mDatabaseKDBX?.transformSeed
 
     private val checkKey: ByteArray
-        get() = mDatabaseKDB?.checkKey ?: mDatabaseKDBX?.checkKey ?: ByteArray(32)
+        get() = mDatabaseKDBX?.checkKey ?: ByteArray(32)
 
     var rootGroup: Group?
         get() {
-            mDatabaseKDB?.rootGroup?.let {
-                return Group(it)
-            }
             mDatabaseKDBX?.rootGroup?.let {
                 return Group(it)
             }
             return null
         }
         set(value) {
-            value?.groupKDB?.let { rootKDB ->
-                mDatabaseKDB?.rootGroup = rootKDB
-            }
             value?.groupKDBX?.let { rootKDBX ->
                 mDatabaseKDBX?.rootGroup = rootKDBX
             }
-        }
-
-    val rootGroupIsVirtual: Boolean
-        get() {
-            mDatabaseKDB?.let {
-                return true
-            }
-            mDatabaseKDBX?.let {
-                return false
-            }
-            return true
         }
 
     val allowAddEntryInRoot: Boolean
@@ -380,8 +348,7 @@ open class Database {
      * Do not modify groups here, used for read only
      */
     fun getAllGroupsWithoutRoot(): List<Group> {
-        return mDatabaseKDB?.getAllGroupsWithoutRoot()?.map { Group(it) }
-            ?: mDatabaseKDBX?.getAllGroupsWithoutRoot()?.map { Group(it) }
+        return mDatabaseKDBX?.getAllGroupsWithoutRoot()?.map { Group(it) }
             ?: listOf()
     }
 
@@ -430,8 +397,7 @@ open class Database {
         get() = mDatabaseKDBX != null
 
     val isRecycleBinEnabled: Boolean
-        // Backup is always enabled in KDB database
-        get() = mDatabaseKDB != null || mDatabaseKDBX?.isRecycleBinEnabled ?: false
+        get() = mDatabaseKDBX?.isRecycleBinEnabled ?: false
 
     fun enableRecycleBin(enable: Boolean, recyclerBinTitle: String) {
         mDatabaseKDBX?.isRecycleBinEnabled = enable
@@ -445,9 +411,6 @@ open class Database {
 
     val recycleBin: Group?
         get() {
-            mDatabaseKDB?.backupGroup?.let {
-                return getGroupById(it.nodeId) ?: Group(it)
-            }
             mDatabaseKDBX?.recycleBin?.let {
                 return getGroupById(it.nodeId) ?: Group(it)
             }
@@ -498,18 +461,7 @@ open class Database {
         mDatabaseKDBX?.entryTemplatesGroupChanged = DateInstant()
     }
 
-    val groupNamesNotAllowed: List<String>
-        get() {
-            return mDatabaseKDB?.groupNamesNotAllowed ?: listOf()
-        }
-
-    private fun setDatabaseKDB(databaseKDB: DatabaseKDB) {
-        this.mDatabaseKDB = databaseKDB
-        this.mDatabaseKDBX = null
-    }
-
     private fun setDatabaseKDBX(databaseKDBX: DatabaseKDBX) {
-        this.mDatabaseKDB = null
         this.mDatabaseKDBX = databaseKDBX
     }
 
@@ -539,23 +491,6 @@ open class Database {
         try {
             // Read database stream for the first time
             readDatabaseStream(databaseStream,
-                    { databaseInputStream ->
-                        val databaseKDB = DatabaseKDB().apply {
-                            binaryCache.cacheDirectory = cacheDirectory
-                            changeDuplicateId = fixDuplicateUUID
-                        }
-                        DatabaseInputKDB(databaseKDB).apply {
-                            setLimits(limits)
-                        }.openDatabase(
-                            databaseInputStream,
-                            progressTaskUpdater
-                        ) {
-                             databaseKDB.deriveMasterKey(
-                                 masterCredential
-                             )
-                        }
-                        setDatabaseKDB(databaseKDB)
-                    },
                     { databaseInputStream ->
                         val databaseKDBX = DatabaseKDBX().apply {
                             binaryCache.cacheDirectory = cacheDirectory
@@ -605,31 +540,10 @@ open class Database {
         progressTaskUpdater: ProgressTaskUpdater?
     ) {
 
-        mDatabaseKDB?.let {
-            throw MergeDatabaseKDBException()
-        }
-
         // New database instance to get new changes
         val databaseToMerge = Database()
         try {
             readDatabaseStream(databaseToMergeStream,
-                { databaseInputStream ->
-                    val databaseToMergeKDB = DatabaseKDB()
-                    DatabaseInputKDB(databaseToMergeKDB).apply {
-                        setLimits(limits)
-                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
-                        if (databaseToMergeMasterCredential != null) {
-                            databaseToMergeKDB.deriveMasterKey(
-                                databaseToMergeMasterCredential
-                            )
-                        } else {
-                            this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
-                                databaseToMergeKDB.copyMasterKeyFrom(thisDatabaseKDB)
-                            }
-                        }
-                    }
-                    databaseToMerge.setDatabaseKDB(databaseToMergeKDB)
-                },
                 { databaseInputStream ->
                     val databaseToMergeKDBX = DatabaseKDBX()
                     DatabaseInputKDBX(databaseToMergeKDBX).apply {
@@ -659,9 +573,6 @@ open class Database {
                         limits.isMemorySufficientForBinary(memoryWanted)
                     }
                 }
-                databaseToMerge.mDatabaseKDB?.let { databaseKDBToMerge ->
-                    databaseMerger.merge(databaseKDBToMerge)
-                }
                 databaseToMerge.mDatabaseKDBX?.let { databaseKDBXToMerge ->
                     databaseMerger.merge(databaseKDBXToMerge)
                 }
@@ -685,17 +596,6 @@ open class Database {
         try {
             // Retrieve the stream from the old database
             readDatabaseStream(databaseStream,
-                { databaseInputStream ->
-                    val databaseKDB = DatabaseKDB()
-                    DatabaseInputKDB(databaseKDB).apply {
-                        setLimits(limits)
-                    }.openDatabase(databaseInputStream, progressTaskUpdater) {
-                        this@Database.mDatabaseKDB?.let { thisDatabaseKDB ->
-                            databaseKDB.copyMasterKeyFrom(thisDatabaseKDB)
-                        }
-                    }
-                    setDatabaseKDB(databaseKDB)
-                },
                 { databaseInputStream ->
                     val databaseKDBX = DatabaseKDBX()
                     DatabaseInputKDBX(databaseKDBX).apply {
@@ -723,7 +623,6 @@ open class Database {
     @Throws(Exception::class)
     private fun readDatabaseStream(
         databaseStream: InputStream,
-        openDatabaseKDB: (InputStream) -> Unit,
         openDatabaseKDBX: (InputStream) -> Unit
     ) {
         try {
@@ -741,10 +640,6 @@ open class Database {
                 databaseInputStream.reset()
 
                 when {
-                    // Header of database KDB
-                    DatabaseHeaderKDB.matchesHeader(sig1, sig2) -> openDatabaseKDB(
-                        databaseInputStream
-                    )
                     // Header of database KDBX
                     DatabaseHeaderKDBX.matchesHeader(sig1, sig2) -> openDatabaseKDBX(
                         databaseInputStream
@@ -769,20 +664,7 @@ open class Database {
             kdfEngine?.checkLimits(limits)
             // Save in a temp memory to avoid exception
             cacheFile.outputStream().use { outputStream ->
-                mDatabaseKDB?.let { databaseKDB ->
-                    DatabaseOutputKDB(databaseKDB).apply {
-                        writeDatabase(outputStream) {
-                            if (masterCredential != null) {
-                                databaseKDB.deriveMasterKey(
-                                    masterCredential
-                                )
-                            } else {
-                                // No master key change
-                            }
-                        }
-                    }
-                }
-                ?: mDatabaseKDBX?.let { databaseKDBX ->
+                mDatabaseKDBX?.let { databaseKDBX ->
                     DatabaseOutputKDBX(databaseKDBX).apply {
                         writeDatabase(outputStream) {
                             if (masterCredential != null) {
@@ -823,11 +705,8 @@ open class Database {
     }
 
     fun groupIsInRecycleBin(group: Group): Boolean {
-        val groupKDB = group.groupKDB
         val groupKDBX = group.groupKDBX
-        if (groupKDB != null) {
-            return mDatabaseKDB?.isInRecycleBin(groupKDB) ?: false
-        } else if (groupKDBX != null) {
+        if (groupKDBX != null) {
             return mDatabaseKDBX?.isInRecycleBin(groupKDBX) ?: false
         }
         return false
@@ -848,20 +727,13 @@ open class Database {
         get() = mDatabaseKDBX?.getTagPoolWithoutHistory() ?: Tags()
 
     val attachmentPool: AttachmentPool
-        get() = mDatabaseKDB?.attachmentPool ?: mDatabaseKDBX?.attachmentPool ?: AttachmentPool()
+        get() = mDatabaseKDBX?.attachmentPool ?: AttachmentPool()
 
     val allowMultipleAttachments: Boolean
-        get() {
-            if (mDatabaseKDB != null)
-                return false
-            if (mDatabaseKDBX != null)
-                return true
-            return false
-        }
+        get() = mDatabaseKDBX != null
 
     fun buildNewBinaryAttachment(): BinaryData? {
-        return mDatabaseKDB?.buildNewBinaryAttachment()
-                ?: mDatabaseKDBX?.buildNewBinaryAttachment( false,
+        return mDatabaseKDBX?.buildNewBinaryAttachment( false,
                         compressionForNewEntry(),
                         false)
     }
@@ -871,7 +743,6 @@ open class Database {
      * @param clearCache Clear the cache if true
      */
     fun removeBinaryIfNotUsed(binaryData: BinaryData, clearCache: Boolean = false) {
-        // No need in KDB database because unique attachment by entry
         // Don't clear to fix upload multiple times
         mDatabaseKDBX?.removeUnlinkedAttachment(binaryData, clearCache)
     }
@@ -884,21 +755,16 @@ open class Database {
     }
 
     fun removeUnlinkedAttachments() {
-        // No check in database KDB because unique attachment by entry
         mDatabaseKDBX?.removeUnlinkedAttachments(true)
     }
 
     open fun clearIndexesAndBinaries(filesDirectory: File?) {
-        this.mDatabaseKDB?.clearIndexes()
         this.mDatabaseKDBX?.clearIndexes()
 
-        this.mDatabaseKDB?.clearIconsCache()
         this.mDatabaseKDBX?.clearIconsCache()
 
-        this.mDatabaseKDB?.clearAttachmentsCache()
         this.mDatabaseKDBX?.clearAttachmentsCache()
 
-        this.mDatabaseKDB?.clearBinaries()
         this.mDatabaseKDBX?.clearBinaries()
 
         // delete all the files in the temp dir if allowed
@@ -913,9 +779,7 @@ open class Database {
 
     open fun clearAndClose(filesDirectory: File? = null) {
         clearIndexesAndBinaries(filesDirectory)
-        this.mDatabaseKDB?.clearSensitiveData()
         this.mDatabaseKDBX?.clearSensitiveData()
-        this.mDatabaseKDB = null
         this.mDatabaseKDBX = null
         this.loaded = false
     }
@@ -934,21 +798,15 @@ open class Database {
     fun isValidCredential(masterCredential: MasterCredential): Boolean {
         val password = masterCredential.password
         val containsKeyFile = masterCredential.keyFileData != null
-        return mDatabaseKDB?.isValidCredential(password, containsKeyFile)
-                ?: mDatabaseKDBX?.isValidCredential(password, containsKeyFile)
+        return mDatabaseKDBX?.isValidCredential(password, containsKeyFile)
                 ?: false
     }
 
     fun rootCanContainsEntry(): Boolean {
-        return mDatabaseKDB?.rootCanContainsEntry() ?: mDatabaseKDBX?.rootCanContainsEntry() ?: false
+        return mDatabaseKDBX?.rootCanContainsEntry() ?: false
     }
 
     fun createEntry(): Entry? {
-        mDatabaseKDB?.let { database ->
-            return Entry(database.createEntry()).apply {
-                nodeId = database.newEntryId()
-            }
-        }
         mDatabaseKDBX?.let { database ->
             return Entry(database.createEntry()).apply {
                 nodeId = database.newEntryId()
@@ -960,11 +818,6 @@ open class Database {
 
     fun createGroup(): Group? {
         var group: Group? = null
-        mDatabaseKDB?.let { database ->
-            group = Group(database.createGroup()).apply {
-                setNodeId(database.newGroupId())
-            }
-        }
         mDatabaseKDBX?.let { database ->
             group = Group(database.createGroup()).apply {
                 setNodeId(database.newGroupId())
@@ -975,9 +828,6 @@ open class Database {
     }
 
     fun getEntryById(id: EntryId): Entry? {
-        mDatabaseKDB?.getEntryById(id)?.let {
-            return Entry(it)
-        }
         mDatabaseKDBX?.getEntryById(id)?.let {
             return Entry(it)
         }
@@ -990,11 +840,6 @@ open class Database {
 
     fun getGroupById(groupId: GroupId): Group? {
         when (groupId) {
-            is NodeIdInt -> {
-                mDatabaseKDB?.getGroupById(groupId)?.let {
-                    return Group(it)
-                }
-            }
             is NodeIdUUID -> {
                 mDatabaseKDBX?.getGroupById(groupId)?.let {
                     return Group(it)
@@ -1012,9 +857,6 @@ open class Database {
         entry: Entry,
         parent: Group
     ) {
-        entry.entryKDB?.let { entryKDB ->
-            mDatabaseKDB?.addEntryTo(entryKDB, parent.groupKDB)
-        }
         entry.entryKDBX?.let { entryKDBX ->
             mDatabaseKDBX?.addEntryTo(entryKDBX, parent.groupKDBX)
         }
@@ -1022,9 +864,6 @@ open class Database {
     }
 
     fun updateEntry(entry: Entry) {
-        entry.entryKDB?.let { entryKDB ->
-            mDatabaseKDB?.updateEntry(entryKDB)
-        }
         entry.entryKDBX?.let { entryKDBX ->
             mDatabaseKDBX?.updateEntry(entryKDBX)
         }
@@ -1034,9 +873,6 @@ open class Database {
         entry: Entry,
         parent: Group
     ) {
-        entry.entryKDB?.let { entryKDB ->
-            mDatabaseKDB?.removeEntryFrom(entryKDB, parent.groupKDB)
-        }
         entry.entryKDBX?.let { entryKDBX ->
             mDatabaseKDBX?.removeEntryFrom(entryKDBX, parent.groupKDBX)
         }
@@ -1047,9 +883,6 @@ open class Database {
         group: Group,
         parent: Group
     ) {
-        group.groupKDB?.let { groupKDB ->
-            mDatabaseKDB?.addGroupTo(groupKDB, parent.groupKDB)
-        }
         group.groupKDBX?.let { groupKDBX ->
             mDatabaseKDBX?.addGroupTo(groupKDBX, parent.groupKDBX)
         }
@@ -1057,9 +890,6 @@ open class Database {
     }
 
     fun updateGroup(group: Group) {
-        group.groupKDB?.let { entryKDB ->
-            mDatabaseKDB?.updateGroup(entryKDB)
-        }
         group.groupKDBX?.let { entryKDBX ->
             mDatabaseKDBX?.updateGroup(entryKDBX)
         }
@@ -1069,9 +899,6 @@ open class Database {
         group: Group,
         parent: Group
     ) {
-        group.groupKDB?.let { groupKDB ->
-            mDatabaseKDB?.removeGroupFrom(groupKDB, parent.groupKDB)
-        }
         group.groupKDBX?.let { groupKDBX ->
             mDatabaseKDBX?.removeGroupFrom(groupKDBX, parent.groupKDBX)
         }
@@ -1085,7 +912,7 @@ open class Database {
      */
     fun copyEntryTo(entryToCopy: Entry, newParent: Group): Entry {
         val entryCopied = Entry(entryToCopy, copyHistory = false)
-        entryCopied.nodeId = mDatabaseKDB?.newEntryId() ?: mDatabaseKDBX?.newEntryId() ?: NodeIdUUID()
+        entryCopied.nodeId = mDatabaseKDBX?.newEntryId() ?: NodeIdUUID()
         entryCopied.parent = newParent
         entryCopied.title += " (~)"
         addEntryTo(entryCopied, newParent)
@@ -1099,11 +926,7 @@ open class Database {
      */
     fun copyGroupTo(groupToCopy: Group, newParent: Group): Group {
         val groupCopied = Group(groupToCopy)
-        val newId = mDatabaseKDB?.newGroupId() ?: mDatabaseKDBX?.newGroupId() ?: NodeIdUUID()
-        when (newId) {
-            is NodeIdInt -> groupCopied.setNodeId(newId)
-            is NodeIdUUID -> groupCopied.setNodeId(newId)
-        }
+        groupCopied.setNodeId(mDatabaseKDBX?.newGroupId() ?: NodeIdUUID())
         groupCopied.parent = newParent
         groupCopied.title += " (~)"
         addGroupTo(groupCopied, newParent)
@@ -1166,15 +989,11 @@ open class Database {
     }
 
     fun ensureRecycleBinExists(recyclerBinTitle: String) {
-        mDatabaseKDB?.ensureBackupExists()
         mDatabaseKDBX?.ensureRecycleBinExists(recyclerBinTitle)
     }
 
     fun canRecycle(entry: Entry): Boolean {
         var canRecycle: Boolean? = null
-        entry.entryKDB?.let {
-            canRecycle = mDatabaseKDB?.canRecycle(it)
-        }
         entry.entryKDBX?.let {
             canRecycle = mDatabaseKDBX?.canRecycle(it)
         }
@@ -1183,9 +1002,6 @@ open class Database {
 
     fun canRecycle(group: Group): Boolean {
         var canRecycle: Boolean? = null
-        group.groupKDB?.let {
-            canRecycle = mDatabaseKDB?.canRecycle(it)
-        }
         group.groupKDBX?.let {
             canRecycle = mDatabaseKDBX?.canRecycle(it)
         }

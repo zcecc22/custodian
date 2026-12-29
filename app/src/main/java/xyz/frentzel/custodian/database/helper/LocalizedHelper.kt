@@ -40,7 +40,6 @@ import xyz.frentzel.custodian.database.exception.KDFIterationDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFParallelismDatabaseException
 import xyz.frentzel.custodian.database.exception.LocalizedException
-import xyz.frentzel.custodian.database.exception.MergeDatabaseKDBException
 import xyz.frentzel.custodian.database.exception.MissingParentDatabaseException
 import xyz.frentzel.custodian.database.exception.MoveEntryDatabaseException
 import xyz.frentzel.custodian.database.exception.MoveGroupDatabaseException
@@ -80,7 +79,6 @@ fun LocalizedException.getLocalizedMessage(resources: Resources): String? =
         is NoMemoryDatabaseException -> resources.getString(R.string.error_out_of_memory)
         is DuplicateUuidDatabaseException -> resources.getString(R.string.invalid_db_same_uuid, parameters[0], parameters[1])
         is XMLMalformedDatabaseException -> resources.getString(R.string.error_XML_malformed)
-        is MergeDatabaseKDBException -> resources.getString(R.string.error_unable_merge_database_kdb)
         is MoveEntryDatabaseException -> resources.getString(R.string.error_move_entry_here)
         is MoveGroupDatabaseException -> resources.getString(R.string.error_move_group_here)
         is CopyEntryDatabaseException -> resources.getString(R.string.error_copy_entry_here)

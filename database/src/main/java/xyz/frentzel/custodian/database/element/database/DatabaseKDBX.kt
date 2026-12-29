@@ -35,7 +35,6 @@ import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.database.element.MasterCredential
 import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.binary.BinaryData
-import xyz.frentzel.custodian.database.element.database.DatabaseKDB.Companion.BACKUP_FOLDER_TITLE
 import xyz.frentzel.custodian.database.element.entry.EntryKDBX
 import xyz.frentzel.custodian.database.element.entry.FieldReferencesEngine
 import xyz.frentzel.custodian.database.element.group.GroupKDBX
@@ -248,7 +247,7 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
                 MasterCredential.retrievePasswordKey(it, passwordEncoding)
             },
             keyFileData = masterCredential.keyFileData?.let {
-                MasterCredential.retrieveKeyFileDecodedKey(it, true)
+                MasterCredential.retrieveKeyFileDecodedKey(it)
             }
         )
 
@@ -882,6 +881,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
     }
 
     companion object {
+        // KeePass 1 named its recycle bin so, and files converted from it still do
+        private const val BACKUP_FOLDER_TITLE = "Backup"
         private val TAG = DatabaseKDBX::class.java.name
 
         private const val DEFAULT_HISTORY_MAX_ITEMS = 10 // -1 unlimited

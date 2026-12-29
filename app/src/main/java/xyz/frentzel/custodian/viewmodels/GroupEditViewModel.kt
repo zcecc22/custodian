@@ -34,7 +34,6 @@ class GroupEditViewModel: NodeEditViewModel() {
     private val _onUpdateGroup = MutableSharedFlow<GroupInfo>(replay = 0)
     val onUpdateGroup: SharedFlow<GroupInfo> = _onUpdateGroup.asSharedFlow()
 
-    var groupNamesNotAllowed : List<String>? = null
 
     fun approveGroupCreation(groupInfo: GroupInfo) {
         viewModelScope.launch {

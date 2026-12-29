@@ -136,7 +136,6 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="error_file_not_create">Could not create file.</string>
     <string name="error_invalid_OTP">Invalid OTP secret.</string>
     <string name="error_no_name">Enter a name.</string>
-    <string name="error_word_reserved">This word is reserved and cannot be used.</string>
     <string name="error_nokeyfile">Select a keyfile.</string>
     <string name="error_out_of_memory">No memory to load your entire database.</string>
     <string name="error_XML_malformed">XML malformed.</string>
@@ -174,7 +173,6 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="error_duplicate_file">The file data already exists.</string>
     <string name="error_remove_file">An error occurred while removing the file data.</string>
     <string name="error_start_database_action">An error occurred while performing an action on the database.</string>
-    <string name="error_unable_merge_database_kdb">Unable to merge with a kdb database file.</string>
     <string name="error_location_unknown">Database location is unknown, database action cannot be performed.</string>
     <string name="error_empty_key">Key cannot be empty.</string>
     <string name="error_app_origin_signature_mismatch">The app signature does not match. This entry cannot be selected.</string>
@@ -192,7 +190,7 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="invalid_credentials">Unable to decrypt the file data with the credentials.</string>
     <string name="invalid_algorithm">Wrong algorithm.</string>
     <string name="invalid_db_same_uuid">%1$s with the same UUID %2$s already exists.</string>
-    <string name="invalid_db_sig">Could not recognize the database format.</string>
+    <string name="invalid_db_sig">This is not a KeePass 2 database (.kdbx). Old .kdb files must be converted first, for example with KeePassXC.</string>
     <string name="invalid_db_hmac">Database signature verification failed. This may be caused by file corruption or external app modification.</string>
     <string name="nodes">Nodes</string>
     <string name="creating_database">Creating database…</string>

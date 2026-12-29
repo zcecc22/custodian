@@ -233,12 +233,9 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
 
     fun onBreadcrumbClicked(group: SortedGroupInfo) {
         viewModelScope.launch {
-            // If last item & not a virtual root group
+            // If last item
             val currentGroup = mainGroup
-            if (currentGroup != null && group.nodeId == currentGroup.nodeId
-                && (currentGroup.nodeId != mDatabase?.rootGroup?.nodeId
-                        || mDatabase?.rootGroupIsVirtual != true)
-            ) {
+            if (currentGroup != null && group.nodeId == currentGroup.nodeId) {
                 finishNodeAction()
                 _viewEvent.emit(GroupEvent.ShowGroup(currentGroup))
             } else {
@@ -257,8 +254,6 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
             if (mDatabase?.isReadOnly == false
                 && currentGroup != null
                 && group.nodeId == currentGroup.nodeId
-                && (mDatabase?.rootGroupIsVirtual != true
-                        || currentGroup.nodeId != mDatabase?.rootGroup?.nodeId)
             ) {
                 finishNodeAction()
                 _viewEvent.emit(GroupEvent.EditGroup(currentGroup))

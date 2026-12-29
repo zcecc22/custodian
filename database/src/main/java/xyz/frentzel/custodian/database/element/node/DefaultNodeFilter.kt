@@ -20,7 +20,6 @@
 package xyz.frentzel.custodian.database.element.node
 
 import xyz.frentzel.custodian.database.element.Database
-import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.database.element.Group
 
 /**
@@ -36,9 +35,6 @@ class DefaultNodeFilter(
 ): NodeFilter {
     override val filter: (Node) -> Boolean = { node ->
         when (node) {
-            is Entry -> {
-                node.entryKDB?.isMetaStream() != true
-            }
             is Group -> {
                 showTemplates || database?.templatesGroup != node
             }

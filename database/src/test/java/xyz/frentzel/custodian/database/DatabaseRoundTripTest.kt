@@ -12,11 +12,10 @@ import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.Group
 import xyz.frentzel.custodian.database.element.MasterCredential
-import xyz.frentzel.custodian.database.element.database.DatabaseKDB
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.database.exception.InvalidCredentialsDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
-import xyz.frentzel.custodian.database.file.output.DatabaseOutputKDB
+import xyz.frentzel.custodian.database.exception.SignatureDatabaseException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -170,36 +169,10 @@ class DatabaseRoundTripTest {
     }
 
     @Test
-    fun kdb() {
-        val source = DatabaseKDB()
-        val group = source.createGroup().apply {
-            nodeId = source.newGroupId()
-            title = "Group"
-        }
-        source.addGroupTo(group, source.rootGroup)
-        val entry = source.createEntry().apply {
-            nodeId = source.newEntryId()
-            title = "Title"
-            username = "me"
-            password = "password".toCharArray()
-            url = "https://example.com"
-            notes = "notes"
-        }
-        source.addEntryTo(entry, group)
-        entry.creationTime = CREATED.fromISO8601Format()
-        val output = ByteArrayOutputStream()
-        DatabaseOutputKDB(source).writeDatabase(output) { source.deriveMasterKey(credential()) }
-
-        val reopened = open(output.toByteArray())
-        val again = open(reopened.save())
-        listOf(reopened, again).forEach { database ->
-            val read = database.rootGroup!!.group("Group").entry("Title")
-            assertEquals("me", read.username)
-            assertEquals("password", String(read.password))
-            assertEquals("https://example.com", read.url)
-            assertEquals("notes", read.notes)
-            assertEquals(CREATED, read.creationTime.toISO8601Format())
-        }
+    fun keePass1FileIsRefused() {
+        // The two signatures of a .kdb file
+        val bytes = byteArrayOf(0x03, 0xD9.toByte(), 0xA2.toByte(), 0x9A.toByte(), 0x65, 0xFB.toByte(), 0x4B, 0xB5.toByte())
+        assertThrows(SignatureDatabaseException::class.java) { open(bytes.copyOf(124)) }
     }
 
     /**

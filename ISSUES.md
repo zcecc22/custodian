@@ -29,9 +29,9 @@ None of this can be checked by the JVM tests. CI's emulator covers one unlock an
    known vulnerabilities (OSV, 2026-12-29), but they are old.
 2. **Shrink the app with R8.** The build is unshrunk, as upstream's was. Needs keep rules, and the device tests against the
    shrunk build.
-3. **Clear the lint baseline** (154 inherited findings), then remove the file.
+3. **Clear the lint baseline** (153 inherited findings), then remove the file.
 4. **Refresh the public suffix list** (`app/src/main/assets/publicsuffixes`) and write down how it is made.
 5. **Follow upstream.** Last commit reviewed: `e0500775e` (4.6.3).
 6. **Direct link with Vault.** This would end "no network access", so it needs its own design and threat model first.
-7. **Candidates to cut next**, for the user to decide: `.kdb` support, the settings down to about 15, HOTP, one of
+7. **Candidates to cut next**, for the user to decide: the settings down to about 15, HOTP, one of
    the two device unlock modes.

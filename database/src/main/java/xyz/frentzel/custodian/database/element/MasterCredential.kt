@@ -94,7 +94,7 @@ data class MasterCredential(
      */
     fun toMasterKey(encoding: Charset): ByteArray {
         val passwordData = password?.let { retrievePasswordKey(it, encoding) }
-        val keyFileData = keyFileData?.let { retrieveKeyFileDecodedKey(it, true) }
+        val keyFileData = keyFileData?.let { retrieveKeyFileDecodedKey(it) }
 
         val masterKey = composedKeyToMasterKey(
             passwordData = passwordData,
@@ -200,15 +200,11 @@ data class MasterCredential(
          */
         @Throws(IOException::class)
         fun retrieveKeyFileDecodedKey(
-            keyFileData: ByteArray,
-            allowXML: Boolean
+            keyFileData: ByteArray
         ): ByteArray {
             try {
                 // Check XML key file
-                val xmlKeyByteArray = if (allowXML)
-                    loadXmlKeyFile(ByteArrayInputStream(keyFileData))
-                else
-                    null
+                val xmlKeyByteArray = loadXmlKeyFile(ByteArrayInputStream(keyFileData))
                 if (xmlKeyByteArray != null) {
                     return xmlKeyByteArray
                 }

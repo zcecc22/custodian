@@ -27,8 +27,8 @@ one dark theme. It isn't affiliated with KeePassDX ([credits](#credits)).
 
 ## What it does
 
-- Opens and saves `.kdbx` 3.1 and 4 files (AES, ChaCha20, Twofish; AES-KDF, Argon2d, Argon2id) and
-  old `.kdb` files, with a password, a key file or both.
+- Opens and saves `.kdbx` 3.1 and 4 files (AES, ChaCha20, Twofish; AES-KDF, Argon2d, Argon2id), with a
+  password, a key file or both. Old `.kdb` files must be converted first, for example with KeePassXC.
 - Fills in logins in other apps and browsers, also from the suggestion strip of your keyboard.
 - Creates passkeys and signs in with them, on Android 14 or later.
 - Shows one-time codes (TOTP and HOTP) and takes `otpauth://` links.
@@ -57,7 +57,7 @@ it hasn't been audited.
 
 | | |
 |---|---|
-| **Removed** | Magikeyboard, the tutorial, hardware keys, the passphrase generator, the strength rating, entry colours (kept in the file, not shown), image zoom, the second icon set, settings import and export, cosmetic settings, translations, donation prompts |
+| **Removed** | Magikeyboard, the tutorial, hardware keys, the passphrase generator, the strength rating, entry colours (kept in the file, not shown), image zoom, the second icon set, settings import and export, cosmetic settings, translations, donation prompts, KeePass 1 (`.kdb`) files |
 | **Theme** | one: Selenized Dark |
 | **Android** | 12 or later |
 | **Cryptography** | the platform's AES, and Bouncy Castle for Argon2, ChaCha20 and Twofish, instead of bundled C code |

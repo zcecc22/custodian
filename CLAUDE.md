@@ -47,7 +47,7 @@ file. `NOTICE`, the README and About credit KeePassDX and KeePassDroid and say t
 Those marked * are enforced by `tools/check-invariants.sh`.
 - Less is more (the user's rule). Don't add a setting where a default will do, or bring back what was removed:
   Magikeyboard, tutorial, hardware keys, passphrases, strength meter, colours, image zoom, second icon set, settings
-  import/export, themes, translations. Ask first.
+  import/export, themes, translations, KeePass 1 (`.kdb`) files. Ask first.
 - Libraries: the platform first, then AndroidX, Material and Bouncy Castle. Stable versions only*. Google and
   Maven Central only, no JitPack*. No native code*. Ask before adding one.
 - No network permission*, also not through a library (`PermissionsTest`). No Android backup*.
@@ -71,7 +71,7 @@ Only `Generator` was changed, to "Custodian".
 
 ## Layout
 - `crypto/`: AES and AES-KDF on the platform's `Cipher`; Argon2, ChaCha20, Twofish and signatures on Bouncy Castle.
-- `database/`: the KDB and KDBX formats, entries, groups, templates, one-time passwords.
+- `database/`: the KDBX formats, entries, groups, templates, one-time passwords.
 - `app/`: the interface (XML views, Material 3). `activities/legacy/` has the base activities, `credentialprovider/` autofill
   and passkeys, `services/` the notification services that hold the open database, `app/database/` the
   small SQLite file with recent databases and encrypted unlock data.
