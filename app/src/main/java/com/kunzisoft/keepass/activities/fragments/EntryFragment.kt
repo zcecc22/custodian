@@ -70,8 +70,6 @@ class EntryFragment: DatabaseFragment() {
 
     private lateinit var customDataView: TextView
 
-    private lateinit var uuidContainerView: View
-    private lateinit var uuidReferenceView: TextView
 
     private val mEntryViewModel: EntryViewModel by activityViewModels()
     private val mAttachmentsViewModel: AttachmentsViewModel by activityViewModels()
@@ -121,11 +119,6 @@ class EntryFragment: DatabaseFragment() {
         // TODO Custom data
         // customDataView = view.findViewById(R.id.entry_custom_data)
 
-        uuidContainerView = view.findViewById(R.id.entry_UUID_container)
-        uuidContainerView.apply {
-            visibility = if (PreferencesUtil.showUUID(context)) View.VISIBLE else View.GONE
-        }
-        uuidReferenceView = view.findViewById(R.id.entry_UUID_reference)
 
         context?.let { context ->
             attachmentsAdapter = EntryAttachmentsItemsAdapter(context)
@@ -233,7 +226,6 @@ class EntryFragment: DatabaseFragment() {
         modificationDateView.text = entryInfo.lastModificationTime.getDateTimeString(resources)
 
         // Assign special data
-        uuidReferenceView.text = entryInfo.nodeId.toString()
     }
 
     fun updateField(field: FieldProtection) {

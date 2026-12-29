@@ -195,20 +195,6 @@
     <string name="invalid_db_sig">Could not recognize the database format.</string>
     <string name="invalid_db_hmac">Database signature verification failed. This may be caused by file corruption or external app modification.</string>
     <string name="nodes">Nodes</string>
-    <string name="list_entries_show_username_title">Show usernames</string>
-    <string name="list_entries_show_username_summary">Displays usernames in entry lists</string>
-    <string name="list_groups_show_number_entries_title">Show number of entries</string>
-    <string name="list_groups_show_number_entries_summary">Displays the number of entries in a group</string>
-    <string name="recursive_number_entries_title">Recursive number of entries</string>
-    <string name="recursive_number_entries_summary">Recursively calculates the number of entries in a group</string>
-    <string name="show_tags_title">Show Tags</string>
-    <string name="show_tags_summary">Displays Tags in the list of entries</string>
-    <string name="show_otp_token_title">Show OTP Token</string>
-    <string name="show_otp_token_summary">Displays OTP tokens by default</string>
-    <string name="show_uuid_title">Show UUID</string>
-    <string name="show_uuid_summary">Displays the UUID linked to an entry or a group</string>
-    <string name="list_size_title">Size of list items</string>
-    <string name="list_size_summary">Text size in the element list</string>
     <string name="creating_database">Creating database…</string>
     <string name="loading_database">Loading database…</string>
     <string name="about">About</string>
@@ -394,8 +380,6 @@
     <string name="lock_database_screen_off_summary">Lock the database after a few seconds once the screen is off</string>
     <string name="lock_database_back_root_title">Press \'Back\' to lock</string>
     <string name="lock_database_back_root_summary">Press \'Back\' to lock the database if you\'re at the root screen of the database</string>
-    <string name="lock_database_show_button_title">Show lock button</string>
-    <string name="lock_database_show_button_summary">Displays the lock button in the user interface</string>
     <string name="content">Content</string>
     <string name="unlock">Unlock</string>
     <string name="device_unlock">Device unlock</string>
@@ -440,8 +424,6 @@
     <string name="settings_database_recommend_changing_master_key_title">Recommend renewal</string>
     <string name="settings_database_force_changing_master_key_title">Force renewal</string>
     <string name="settings_database_force_changing_master_key_next_time_title">Force renewal next time</string>
-    <string name="monospace_font_fields_enable_title">Field typeface</string>
-    <string name="monospace_font_fields_enable_summary">Change font used in fields for better character visibility</string>
     <string name="allow_copy_password_title">Clipboard trust</string>
     <string name="allow_copy_password_summary">Allow copying the entry password and protected fields to the clipboard</string>
     <string name="allow_copy_password_warning">Warning: The clipboard is shared by all apps. If sensitive data is copied, other software may recover it.</string>
@@ -451,7 +433,6 @@
     <string name="database_description_title">Database description</string>
     <string name="database_default_username_title">Default username</string>
     <string name="database_version_title">Database version</string>
-    <string name="text_appearance">Text</string>
     <string name="application_appearance">Interface</string>
     <string name="other">Other</string>
     <string name="compression_none">None</string>
@@ -484,8 +465,6 @@
     <string name="delete_entered_password_summary">Deletes the password entered after a connection attempt to a database</string>
     <string name="enable_auto_save_database_title">Autosave database</string>
     <string name="enable_auto_save_database_summary">Save the database after every important action (in \"Modifiable\" mode)</string>
-    <string name="show_database_action_messages_title">Show load and save messages</string>
-    <string name="show_database_action_messages_summary">Display a toast when the database is loaded, saved, merged or reloaded</string>
     <string name="enable_keep_screen_on_title">Keep screen on</string>
     <string name="enable_keep_screen_on_summary">Keep the screen on when watching or editing an entry</string>
     <string name="enable_screenshot_mode_title">Screenshot mode</string>
@@ -507,11 +486,6 @@
     <string name="consider_chars_filter">Consider characters</string>
     <string name="ignore_chars_filter">Ignore characters</string>
     <string name="screenshot_mode_banner_text">Screenshot mode</string>
-    <string-array name="list_size_options">
-        <item>Small</item>
-        <item>Medium</item>
-        <item>Large</item>
-    </string-array>
     <string name="style_choose_title">App theme</string>
     <string name="style_choose_summary">Theme used in the app</string>
     <string name="style_name_forest">Forest</string>

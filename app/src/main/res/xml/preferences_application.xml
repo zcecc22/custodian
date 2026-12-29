@@ -38,11 +38,6 @@
             android:summary="@string/enable_auto_save_database_summary"
             android:defaultValue="@bool/enable_auto_save_database_default"/>
         <SwitchPreferenceCompat
-            android:key="@string/show_database_action_messages_key"
-            android:title="@string/show_database_action_messages_title"
-            android:summary="@string/show_database_action_messages_summary"
-            android:defaultValue="@bool/show_database_action_messages_default"/>
-        <SwitchPreferenceCompat
             android:key="@string/auto_focus_search_key"
             android:title="@string/auto_focus_search_title"
             android:summary="@string/auto_focus_search_summary"
@@ -89,11 +84,6 @@
             android:title="@string/lock_database_back_root_title"
             android:summary="@string/lock_database_back_root_summary"
             android:defaultValue="@bool/lock_database_back_root_default"/>
-        <SwitchPreferenceCompat
-            android:key="@string/lock_database_show_button_key"
-            android:title="@string/lock_database_show_button_title"
-            android:summary="@string/lock_database_show_button_summary"
-            android:defaultValue="@bool/lock_database_show_button_default"/>
 
     </PreferenceCategory>
 

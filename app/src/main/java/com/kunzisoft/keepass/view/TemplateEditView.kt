@@ -128,7 +128,7 @@ class TemplateEditView @JvmOverloads constructor(
                                field: Field,
                                view: GenericTextFieldView) {
         view.apply {
-            applyFontVisibility(mFontInVisibility)
+            applyFontVisibility()
             label = templateAttribute.alias
                 ?: TemplateField.getLocalizedName(context, field.name)
             val fieldValue = field.protectedValue.charArrayValue

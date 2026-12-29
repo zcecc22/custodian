@@ -97,14 +97,6 @@
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 android:orientation="horizontal"/>
 
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/node_meta"
-                style="@style/KeepassDXStyle.Meta.Group"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:lines="1"
-                android:singleLine="true"
-                tools:text="7543A7EAB2EA7CFD1394F1615EBEB08C" />
         </LinearLayout>
 
         <androidx.appcompat.widget.AppCompatImageView

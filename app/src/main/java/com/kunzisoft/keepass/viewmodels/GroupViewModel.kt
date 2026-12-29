@@ -98,14 +98,12 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     val viewEvent: SharedFlow<GroupEvent> = _viewEvent.asSharedFlow()
 
     private var mAutoFocusSearch: Boolean = false
-    private var mRecursiveNumberEntries: Boolean = false
     private var mShowExpiredEntries: Boolean = false
     private var mShowTemplates: Boolean = false
     private var mNodeFilter: NodeFilter = EmptyNodeFilter()
 
     fun assignPreferences() {
         mAutoFocusSearch = PreferencesUtil.automaticallyFocusSearch(getApplication())
-        mRecursiveNumberEntries = PreferencesUtil.recursiveNumberEntries(getApplication())
         mShowExpiredEntries = PreferencesUtil.showExpiredEntries(getApplication())
         mShowTemplates = PreferencesUtil.showTemplates(getApplication())
     }
@@ -148,13 +146,11 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
                         // Breadcrumbs
                         val breadcrumbs = mDatabase?.getBreadcrumbsFrom(
                             groupId = group.nodeId,
-                            recursiveNumberOfEntries = mRecursiveNumberEntries,
                             nodeFilter = mNodeFilter
                         ) ?: listOf()
                         // Children
                         val children = mDatabase?.getSortedChildrenOf(
                             parentId = group.nodeId,
-                            recursiveNumberOfEntries = mRecursiveNumberEntries,
                             nodeFilter = mNodeFilter
                         ) ?: listOf()
                         // To enable add button

@@ -19,7 +19,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.fragments.PasswordGeneratorFragment
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.updateButtonPaddingStart
 import com.kunzisoft.keepass.viewmodels.KeyGeneratorViewModel
 import kotlinx.coroutines.launch
@@ -85,14 +84,7 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
     override fun onResume() {
         super.onResume()
 
-        // Show the lock button
-        lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
-
-        // Padding if lock button visible
+        // Padding for the lock button
         toolbar.updateButtonPaddingStart()
     }
 

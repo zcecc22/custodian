@@ -70,7 +70,7 @@ class TemplateView @JvmOverloads constructor(
                 }
             }
             buildTextField.apply {
-                applyFontVisibility(mFontInVisibility)
+                applyFontVisibility()
                 onRevealChanged = {
                     onChangeFieldProtectionClickListener?.invoke(
                         FieldProtection(field, isRevealed(), needUserVerificationToReveal)

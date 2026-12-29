@@ -295,7 +295,7 @@ open class DatabaseInfo: Database() {
      */
     fun getBreadcrumbsFrom(
         groupId: GroupId,
-        recursiveNumberOfEntries: Boolean,
+        recursiveNumberOfEntries: Boolean = true,
         nodeFilter: NodeFilter
     ): List<SortedGroupInfo> {
         val listBreadcrumb = mutableListOf<SortedGroupInfo>()
@@ -342,7 +342,7 @@ open class DatabaseInfo: Database() {
      */
     fun getSortedChildrenOf(
         parentId: GroupId,
-        recursiveNumberOfEntries: Boolean,
+        recursiveNumberOfEntries: Boolean = true,
         nodeFilter: NodeFilter
     ): List<SortedNodeInfo> {
         return getGroupById(parentId)

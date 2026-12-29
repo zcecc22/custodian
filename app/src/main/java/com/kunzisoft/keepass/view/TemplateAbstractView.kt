@@ -31,7 +31,6 @@ import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.FieldProtection
 import com.kunzisoft.keepass.otp.OtpElement
 import com.kunzisoft.keepass.otp.OtpEntryFields
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.KeyboardUtil.hideKeyboard
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.readNullableIntCompat
@@ -59,7 +58,6 @@ abstract class TemplateAbstractView<
 
     private var mViewFields = mutableListOf<ViewField>()
 
-    protected var mFontInVisibility: Boolean = PreferencesUtil.fieldFontIsInVisibility(context)
     protected var headerContainerView: ViewGroup
     protected var entryIconView: ImageView
     private var titleContainerView: ViewGroup
@@ -277,10 +275,6 @@ abstract class TemplateAbstractView<
                                              field: Field): TDateTimeView?
 
 
-    fun setFontInVisibility(fontInVisibility: Boolean) {
-        this.mFontInVisibility = fontInVisibility
-    }
-
     fun setEntryInfo(entryInfo: EntryInfo?) {
         mEntryInfo = entryInfo
         if (mTemplate == null) {
@@ -329,7 +323,7 @@ abstract class TemplateAbstractView<
                 }
             }
             fieldView?.value = entryInfoValue
-            fieldView?.applyFontVisibility(mFontInVisibility)
+            fieldView?.applyFontVisibility()
         } catch(e: Exception) {
             Log.e(TAG, "Unable to populate entry field view", e)
         }
@@ -419,7 +413,7 @@ abstract class TemplateAbstractView<
                     viewField.view.let { customView ->
                             if (customView is GenericTextFieldView) {
                                 customView.value = customField.protectedValue.charArrayValue
-                                customView.applyFontVisibility(mFontInVisibility)
+                                customView.applyFontVisibility()
                             } else if (customView is GenericDateTimeFieldView) {
                                 try {
                                     customView.activation = true

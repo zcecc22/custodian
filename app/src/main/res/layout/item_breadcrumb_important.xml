@@ -80,14 +80,6 @@
                 android:layout_gravity="start"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 android:orientation="horizontal"/>
-            <androidx.appcompat.widget.AppCompatTextView
-                android:id="@+id/group_meta"
-                android:layout_height="match_parent"
-                android:layout_width="match_parent"
-                tools:text="7543A7EAB2EA7CFD1394F1615EBEB08C"
-                android:lines="1"
-                android:singleLine="true"
-                style="@style/KeepassDXStyle.Text.Meta.OnSurface" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

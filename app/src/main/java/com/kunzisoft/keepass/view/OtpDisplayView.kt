@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.view
 import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -32,46 +31,31 @@ import com.kunzisoft.keepass.database.element.template.TemplateField
 import com.kunzisoft.keepass.database.helper.getLocalizedName
 import com.kunzisoft.keepass.model.OtpModel
 import com.kunzisoft.keepass.otp.OtpElement
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.copyToClipboard
 
 /**
  * View to display an OTP token and its progress.
- * It supports protection (masking) and copying to clipboard.
+ * A click copies the token to the clipboard.
  */
 class OtpDisplayView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr), ProtectedFieldView {
+) : LinearLayout(context, attrs, defStyleAttr) {
 
     private val otpIcon: ImageView
     private val otpProgress: OtpProgressView
     private val otpTokenView: TextView
 
-    private var mDefaultTextSize: Float = 0f
-    private var mPrefSizeMultiplier: Float = 0f
-    private var mShowOTP: Boolean = false
 
     private var otpElement: OtpElement? = null
-    private var mProtected = true
-    private var mRevealed = mShowOTP
-    private var mNeedUserVerificationToReveal = false
 
-    override var onRevealChanged: ((isRevealed: Boolean) -> Unit)? = null
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_otp_display, this, true)
         otpIcon = findViewById(R.id.otp_icon)
         otpProgress = findViewById(R.id.otp_progress)
         otpTokenView = findViewById(R.id.otp_token)
-        mDefaultTextSize = otpTokenView.textSize
-        assignPreferences()
-    }
-
-    private fun assignPreferences() {
-        mPrefSizeMultiplier = PreferencesUtil.getListTextSize(context)
-        mShowOTP = PreferencesUtil.showOTPToken(context)
     }
 
     /**
@@ -92,15 +76,6 @@ class OtpDisplayView @JvmOverloads constructor(
     }
 
     /**
-     * Hide the token view (invisible).
-     */
-    fun hideToken() {
-        otpIcon.visibility = VISIBLE
-        otpTokenView.visibility = GONE
-        otpProgress.visibility = INVISIBLE
-    }
-
-    /**
      * Show the token view (visible).
      */
     fun showToken() {
@@ -110,47 +85,16 @@ class OtpDisplayView @JvmOverloads constructor(
     }
 
     /**
-     * Reveal the token if it's protected.
-     */
-    fun revealToken() {
-        if (mProtected) {
-            reveal()
-            populateOtpToken()
-        }
-    }
-
-    /**
-     * Mask the token if it's protected.
-     */
-    fun maskToken() {
-        if (mProtected) {
-            mask()
-            populateOtpToken()
-        }
-    }
-
-    /**
      * Set the OTP model and update the view.
      * @param otpModel The OTP model to display.
      */
     fun setOtpModel(otpModel: OtpModel?) {
-        assignPreferences()
         otpModel?.let { model ->
             val otpElement = OtpElement(model)
-            if (this.otpElement?.otpModel != model) {
-                mRevealed = mShowOTP
-            }
             this.otpElement = otpElement
             if (otpElement.token.isNotEmpty()) {
                 otpProgress.apply {
-                    this.onOtpUpdated = {
-                        if (otpTokenView.text != String(otpElement.tokenFormatted)) {
-                            if (!mShowOTP && mRevealed) {
-                                mask()
-                            }
-                        }
-                        populateOtpToken()
-                    }
+                    this.onOtpUpdated = { populateOtpToken() }
                     this.otpElement = otpElement
                     visibility = VISIBLE
                     otpIcon.visibility = GONE
@@ -161,17 +105,11 @@ class OtpDisplayView @JvmOverloads constructor(
                 visibility = GONE
             }
         } ?: run {
-            mRevealed = mShowOTP
             visibility = GONE
         }
 
         setOnClickListener {
             copyTokenToClipboard()
-        }
-
-        setOnLongClickListener {
-            revealToken()
-            true
         }
     }
 
@@ -181,17 +119,8 @@ class OtpDisplayView @JvmOverloads constructor(
     private fun populateOtpToken() {
         otpElement?.let { otpElement ->
             otpTokenView.apply {
-                if (if (mProtected) mRevealed else true) {
-                    showToken()
-                } else {
-                    hideToken()
-                }
+                showToken()
                 text = String(otpElement.tokenFormatted)
-                setTextSize(
-                    unit = TypedValue.COMPLEX_UNIT_PX,
-                    defaultSize = mDefaultTextSize,
-                    mPrefSizeMultiplier
-                )
                 textDirection = TEXT_DIRECTION_LTR
             }
         }
@@ -212,34 +141,6 @@ class OtpDisplayView @JvmOverloads constructor(
     fun setProgressIndicatorColor(color: Int) {
         otpIcon.setColorFilter(color)
         otpProgress.setProgressColor(color)
-    }
-
-    override fun setProtection(
-        isProtected: Boolean,
-        isRevealedByDefault: Boolean,
-        needUserVerificationToReveal: Boolean
-    ) {
-        this.mProtected = isProtected
-        this.mRevealed = isRevealedByDefault
-        this.mNeedUserVerificationToReveal = needUserVerificationToReveal
-    }
-
-    override fun isRevealed(): Boolean {
-        return mRevealed
-    }
-
-    override fun mask() {
-        if (mRevealed) {
-            mRevealed = false
-            onRevealChanged?.invoke(false)
-        }
-    }
-
-    override fun reveal() {
-        if (!mRevealed) {
-            mRevealed = true
-            onRevealChanged?.invoke(true)
-        }
     }
 
     companion object {

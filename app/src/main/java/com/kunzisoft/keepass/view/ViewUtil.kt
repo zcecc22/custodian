@@ -66,7 +66,6 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.database.exception.LocalizedException
 import com.kunzisoft.keepass.database.helper.getLocalizedMessage
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import java.util.EnumSet
 
@@ -75,8 +74,7 @@ import java.util.EnumSet
  * Replace font by monospace, must be called after setText()
  */
 fun TextView.applyFontVisibility() {
-    val typeFace = Typeface.createFromAsset(context.assets, "fonts/FiraMono-Regular.ttf")
-    typeface = typeFace
+    typeface = Typeface.MONOSPACE
 }
 
 fun TextView.applyHiddenStyle(apply: Boolean, changeMaxLines: Boolean = true) {
@@ -89,11 +87,6 @@ fun TextView.applyHiddenStyle(apply: Boolean, changeMaxLines: Boolean = true) {
         if (changeMaxLines)
             maxLines = 800
     }
-}
-
-fun TextView.setTextSize(unit: Int, defaultSize: Float, multiplier: Float) {
-    if (multiplier > 0.0F)
-        setTextSize(unit, defaultSize * multiplier)
 }
 
 fun TextView.strikeOut(strikeOut: Boolean) {
@@ -248,15 +241,8 @@ fun View.showByFading() {
 }
 
 fun View.updateButtonPaddingStart() {
-    resources.getDimensionPixelSize(
-        if (PreferencesUtil.showLockDatabaseButton(context)) {
-            R.dimen.actionbar_button_size
-        } else {
-            R.dimen.hidden_actionbar_button_size
-        }
-    ).let { lockPadding ->
-        updatePaddingRelative(start = lockPadding)
-    }
+    updatePaddingRelative(start = resources.getDimensionPixelSize(
+        R.dimen.actionbar_button_size))
 }
 
 fun View.updateButtonPaddingEnd() {

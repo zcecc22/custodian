@@ -130,42 +130,6 @@ object PreferencesUtil {
             context.resources.getBoolean(R.bool.hide_templates_default))
     }
 
-    fun showUsernamesListEntries(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.list_entries_show_username_key),
-            context.resources.getBoolean(R.bool.list_entries_show_username_default))
-    }
-
-    fun showNumberEntries(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.list_groups_show_number_entries_key),
-            context.resources.getBoolean(R.bool.list_groups_show_number_entries_default))
-    }
-
-    fun recursiveNumberEntries(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.recursive_number_entries_key),
-            context.resources.getBoolean(R.bool.recursive_number_entries_default))
-    }
-
-    fun showTags(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_tags_key),
-            context.resources.getBoolean(R.bool.show_tags_default))
-    }
-
-    fun showOTPToken(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_otp_token_key),
-            context.resources.getBoolean(R.bool.show_otp_token_default))
-    }
-
-    fun showUUID(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_uuid_key),
-            context.resources.getBoolean(R.bool.show_uuid_default))
-    }
-
     fun getStyle(context: Context): String {
         val defaultStyleString = Stylish.defaultStyle(context)
         val styleString = PreferenceManager.getDefaultSharedPreferences(context)
@@ -188,24 +152,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getString(context.getString(R.string.setting_style_brightness_key),
             context.getString(R.string.list_style_brightness_follow_system))
-    }
-
-    /**
-     * Retrieve the text size in % (1 for 100%)
-     */
-    fun getListTextSize(context: Context): Float {
-        val index = try {
-            val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-            val listSizeString = prefs.getString(context.getString(R.string.list_size_key),
-                context.getString(R.string.list_size_string_medium))
-            context.resources.getStringArray(R.array.list_size_string_values).indexOf(listSizeString)
-        } catch (_: Exception) {
-            1
-        }
-        val typedArray = context.resources.obtainTypedArray(R.array.list_size_values)
-        val listSize = typedArray.getFloat(index, 1.0F)
-        typedArray.recycle()
-        return listSize
     }
 
     fun getDefaultPasswordLength(context: Context): Int {
@@ -422,22 +368,10 @@ object PreferencesUtil {
             context.resources.getBoolean(R.bool.lock_database_back_root_default))
     }
 
-    fun showLockDatabaseButton(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.lock_database_show_button_key),
-            context.resources.getBoolean(R.bool.lock_database_show_button_default))
-    }
-
     fun isAutoSaveDatabaseEnabled(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.enable_auto_save_database_key),
             context.resources.getBoolean(R.bool.enable_auto_save_database_default))
-    }
-
-    fun showDatabaseActionMessages(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_database_action_messages_key),
-            context.resources.getBoolean(R.bool.show_database_action_messages_default))
     }
 
     fun isKeepScreenOnEnabled(context: Context): Boolean {
@@ -510,12 +444,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.sort_recycle_bin_bottom_key),
             context.resources.getBoolean(R.bool.sort_recycle_bin_bottom_default))
-    }
-
-    fun fieldFontIsInVisibility(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.monospace_font_fields_enable_key),
-            context.resources.getBoolean(R.bool.monospace_font_fields_enable_default))
     }
 
     fun isFirstTimeAskAllowCopyProtectedFields(context: Context): Boolean {

@@ -990,14 +990,7 @@ class GroupActivity : DatabaseLockActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        // Show the lock button
-        lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
-        // Padding if lock button visible
+        // Padding for the lock button
         toolbarAction?.updateButtonPaddingStart()
 
         loadGroup()

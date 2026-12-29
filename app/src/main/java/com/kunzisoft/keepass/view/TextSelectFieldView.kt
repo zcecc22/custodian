@@ -144,8 +144,8 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
         }
     }
 
-    override fun applyFontVisibility(fontInVisibility: Boolean) {
-        valueSpinnerAdapter.fontVisibility = fontInVisibility
+    override fun applyFontVisibility() {
+        // The items are always monospace
     }
 
     override var label: String
@@ -210,8 +210,6 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
             add("")
         }
 
-        var fontVisibility: Boolean = false
-
         override fun getCount(): Int {
             return listItems.size
         }
@@ -249,8 +247,7 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
                 holder = ValueSelectorViewHolder()
                 valueView = inflater.inflate(R.layout.item_select_field_value, parent, false)
                 holder.valueText = valueView?.findViewById(R.id.value_string)
-                if (fontVisibility)
-                    holder.valueText?.applyFontVisibility()
+                holder.valueText?.applyFontVisibility()
                 valueView?.tag = holder
             } else {
                 holder = valueView.tag as ValueSelectorViewHolder

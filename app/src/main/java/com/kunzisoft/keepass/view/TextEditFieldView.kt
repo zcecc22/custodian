@@ -94,9 +94,8 @@ open class TextEditFieldView @JvmOverloads constructor(
         }
     }
 
-    override fun applyFontVisibility(fontInVisibility: Boolean) {
-        if (fontInVisibility)
-            valueView.applyFontVisibility()
+    override fun applyFontVisibility() {
+        valueView.applyFontVisibility()
     }
 
     override var label: String

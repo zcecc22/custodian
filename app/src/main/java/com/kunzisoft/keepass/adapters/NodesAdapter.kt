@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.adapters
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,7 +46,6 @@ import com.kunzisoft.keepass.model.SortedGroupInfo
 import com.kunzisoft.keepass.model.SortedNodeInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.OtpDisplayView
-import com.kunzisoft.keepass.view.setTextSize
 import com.kunzisoft.keepass.view.strikeOut
 import com.kunzisoft.keepass.view.underline
 
@@ -67,20 +65,7 @@ class NodesAdapter(
     private val mNodeSortedListCallback: NodeSortedListCallback
     private val mNodeSortedList: SortedList<SortedNodeInfo>
     private val mInflater: LayoutInflater = LayoutInflater.from(context)
-    private var mCalculateViewTypeTextSize = Array(2) { true } // number of view type
-    private var mTextSizeUnit: Int = TypedValue.COMPLEX_UNIT_PX
-    private var mPrefSizeMultiplier: Float = 0F
-    private var mTextDefaultDimension: Float = 0F
-    private var mSubTextDefaultDimension: Float = 0F
-    private var mMetaTextDefaultDimension: Float = 0F
-    private var mNumberChildrenTextDefaultDimension: Float = 0F
-    private var mIconDefaultDimension: Float = 0F
 
-    private var mShowUserNames: Boolean = true
-    private var mShowNumberEntries: Boolean = true
-    private var mShowTags: Boolean = false
-    private var mShowUUID: Boolean = false
-    private var mRecursiveNumberEntries: Boolean = false
     private var mOldVirtualGroup = false
     private var mVirtualGroup = false
 
@@ -109,7 +94,6 @@ class NodesAdapter(
         get() = mNodeSortedList.size() <= 0
 
     init {
-        this.mIconDefaultDimension = context.resources.getDimension(R.dimen.list_icon_size_default)
 
         assignPreferences()
 
@@ -142,7 +126,6 @@ class NodesAdapter(
     }
 
     private fun assignPreferences() {
-        this.mPrefSizeMultiplier = PreferencesUtil.getListTextSize(context)
 
         notifyChangeSort(
             sortNodeEnum = PreferencesUtil.getListSort(context),
@@ -154,14 +137,6 @@ class NodesAdapter(
             )
         )
 
-        this.mShowUserNames = PreferencesUtil.showUsernamesListEntries(context)
-        this.mShowNumberEntries = PreferencesUtil.showNumberEntries(context)
-        this.mShowTags = PreferencesUtil.showTags(context)
-        this.mShowUUID = PreferencesUtil.showUUID(context)
-        this.mRecursiveNumberEntries = PreferencesUtil.recursiveNumberEntries(context)
-
-        // Reinit textSize for all view type
-        mCalculateViewTypeTextSize.forEachIndexed { index, _ -> mCalculateViewTypeTextSize[index] = true }
     }
 
     /**
@@ -281,14 +256,7 @@ class NodesAdapter(
         } else {
             mInflater.inflate(R.layout.item_list_nodes_entry, parent, false)
         }
-        val nodeViewHolder = NodeViewHolder(view)
-        mTextDefaultDimension = nodeViewHolder.text.textSize
-        mSubTextDefaultDimension = nodeViewHolder.subText?.textSize ?: mSubTextDefaultDimension
-        mMetaTextDefaultDimension = nodeViewHolder.meta.textSize
-        nodeViewHolder.numberChildren?.let {
-            mNumberChildrenTextDefaultDimension = it.textSize
-        }
-        return nodeViewHolder
+        return NodeViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: NodeViewHolder, position: Int) {
@@ -301,46 +269,32 @@ class NodesAdapter(
         // Assign text
         holder.text.apply {
             text = node.title
-            setTextSize(mTextSizeUnit, mTextDefaultDimension, mPrefSizeMultiplier)
             strikeOut(node.isCurrentlyExpires)
             underline(node.isReferenced)
         }
         // Tags
         holder.tags.apply {
             val tags = node.tags
-            if (mShowTags) {
-                val tagsAdapter = TagsAdapter(this.context, TagsAdapter.TagViewType.SMALL)
-                layoutManager = LinearLayoutManager(
-                    context,
-                    LinearLayoutManager.HORIZONTAL,
-                    false
-                )
-                adapter = tagsAdapter
-                tagsAdapter.setTags(tags)
-                tagsAdapter.toggleSelection(isSelected)
-                tagsAdapter.onItemClickListener = object : TagsAdapter.OnItemClickListener {
-                    override fun onItemClick(item: Tag) {
-                        mNodeClickCallback?.onNodeClick(node)
-                    }
+            val tagsAdapter = TagsAdapter(this.context, TagsAdapter.TagViewType.SMALL)
+            layoutManager = LinearLayoutManager(
+                context,
+                LinearLayoutManager.HORIZONTAL,
+                false
+            )
+            adapter = tagsAdapter
+            tagsAdapter.setTags(tags)
+            tagsAdapter.toggleSelection(isSelected)
+            tagsAdapter.onItemClickListener = object : TagsAdapter.OnItemClickListener {
+                override fun onItemClick(item: Tag) {
+                    mNodeClickCallback?.onNodeClick(node)
+                }
 
-                    override fun onItemLongClick(item: Tag): Boolean {
-                        mNodeClickCallback?.onNodeLongClick(node)
-                        return true
-                    }
+                override fun onItemLongClick(item: Tag): Boolean {
+                    mNodeClickCallback?.onNodeLongClick(node)
+                    return true
                 }
             }
             visibility = if (tags.isNotEmpty()) View.VISIBLE else View.GONE
-        }
-        // Add meta text to show UUID
-        holder.meta.apply {
-            val nodeId = node.nodeId.toVisualString()
-            if (mShowUUID && nodeId != null) {
-                text = nodeId
-                setTextSize(mTextSizeUnit, mMetaTextDefaultDimension, mPrefSizeMultiplier)
-                visibility = View.VISIBLE
-            } else {
-                visibility = View.GONE
-            }
         }
         // Add path
         node.path?.let { path ->
@@ -367,10 +321,9 @@ class NodesAdapter(
             // Add subText with username
             holder.subText?.apply {
                 val username = node.username
-                if (mShowUserNames && username.isNotEmpty()) {
+                if (username.isNotEmpty()) {
                     visibility = View.VISIBLE
                     text = username
-                    setTextSize(mTextSizeUnit, mSubTextDefaultDimension, mPrefSizeMultiplier)
                     strikeOut(node.isCurrentlyExpires)
                 } else {
                     visibility = View.GONE
@@ -398,7 +351,6 @@ class NodesAdapter(
                 holder.otpDisplay?.setProgressIndicatorColor(mColorSecondary)
                 holder.attachmentIcon?.setColorFilter(mTextColorSecondary)
                 holder.passkeyIcon?.setColorFilter(mTextColorSecondary)
-                holder.meta.setTextColor(mTextColor)
                 holder.path?.setTextColor(mTextColor)
             } else {
                 holder.text.setTextColor(mColorOnSecondary)
@@ -407,33 +359,19 @@ class NodesAdapter(
                 holder.otpDisplay?.setProgressIndicatorColor(mColorOnSecondary)
                 holder.attachmentIcon?.setColorFilter(mColorOnSecondary)
                 holder.passkeyIcon?.setColorFilter(mColorOnSecondary)
-                holder.meta.setTextColor(mColorOnSecondary)
                 holder.path?.setTextColor(mColorOnSecondary)
             }
         }
 
         // Add number of entries in groups
         if (node is SortedGroupInfo) {
-            if (mShowNumberEntries) {
-                holder.numberChildren?.apply {
-                    text = node.numberOfChildEntries.toString()
-                    setTextSize(mTextSizeUnit, mNumberChildrenTextDefaultDimension, mPrefSizeMultiplier)
-                    visibility = View.VISIBLE
-                }
-            } else {
-                holder.numberChildren?.visibility = View.GONE
-            }
+            holder.numberChildren?.text = node.numberOfChildEntries.toString()
         }
 
         // Assign image
         holder.imageIdentifier?.setColorFilter(iconColor)
         holder.icon.apply {
             iconDrawableFactory.assignDatabaseIcon(this, node.icon, iconColor)
-            // Relative size of the icon
-            layoutParams?.apply {
-                height = (mIconDefaultDimension * mPrefSizeMultiplier).toInt()
-                width = (mIconDefaultDimension * mPrefSizeMultiplier).toInt()
-            }
         }
 
         // Assign click
@@ -486,7 +424,6 @@ class NodesAdapter(
         var text: TextView = itemView.findViewById(R.id.node_text)
         var subText: TextView? = itemView.findViewById(R.id.node_subtext)
         var tags: RecyclerView = itemView.findViewById(R.id.node_tags_list_view)
-        var meta: TextView = itemView.findViewById(R.id.node_meta)
         var path: TextView? = itemView.findViewById(R.id.node_path)
         var otpDisplay: OtpDisplayView? = itemView.findViewById(R.id.node_otp_display)
         var numberChildren: TextView? = itemView.findViewById(R.id.node_child_numbers)

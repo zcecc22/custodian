@@ -33,7 +33,6 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.element.Tag
 import com.kunzisoft.keepass.icons.IconDrawableFactory
 import com.kunzisoft.keepass.model.SortedGroupInfo
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.strikeOut
 import com.kunzisoft.keepass.view.underline
 
@@ -51,17 +50,9 @@ class BreadcrumbAdapter(val context: Context)
     var onItemClickListener: ((item: SortedGroupInfo)->Unit)? = null
     var onLongItemClickListener: ((item: SortedGroupInfo)->Unit)? = null
 
-    private var mShowNumberEntries = false
-    private var mShowTags = false
-    private var mShowUUID = false
-    private var mRecursiveNumberOfEntries = false
     private var mIconColor: Int = 0
 
     init {
-        mShowNumberEntries = PreferencesUtil.showNumberEntries(context)
-        mShowTags = PreferencesUtil.showTags(context)
-        mShowUUID = PreferencesUtil.showUUID(context)
-        mRecursiveNumberOfEntries = PreferencesUtil.recursiveNumberEntries(context)
 
         // Retrieve the color to tint the icon
         val taIconColor = context.theme.obtainStyledAttributes(intArrayOf(R.attr.colorOnSurface))
@@ -120,47 +111,30 @@ class BreadcrumbAdapter(val context: Context)
         }
 
         holder.groupNumbersView?.apply {
-            if (mShowNumberEntries) {
-                text = node.numberOfChildEntries.toString()
-                visibility = View.VISIBLE
-            } else {
-                visibility = View.GONE
-            }
+            text = node.numberOfChildEntries.toString()
         }
 
         holder.tagsListView.apply {
             val tags = node.tags
-            if (mShowTags) {
-                val tagsAdapter = TagsAdapter(context, TagsAdapter.TagViewType.SMALL)
-                layoutManager = LinearLayoutManager(
-                    context,
-                    LinearLayoutManager.HORIZONTAL,
-                    false
-                )
-                adapter = tagsAdapter
-                tagsAdapter.setTags(tags)
-                tagsAdapter.onItemClickListener =
-                    object : TagsAdapter.OnItemClickListener {
-                        override fun onItemClick(item: Tag) {
-                            onItemClickListener?.invoke(node)
-                        }
-                        override fun onItemLongClick(item: Tag): Boolean {
-                            onLongItemClickListener?.invoke(node)
-                            return true
-                        }
+            val tagsAdapter = TagsAdapter(context, TagsAdapter.TagViewType.SMALL)
+            layoutManager = LinearLayoutManager(
+                context,
+                LinearLayoutManager.HORIZONTAL,
+                false
+            )
+            adapter = tagsAdapter
+            tagsAdapter.setTags(tags)
+            tagsAdapter.onItemClickListener =
+                object : TagsAdapter.OnItemClickListener {
+                    override fun onItemClick(item: Tag) {
+                        onItemClickListener?.invoke(node)
                     }
-            }
+                    override fun onItemLongClick(item: Tag): Boolean {
+                        onLongItemClickListener?.invoke(node)
+                        return true
+                    }
+                }
             visibility = if (tags.isNotEmpty()) View.VISIBLE else View.GONE
-        }
-
-        holder.groupMetaView?.apply {
-            val meta = node.nodeId.toVisualString()
-            visibility = if (meta != null && mShowUUID) {
-                text = meta
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
         }
     }
 
@@ -172,7 +146,6 @@ class BreadcrumbAdapter(val context: Context)
         var groupIconView: ImageView? = itemView.findViewById(R.id.group_icon)
         var groupNumbersView: TextView? = itemView.findViewById(R.id.group_numbers)
         var groupNameView: TextView = itemView.findViewById(R.id.group_name)
-        var groupMetaView: TextView? = itemView.findViewById(R.id.group_meta)
         var tagsListView: RecyclerView = itemView.findViewById(R.id.group_tags_list_view)
     }
 }

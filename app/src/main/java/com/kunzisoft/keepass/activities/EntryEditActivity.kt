@@ -556,13 +556,7 @@ class EntryEditActivity : DatabaseLockActivity() {
     override fun onResume() {
         super.onResume()
 
-        lockView?.visibility = if (PreferencesUtil.showLockDatabaseButton(this)) {
-            View.VISIBLE
-        } else {
-            View.GONE
-        }
-
-        // Padding if lock button visible
+        // Padding for the lock button
         entryEditAddToolBar?.updateButtonPaddingStart()
         entryEditAddToolBar?.updateButtonPaddingEnd()
 
