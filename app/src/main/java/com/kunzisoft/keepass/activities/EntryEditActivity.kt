@@ -24,8 +24,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -88,7 +86,6 @@ import com.kunzisoft.keepass.services.AttachmentFileNotificationService
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_ENTRY_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.getNewEntry
-import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.AttachmentFileBinderManager
@@ -210,8 +207,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                 WindowInsetPosition.END_MARGINS,
             ))
         }
-
-        stopService(Intent(this, KeyboardEntryNotificationService::class.java))
 
         mEntryEditViewModel.loadTemplateEntry(
             // Entry is retrieve, it's an entry to update
@@ -513,8 +508,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 selectionAction = { _, typeMode, _ ->
                                     when(typeMode) {
                                         TypeMode.DEFAULT -> {}
-                                        TypeMode.MAGIKEYBOARD ->
-                                            entryValidatedForKeyboardSelection(entry)
                                         TypeMode.AUTOFILL ->
                                             entryValidatedForAutofill(entry)
                                         TypeMode.PASSWORD ->
@@ -527,7 +520,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                                     when(typeMode) {
                                         TypeMode.DEFAULT ->
                                             entryValidatedForSave(entry)
-                                        TypeMode.MAGIKEYBOARD -> {}
                                         TypeMode.AUTOFILL ->
                                             entryValidatedForAutofill(entry)
                                         TypeMode.PASSWORD ->
@@ -549,15 +541,6 @@ class EntryEditActivity : DatabaseLockActivity() {
     private fun entryValidatedForSave(entry: EntryInfo) {
         onValidateSpecialMode()
         finishForEntryResult(entry)
-    }
-
-    private fun entryValidatedForKeyboardSelection(entry: EntryInfo) {
-        // Build Magikeyboard response with the entry selected
-        this.buildSpecialModeResponseAndSetResult(
-            entryInfo = entry,
-            extras = buildEntryResult(entry)
-        )
-        onValidateSpecialMode()
     }
 
     private fun entryValidatedForAutofill(entry: EntryInfo) {

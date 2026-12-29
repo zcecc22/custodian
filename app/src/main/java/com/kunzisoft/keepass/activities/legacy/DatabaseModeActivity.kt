@@ -157,7 +157,6 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
             }
             val typeModeStringId = when (mTypeMode) {
                 TypeMode.DEFAULT, // Not important because hidden
-                TypeMode.MAGIKEYBOARD -> R.string.magic_keyboard_title
                 TypeMode.AUTOFILL -> R.string.autofill
                 TypeMode.PASSWORD -> R.string.password
                 TypeMode.PASSKEY -> R.string.passkey

@@ -57,7 +57,6 @@ import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.UserVerificationActionType
 import com.kunzisoft.keepass.credentialprovider.UserVerificationData
 import com.kunzisoft.keepass.credentialprovider.UserVerificationHelper.Companion.checkUserVerification
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Attachment
 import com.kunzisoft.keepass.database.element.EntryId
@@ -229,10 +228,6 @@ class EntryActivity : DatabaseLockActivity() {
             Log.e(TAG, "Unable to retrieve the entry key")
         }
 
-        titleIconView?.setOnClickListener {
-            mEntryViewModel.sendToMagikeyboard()
-        }
-
         lockView?.setOnClickListener {
             lockAndExit()
         }
@@ -297,14 +292,6 @@ class EntryActivity : DatabaseLockActivity() {
                             is EntryViewModel.EntryEvent.SectionSelected -> {
                                 // Update section selection
                                 entryContentTab?.getTabAt(event.section.position)?.select()
-                            }
-                            is EntryViewModel.EntryEvent.AddToMagikeyboard -> {
-                                MagikeyboardService.addEntry(
-                                    context = this@EntryActivity,
-                                    entry = event.entryInfo,
-                                    autoSwitchKeyboard = event.autoSwitch,
-                                    notify = true
-                                )
                             }
                             is EntryViewModel.EntryEvent.AttachmentSelected -> {
                                 mAttachmentSelected = event.attachment

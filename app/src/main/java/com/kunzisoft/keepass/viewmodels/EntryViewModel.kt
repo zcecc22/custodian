@@ -72,7 +72,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
     @ColorInt
     private var foregroundColor: Int? = null
 
-    private var autoSwitchToMagikeyboard: Boolean = false
     private var showEntryColors: Boolean = false
 
     private val _entryUIState = MutableStateFlow(EntryViewState())
@@ -89,7 +88,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
 
     init {
         // Init preferences
-        autoSwitchToMagikeyboard = PreferencesUtil.isAutoSwitchToMagikeyboardEnable(application)
         showEntryColors = PreferencesUtil.showEntryColors(application)
     }
 
@@ -231,22 +229,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         }
     }
 
-    /**
-     * Populate entry in Magikeyboard and launch keyboard notification if allowed
-     */
-    fun sendToMagikeyboard() {
-        viewModelScope.launch {
-            mEntryInfo?.let { entryInfo ->
-                _entryEvents.emit(
-                    EntryEvent.AddToMagikeyboard(
-                        entryInfo = entryInfo,
-                        autoSwitch = autoSwitchToMagikeyboard
-                    )
-                )
-            }
-        }
-    }
-
     fun entryHistoryActionsAllowed(): Boolean = entryUIState.value.loaded && entryIsHistory && mDatabase?.isReadOnly == false
 
     fun databaseActionsAllowed(): Boolean = entryUIState.value.loaded
@@ -261,11 +243,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
     sealed class EntryEvent {
         data class EntryLoaded(
             val entryInfo: EntryInfo,
-        ) : EntryEvent()
-
-        data class AddToMagikeyboard(
-            val entryInfo: EntryInfo,
-            val autoSwitch: Boolean,
         ) : EntryEvent()
 
         data class RequestCopyProtectedField(

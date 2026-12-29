@@ -22,7 +22,6 @@
 	<color name="white">#ffffff</color>
     <color name="white_darkest">#ececec</color>
     <color name="white_grey_light">#D4D4D4</color>
-    <color name="white_grey">#bdbdbd</color>
     <color name="grey_darker">#212121</color>
     <color name="black_light">#0e0e0e</color>
 	<color name="black">#000001</color> <!-- #000001 To fix refresh theme -->
@@ -39,7 +38,6 @@
     <color name="cyan">#2c7a96</color>
     <color name="cyan_dark">#0E2D37</color>
 
-    <color name="green_white">#E5F3E2</color>
     <color name="green_whitest">#D0ECCC</color>
     <color name="green">#43a047</color>
     <color name="green_dark">#388e3c</color>
@@ -67,9 +65,6 @@
 
     <color name="white_slight">#FCFCFF</color>
     <color name="grey_slight">#202124</color>
-    <color name="grey_blue_slighter">#4F5F66</color>
-    <color name="grey_blue_slight">#3c474c</color>
-    <color name="grey_blue_deep">#263238</color>
     <color name="blue_slight">#5E97F6</color>
     <color name="blue_deep">#1A73E8</color>
     

@@ -34,7 +34,6 @@ import com.kunzisoft.keepass.database.search.SearchParameters
 import com.kunzisoft.keepass.password.PassphraseGenerator
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.timeout.TimeoutHelper.NEVER
-import com.kunzisoft.keepass.utils.KeyboardUtil.isKeyboardActivatedInSettings
 
 object PreferencesUtil {
 
@@ -601,12 +600,6 @@ object PreferencesUtil {
             context.resources.getBoolean(R.bool.allow_copy_password_default))
     }
 
-    fun isClearKeyboardNotificationEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_notification_entry_clear_close_key),
-            context.resources.getBoolean(R.bool.keyboard_notification_entry_clear_close_default))
-    }
-
     fun setAllowCopyPasswordAndProtectedFields(context: Context, allowCopy: Boolean) {
         PreferenceManager.getDefaultSharedPreferences(context).edit {
             putBoolean(context.getString(R.string.allow_copy_password_first_time_key), false)
@@ -631,79 +624,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.delete_entered_password_key),
             context.resources.getBoolean(R.bool.delete_entered_password_default))
-    }
-
-    fun isKeyboardNotificationEntryEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_notification_entry_key),
-            context.resources.getBoolean(R.bool.keyboard_notification_entry_default))
-    }
-
-    fun isKeyboardSaveSearchInfoEnable(context: Context): Boolean {
-        if (!context.isKeyboardActivatedInSettings())
-            return false
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_save_search_info_key),
-            context.resources.getBoolean(R.bool.keyboard_save_search_info_default))
-    }
-
-    fun isAutoGoActionEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_auto_go_action_key),
-            context.resources.getBoolean(R.bool.keyboard_auto_go_action_default))
-    }
-
-    fun isKeyboardVibrationEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_key_vibrate_key),
-            context.resources.getBoolean(R.bool.keyboard_key_vibrate_default))
-    }
-
-    fun isKeyboardSoundEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_key_sound_key),
-            context.resources.getBoolean(R.bool.keyboard_key_sound_default))
-    }
-
-    fun isAutoSwitchToMagikeyboardEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_auto_switch_key),
-            context.resources.getBoolean(R.bool.keyboard_auto_switch_default))
-    }
-
-    fun isKeyboardPreviousDatabaseCredentialsEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_previous_database_credentials_key),
-            context.resources.getBoolean(R.bool.keyboard_previous_database_credentials_default))
-    }
-
-    fun isKeyboardPreviousSearchEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_previous_search_key),
-            context.resources.getBoolean(R.bool.keyboard_previous_search_default))
-    }
-
-    fun isKeyboardPreviousFillInEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_previous_fill_in_key),
-            context.resources.getBoolean(R.bool.keyboard_previous_fill_in_default))
-    }
-
-    fun isKeyboardPreviousLockEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.keyboard_previous_lock_key),
-            context.resources.getBoolean(R.bool.keyboard_previous_lock_default))
-    }
-
-    fun savePreviousKeyboardId(context: Context, keyboardId: String) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putString(context.getString(R.string.keyboard_previous_id_key), keyboardId)
-        }
-    }
-
-    fun getPreviousKeyboardId(context: Context): String? {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(context.getString(R.string.keyboard_previous_id_key), null)
     }
 
     fun isPasskeyCloseDatabaseEnable(context: Context): Boolean {
@@ -790,12 +710,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.autofill_manual_selection_key),
             context.resources.getBoolean(R.bool.autofill_manual_selection_default))
-    }
-
-    fun isAutofillSharedToMagikeyboardEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_share_magikeyboard_key),
-            context.resources.getBoolean(R.bool.autofill_share_magikeyboard_default))
     }
 
     fun isAutofillSaveSearchInfoEnable(context: Context): Boolean {

@@ -292,8 +292,7 @@ object EntrySelectionHelper {
      */
     fun isIntentSenderMode(specialMode: SpecialMode, typeMode: TypeMode): Boolean {
         return (specialMode == SpecialMode.SELECTION
-                && (typeMode == TypeMode.MAGIKEYBOARD
-                    || typeMode == TypeMode.AUTOFILL
+                && (typeMode == TypeMode.AUTOFILL
                     || typeMode == TypeMode.PASSWORD
                     || typeMode == TypeMode.PASSKEY
                     )
@@ -372,11 +371,6 @@ object EntrySelectionHelper {
                             else
                                 defaultAction.invoke()
                         }
-                        TypeMode.MAGIKEYBOARD -> selectionAction.invoke(
-                            isIntentSenderMode(specialMode, typeMode),
-                            typeMode,
-                            searchInfo
-                        )
                         TypeMode.AUTOFILL -> selectionAction.invoke(
                             isIntentSenderMode(specialMode, typeMode),
                             typeMode,

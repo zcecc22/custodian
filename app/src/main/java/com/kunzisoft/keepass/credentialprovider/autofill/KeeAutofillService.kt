@@ -46,10 +46,8 @@ import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity
 import com.kunzisoft.keepass.credentialprovider.autofill.StructureParser.Companion.APPLICATION_ID_POPUP_WINDOW
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.DatabaseTaskProvider
 import com.kunzisoft.keepass.database.element.DateInstant
@@ -76,8 +74,6 @@ class KeeAutofillService : AutofillService() {
     private var webDomainBlocklist: Set<String>? = null
     private var askToSaveData: Boolean = false
     private var autofillInlineSuggestionsEnabled: Boolean = false
-    private var autofillSharedToMagikeyboard: Boolean = false
-    private var switchToMagikeyboard: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -103,8 +99,6 @@ class KeeAutofillService : AutofillService() {
         webDomainBlocklist = PreferencesUtil.webDomainBlocklist(this)
         askToSaveData = PreferencesUtil.askToSaveAutofillData(this)
         autofillInlineSuggestionsEnabled = PreferencesUtil.isAutofillInlineSuggestionsEnable(this)
-        autofillSharedToMagikeyboard = PreferencesUtil.isAutofillSharedToMagikeyboardEnable(this)
-        switchToMagikeyboard = PreferencesUtil.isAutoSwitchToMagikeyboardEnable(this)
     }
 
     override fun onFillRequest(
@@ -130,13 +124,6 @@ class KeeAutofillService : AutofillService() {
                 webScheme = parseResult.webScheme,
                 webDomain = parseResult.webDomain
             )
-            // Add the search info to the magikeyboard service
-            MagikeyboardService.addSearchInfo(
-                context = application,
-                value = searchInfo,
-                from = TypeMode.AUTOFILL
-            )
-
             // Build search info only if applicationId or webDomain are not blocked
             if (autofillSuggestionsEnabled && autofillAllowedFor(
                     applicationId = parseResult.applicationId,
@@ -161,21 +148,11 @@ class KeeAutofillService : AutofillService() {
                         database = mDatabase,
                         searchInfo = searchInfo,
                         onItemsFound = { openedDatabase, items ->
-                            // Add Autofill entries to Magic Keyboard #2024 #995
-                            if (autofillSharedToMagikeyboard) {
-                                MagikeyboardService.addEntries(
-                                    context = this,
-                                    entryList = items,
-                                    autoSwitchKeyboard = switchToMagikeyboard,
-                                    from = TypeMode.AUTOFILL
-                                )
-                            } else {
-                                // Add OTP to clipboard notification #1347
-                                ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
-                                    context = this,
-                                    entries = items
-                                )
-                            }
+                            // Add OTP to clipboard notification #1347
+                            ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
+                                context = this,
+                                entries = items
+                            )
                             callback.onSuccess(
                                 AutofillHelper.buildResponse(
                                     context = this,

@@ -26,8 +26,6 @@ import android.graphics.PorterDuff
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -52,7 +50,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker.Builder
-import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.dialogs.GroupDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.GroupEditDialogFragment
@@ -517,23 +514,6 @@ class GroupActivity : DatabaseLockActivity() {
                                             } else {
                                                 when (typeMode) {
                                                     TypeMode.DEFAULT -> {}
-                                                    TypeMode.MAGIKEYBOARD -> {
-                                                        if (!database.isReadOnly
-                                                            && entry.allowedToSaveSearchInfo(searchInfo)
-                                                            && PreferencesUtil.isKeyboardSaveSearchInfoEnable(
-                                                                this@GroupActivity
-                                                            )
-                                                        ) {
-                                                            updateEntryWithRegisterInfo(
-                                                                database = database,
-                                                                entry = entry,
-                                                                registerInfo = searchInfo!!.toRegisterInfo()
-                                                            )
-                                                        } else {
-                                                            entrySelectedForSelection(entry)
-                                                        }
-                                                    }
-
                                                     TypeMode.AUTOFILL -> {
                                                         if (!database.isReadOnly
                                                             && entry.allowedToSaveSearchInfo(searchInfo)
@@ -865,8 +845,6 @@ class GroupActivity : DatabaseLockActivity() {
                                 result.data?.getNewEntry(database)?.let { entry ->
                                     when (typeMode) {
                                         TypeMode.DEFAULT -> {}
-                                        TypeMode.MAGIKEYBOARD ->
-                                            entrySelectedForSelection(entry)
                                         TypeMode.AUTOFILL ->
                                             entrySelectedForSelection(entry)
                                         TypeMode.PASSKEY ->
@@ -1439,10 +1417,6 @@ class GroupActivity : DatabaseLockActivity() {
                         onItemsFound = { _, items ->
                             when (typeMode) {
                                 TypeMode.DEFAULT -> {}
-                                TypeMode.MAGIKEYBOARD -> {
-                                    activity.buildSpecialModeResponseAndSetResult(items)
-                                    onValidateSpecialMode()
-                                }
                                 TypeMode.AUTOFILL -> {
                                     // Response is build
                                     activity.buildSpecialModeResponseAndSetResult(items)

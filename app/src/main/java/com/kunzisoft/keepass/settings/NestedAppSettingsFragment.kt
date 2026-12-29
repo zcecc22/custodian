@@ -36,8 +36,6 @@ import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService.Companion.showAutofillDeviceSettings
 import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService.Companion.isMagikeyboardActivated
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService.Companion.showKeyboardDeviceSettings
 import com.kunzisoft.keepass.education.Education
 import com.kunzisoft.keepass.icons.IconPackChooser
 import com.kunzisoft.keepass.settings.preference.IconPackListPreference
@@ -110,21 +108,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
         findPreference<TwoStatePreference>(getString(R.string.settings_credential_provider_enable_key))?.setOnPreferenceClickListener {
             context?.showAutofillDeviceSettings()
-            false
-        }
-
-        findPreference<Preference>(getString(R.string.magic_keyboard_explanation_key))?.setOnPreferenceClickListener {
-            context?.openUrl(R.string.magic_keyboard_explanation_url)
-            false
-        }
-
-        findPreference<Preference>(getString(R.string.magic_keyboard_key))?.setOnPreferenceClickListener {
-            context?.showKeyboardDeviceSettings()
-            false
-        }
-
-        findPreference<Preference>(getString(R.string.magic_keyboard_preference_key))?.setOnPreferenceClickListener {
-            startActivity(Intent(context, MagikeyboardSettingsActivity::class.java))
             false
         }
 
@@ -445,20 +428,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 getString(R.string.settings_credential_provider_enable_key)
             )?.let { credentialProviderPreference ->
                 credentialProviderPreference.isChecked = context.isCredentialProviderActivated()
-            }
-            // Check Magikeyboard service
-            findPreference<TwoStatePreference?>(
-                getString(R.string.magic_keyboard_key)
-            )?.let { magikeyboardEnablePreference ->
-                magikeyboardEnablePreference.isChecked = context.isMagikeyboardActivated()
-            }
-            // Disable autofill share if magikeyboard not activated
-            findPreference<TwoStatePreference?>(
-                getString(R.string.autofill_share_magikeyboard_key)
-            )?.let { autofillShareMagikeyboardPreference ->
-                autofillShareMagikeyboardPreference.isEnabled =
-                    context.isMagikeyboardActivated()
-                        && context.isCredentialProviderActivated()
             }
         }
     }

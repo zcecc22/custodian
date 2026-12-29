@@ -18,5 +18,4 @@
   along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
 -->
 <resources>
-    <bool name="magikeyboard_allow_fullscreen_mode">false</bool>
 </resources>

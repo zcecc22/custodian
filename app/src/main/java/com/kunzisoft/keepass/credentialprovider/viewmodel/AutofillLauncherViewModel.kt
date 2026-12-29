@@ -18,7 +18,6 @@ import com.kunzisoft.keepass.credentialprovider.autofill.AutofillComponent
 import com.kunzisoft.keepass.credentialprovider.autofill.AutofillHelper
 import com.kunzisoft.keepass.credentialprovider.autofill.AutofillHelper.retrieveAutofillComponent
 import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists
 import com.kunzisoft.keepass.database.ContextualDatabase
@@ -42,16 +41,12 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
     private var mAutofillComponent: AutofillComponent? = null
 
     private var mLockDatabaseAfterSelection: Boolean = false
-    private var mAutofillSharedToMagikeyboard: Boolean = false
-    private var mSwitchToMagikeyboard: Boolean = false
 
     private val mUiState = MutableStateFlow<UIState>(UIState.Loading)
     val uiState: StateFlow<UIState> = mUiState.asStateFlow()
 
     fun initialize() {
         mLockDatabaseAfterSelection = PreferencesUtil.isAutofillCloseDatabaseEnable(getApplication())
-        mAutofillSharedToMagikeyboard = PreferencesUtil.isAutofillSharedToMagikeyboardEnable(getApplication())
-        mSwitchToMagikeyboard = PreferencesUtil.isAutoSwitchToMagikeyboardEnable(getApplication())
     }
 
     override fun onResult() {
@@ -178,20 +173,10 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                         val autofillComponent = mAutofillComponent
                                 ?: throw IOException("Autofill component is null")
                         withContext(Dispatchers.Main) {
-                            // Add Autofill entries to Magic Keyboard #2024 #995
-                            if (mAutofillSharedToMagikeyboard) {
-                                MagikeyboardService.addEntries(
-                                    context = getApplication(),
-                                    entryList = entries,
-                                    autoSwitchKeyboard = mSwitchToMagikeyboard,
-                                    from = TypeMode.AUTOFILL
-                                )
-                            } else {
-                                ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
-                                    context = getApplication(),
-                                    entries = entries
-                                )
-                            }
+                            ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
+                                context = getApplication(),
+                                entries = entries
+                            )
                             AutofillHelper.buildResponse(
                                 context = getApplication(),
                                 autofillComponent = autofillComponent,

@@ -9,17 +9,6 @@
     </issue>
 
     <issue
-        id="DefaultLocale"
-        message="Implicitly using the default locale is a common source of bugs: Use `toUpperCase(Locale)` instead. For strings meant to be internal use `Locale.ROOT`, otherwise `Locale.getDefault()`."
-        errorLine1="            label = label.toString().toUpperCase();"
-        errorLine2="                                     ~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/KeyboardView.java"
-            line="599"
-            column="38"/>
-    </issue>
-
-    <issue
         id="SuspiciousIndentation"
         message="Suspicious indentation: This is indented but is not continuing the previous expression (`val stringBuilder = `...)"
         errorLine1="                stringBuilder.append(HtmlCompat.fromHtml(getString(R.string.html_text_dev_feature), HtmlCompat.FROM_HTML_MODE_LEGACY)).append(&quot;\n\n&quot;)"
@@ -64,18 +53,7 @@
         errorLine2="                                                                       ~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="292"
-            column="72"/>
-    </issue>
-
-    <issue
-        id="InflateParams"
-        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
-        errorLine1="        rootView = layoutInflater.inflate(R.layout.keyboard_container, null)"
-        errorLine2="                                                                       ~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/MagikeyboardService.kt"
-            line="262"
+            line="289"
             column="72"/>
     </issue>
 
@@ -130,7 +108,7 @@
         errorLine2="    ^">
         <location
             file="src/main/res/values/strings.xml"
-            line="77"
+            line="75"
             column="5"/>
     </issue>
 
@@ -141,7 +119,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="174"
+            line="172"
             column="5"/>
     </issue>
 
@@ -152,7 +130,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="175"
+            line="173"
             column="5"/>
     </issue>
 
@@ -163,7 +141,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="176"
+            line="174"
             column="5"/>
     </issue>
 
@@ -174,7 +152,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="177"
+            line="175"
             column="5"/>
     </issue>
 
@@ -232,17 +210,6 @@
     <issue
         id="NotifyDataSetChanged"
         message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                notifyDataSetChanged()"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/adapters/KeyboardEntriesAdapter.kt"
-            line="108"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
         errorLine1="            notifyDataSetChanged()"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
@@ -252,46 +219,13 @@
     </issue>
 
     <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="        entriesAdapter?.notifyDataSetChanged()"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/MagikeyboardService.kt"
-            line="385"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="NotifyDataSetChanged"
-        message="It will always be more efficient to use more specific change events if you can. Rely on `notifyDataSetChanged` as a last resort."
-        errorLine1="                        notifyDataSetChanged()"
-        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/MagikeyboardService.kt"
-            line="575"
-            column="25"/>
-    </issue>
-
-    <issue
-        id="Recycle"
-        message="This `TypedArray` should be recycled after use with `#recycle()`"
-        errorLine1="        TypedArray a = context.obtainStyledAttributes("
-        errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/KeyboardView.java"
-            line="290"
-            column="32"/>
-    </issue>
-
-    <issue
         id="ObsoleteSdkInt"
         message="Unnecessary; `SDK_INT` is always >= 31"
         errorLine1="        tools:targetApi=&quot;s&quot;"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="70"
+            line="64"
             column="9"/>
     </issue>
 
@@ -302,7 +236,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="202"
+            line="188"
             column="13"/>
     </issue>
 
@@ -313,7 +247,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="1455"
+            line="1429"
             column="49"/>
     </issue>
 
@@ -324,30 +258,8 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="1478"
+            line="1452"
             column="49"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 21"
-        errorLine1="    @RequiresApi(api = Build.VERSION_CODES.LOLLIPOP)"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/KeyboardView.java"
-            line="283"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 31"
-        errorLine1="                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {"
-        errorLine2="                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/MagikeyboardService.kt"
-            line="207"
-            column="45"/>
     </issue>
 
     <issue
@@ -603,28 +515,6 @@
         <location
             file="src/main/res/layout/item_file_info.xml"
             line="30"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 26"
-        errorLine1="    tools:targetApi=&quot;o&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/keyboard_password.xml"
-            line="22"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="ObsoleteSdkInt"
-        message="Unnecessary; `SDK_INT` is always >= 26"
-        errorLine1="    tools:targetApi=&quot;o&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/xml/keyboard_password_entry.xml"
-            line="22"
             column="5"/>
     </issue>
 
@@ -989,28 +879,6 @@
 
     <issue
         id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/grey_blue_deep` with a theme that also paints a background (inferred theme is `@style/KeepassDXStyle.Night`)"
-        errorLine1="    android:background=&quot;@color/grey_blue_deep&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/keyboard_container.xml"
-            line="28"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
-        message="Possible overdraw: Root element paints background `@color/grey_blue_deep` with a theme that also paints a background (inferred theme is `@style/KeepassDXStyle.Night`)"
-        errorLine1="    android:background=&quot;@color/grey_blue_deep&quot;"
-        errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/keyboard_popup_fields.xml"
-            line="21"
-            column="5"/>
-    </issue>
-
-    <issue
-        id="Overdraw"
         message="Possible overdraw: Root element paints background `?android:attr/selectableItemBackground` with a theme that also paints a background (inferred theme is `@style/KeepassDXStyle.Night`)"
         errorLine1="    android:background=&quot;?android:attr/selectableItemBackground&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -1038,7 +906,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/colors.xml"
-            line="29"
+            line="28"
             column="9"/>
     </issue>
 
@@ -1049,7 +917,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/donottranslate.xml"
-            line="50"
+            line="49"
             column="13"/>
     </issue>
 
@@ -1060,7 +928,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="100"
+            line="98"
             column="13"/>
     </issue>
 
@@ -1071,7 +939,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="605"
+            line="562"
             column="13"/>
     </issue>
 
@@ -1082,7 +950,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="606"
+            line="563"
             column="13"/>
     </issue>
 
@@ -1093,7 +961,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="607"
+            line="564"
             column="13"/>
     </issue>
 
@@ -1104,7 +972,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="620"
+            line="577"
             column="13"/>
     </issue>
 
@@ -1206,7 +1074,7 @@
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/FileDatabaseSelectActivity.kt"
-            line="418"
+            line="408"
             column="20"/>
     </issue>
 
@@ -1217,7 +1085,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/settings/NestedAppSettingsFragment.kt"
-            line="371"
+            line="354"
             column="34"/>
     </issue>
 
@@ -1241,17 +1109,6 @@
             file="src/main/java/com/kunzisoft/keepass/utils/UriUtil.kt"
             line="189"
             column="57"/>
-    </issue>
-
-    <issue
-        id="ClickableViewAccessibility"
-        message="Custom view `KeyboardView` overrides `onTouchEvent` but not `performClick`"
-        errorLine1="    public boolean onTouchEvent(MotionEvent me) {"
-        errorLine2="                   ~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/credentialprovider/magikeyboard/KeyboardView.java"
-            line="1142"
-            column="20"/>
     </issue>
 
     <issue
@@ -1846,28 +1703,6 @@
             file="src/main/res/layout/item_list_nodes_group.xml"
             line="120"
             column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_toLeftOf`; already defining `layout_toStartOf` with `targetSdkVersion` 37"
-        errorLine1="        android:layout_toLeftOf=&quot;@+id/keyboard_popup_close&quot; />"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/keyboard_popup_fields.xml"
-            line="31"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_alignParentRight`; already defining `layout_alignParentEnd` with `targetSdkVersion` 37"
-        errorLine1="        android:layout_alignParentRight=&quot;true&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/keyboard_popup_fields.xml"
-            line="38"
-            column="9"/>
     </issue>
 
     <issue

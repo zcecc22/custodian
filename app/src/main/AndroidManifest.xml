@@ -19,8 +19,6 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.USE_BIOMETRIC" />
-    <uses-permission
-        android:name="android.permission.VIBRATE"/>
     <queries>
         <!-- Apps with a launcher (getLaunchIntentForPackage)-->
         <intent>
@@ -37,10 +35,6 @@
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
-        </intent>
-        <!-- Keyboard switcher -->
-        <intent>
-            <action android:name="com.android.keyboard.SWITCH_KEYBOARD" />
         </intent>
         <!-- Yubikey hardware key -->
         <intent>
@@ -189,14 +183,6 @@
             android:name="com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity"
             android:exported="false" />
         <activity
-            android:name="com.kunzisoft.keepass.settings.MagikeyboardSettingsActivity"
-            android:label="@string/keyboard_setting_label"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-            </intent-filter>
-        </activity>
-        <activity
             android:name="com.kunzisoft.keepass.settings.AutofillSettingsActivity"
             android:exported="false"
             tools:targetApi="26" />
@@ -268,11 +254,6 @@
             android:enabled="true"
             android:exported="false" />
         <service
-            android:name="com.kunzisoft.keepass.services.KeyboardEntryNotificationService"
-            android:foregroundServiceType="specialUse"
-            android:enabled="true"
-            android:exported="false" />
-        <service
             android:name="com.kunzisoft.keepass.services.DeviceUnlockNotificationService"
             android:foregroundServiceType="specialUse"
             android:enabled="true"
@@ -291,17 +272,6 @@
             </intent-filter>
         </service>
         <service
-            android:name="com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService"
-            android:label="@string/keyboard_label"
-            android:exported="true"
-            android:permission="android.permission.BIND_INPUT_METHOD" >
-            <meta-data android:name="android.view.im"
-                android:resource="@xml/keyboard_method"/>
-            <intent-filter>
-                <action android:name="android.view.InputMethod" />
-            </intent-filter>
-        </service>
-        <service
             android:name="com.kunzisoft.keepass.credentialprovider.passkey.PasskeyProviderService"
             android:enabled="true"
             android:exported="true"
@@ -316,15 +286,6 @@
                 android:name="android.credentials.provider"
                 android:resource="@xml/provider" />
         </service>
-
-        <receiver
-            android:name="com.kunzisoft.keepass.receivers.DexModeReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.app.action.ENTER_KNOX_DESKTOP_MODE" />
-                <action android:name="android.app.action.EXIT_KNOX_DESKTOP_MODE" />
-            </intent-filter>
-        </receiver>
 
         <meta-data android:name="com.sec.android.support.multiwindow" android:value="true" />
     </application>

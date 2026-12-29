@@ -31,9 +31,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.AppLifecycleObserver
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.database.ContextualDatabase
-import com.kunzisoft.keepass.services.KeyboardEntryNotificationService
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.utils.UriUtil.releaseAllUnnecessaryPermissionUris
@@ -44,13 +42,10 @@ const val DATABASE_STOP_TASK_ACTION = "com.kunzisoft.keepass.DATABASE_STOP_TASK_
 const val LOCK_ACTION = "com.kunzisoft.keepass.LOCK"
 const val UPDATE_TIMEOUT_PROGRESS_ACTION = "com.kunzisoft.keepass.UPDATE_TIMEOUT_PROGRESS"
 const val EXTRA_PROGRESS = "com.kunzisoft.keepass.EXTRA_PROGRESS"
-const val REMOVE_ENTRY_MAGIKEYBOARD_ACTION = "com.kunzisoft.keepass.REMOVE_ENTRY_MAGIKEYBOARD"
-const val BACK_PREVIOUS_KEYBOARD_ACTION = "com.kunzisoft.keepass.BACK_PREVIOUS_KEYBOARD"
 
 open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver() {
 
     private var mLockPendingIntent: PendingIntent? = null
-    var backToPreviousKeyboardAction: (() -> Unit)? = null
 
     override fun onReceive(context: Context, intent: Intent) {
         // If allowed, lock and exit
@@ -95,15 +90,6 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
                     LOCK_ACTION -> {
                         lockAction.invoke()
                         AppLifecycleObserver.lockBackgroundEvent = false
-                        if (PreferencesUtil.isKeyboardPreviousLockEnable(context)) {
-                            backToPreviousKeyboardAction?.invoke()
-                        } else {}
-                    }
-                    REMOVE_ENTRY_MAGIKEYBOARD_ACTION -> {
-                        lockAction.invoke()
-                    }
-                    BACK_PREVIOUS_KEYBOARD_ACTION -> {
-                        backToPreviousKeyboardAction?.invoke()
                     }
                     else -> {}
                 }
@@ -122,7 +108,6 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
 
 fun Context.registerLockReceiver(
     lockReceiver: LockReceiver?,
-    registerKeyboardAction: Boolean = false,
     registerTimeoutProgress: Boolean = false
 ) {
     lockReceiver?.let {
@@ -130,10 +115,6 @@ fun Context.registerLockReceiver(
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(LOCK_ACTION)
-            if (registerKeyboardAction) {
-                addAction(REMOVE_ENTRY_MAGIKEYBOARD_ACTION)
-                addAction(BACK_PREVIOUS_KEYBOARD_ACTION)
-            }
             if (registerTimeoutProgress) {
                 addAction(UPDATE_TIMEOUT_PROGRESS_ACTION)
             }
@@ -162,10 +143,6 @@ fun Context.sendInternalBroadcast(action: String) {
 }
 
 fun Context.closeDatabase(database: ContextualDatabase?) {
-    // Stop the Magikeyboard service
-    stopService(Intent(this, KeyboardEntryNotificationService::class.java))
-    MagikeyboardService.removeEntry(this)
-
     // Stop the notification service
     Log.i(Context::class.java.name, "Close database after inactivity or manual lock")
     (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager?)?.apply {

@@ -101,7 +101,6 @@ abstract class NotificationServiceParam<T> : Service() {
             NotificationServiceType.DATABASE_TASK -> FOREGROUND_SERVICE_TYPE_DATA_SYNC
             NotificationServiceType.ATTACHMENT -> FOREGROUND_SERVICE_TYPE_DATA_SYNC
             NotificationServiceType.CLIPBOARD -> foregroundServiceTimer
-            NotificationServiceType.KEYBOARD -> foregroundServiceTimer
             NotificationServiceType.DEVICE_UNLOCK -> foregroundServiceTimer
         }
         startForeground(notificationId, builder.build(), foregroundType)

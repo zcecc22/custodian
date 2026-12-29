@@ -22,8 +22,6 @@ package com.kunzisoft.keepass.credentialprovider.activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.kunzisoft.keepass.activities.FileDatabaseSelectActivity
@@ -31,8 +29,6 @@ import com.kunzisoft.keepass.activities.GroupActivity
 import com.kunzisoft.keepass.activities.legacy.DatabaseModeActivity
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.addSearchInfo
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.setActivityResult
-import com.kunzisoft.keepass.credentialprovider.TypeMode
-import com.kunzisoft.keepass.credentialprovider.magikeyboard.MagikeyboardService
 import com.kunzisoft.keepass.credentialprovider.viewmodel.CredentialLauncherViewModel
 import com.kunzisoft.keepass.credentialprovider.viewmodel.EntrySelectionViewModel
 import com.kunzisoft.keepass.database.ContextualDatabase
@@ -42,17 +38,11 @@ import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
 
 /**
- * Activity to search or select entry in database,
- * Commonly used with Magikeyboard
+ * Searches the database for a shared URL, or adds a shared OTP to an entry
  */
 class EntrySelectionLauncherActivity : DatabaseModeActivity() {
 
     private val entrySelectionViewModel: EntrySelectionViewModel by viewModels()
-
-    private var mEntrySelectionActivityResultLauncher: ActivityResultLauncher<Intent>? =
-        this.registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            entrySelectionViewModel.manageSelectionResult(it)
-        }
 
     override fun applyCustomStyle(): Boolean = false
 
@@ -62,20 +52,11 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        entrySelectionViewModel.initialize()
         lifecycleScope.launch {
             // Initialize the parameters
             entrySelectionViewModel.uiState.collect { uiState ->
                 when (uiState) {
                     is EntrySelectionViewModel.UIState.Loading -> {}
-                    is EntrySelectionViewModel.UIState.PopulateKeyboard -> {
-                        MagikeyboardService.addEntries(
-                            context = this@EntrySelectionLauncherActivity,
-                            entryList = uiState.entryInfoList,
-                            autoSwitchKeyboard = true,
-                            from = TypeMode.MAGIKEYBOARD
-                        )
-                    }
                     is EntrySelectionViewModel.UIState.LaunchFileDatabaseSelectForSearch -> {
                         FileDatabaseSelectActivity.launchForSearch(
                             context = this@EntrySelectionLauncherActivity,
@@ -115,15 +96,9 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
             entrySelectionViewModel.credentialUiState.collect { uiState ->
                 when (uiState) {
                     is CredentialLauncherViewModel.CredentialState.Loading -> {}
-                    is CredentialLauncherViewModel.CredentialState.LaunchGroupActivityForSelection -> {
-                        GroupActivity.launchForSelection(
-                            context = this@EntrySelectionLauncherActivity,
-                            database = uiState.database,
-                            searchInfo = uiState.searchInfo,
-                            typeMode = uiState.typeMode,
-                            activityResultLauncher = mEntrySelectionActivityResultLauncher
-                        )
-                    }
+                    // Nothing is selected here
+                    is CredentialLauncherViewModel.CredentialState.LaunchGroupActivityForSelection,
+                    is CredentialLauncherViewModel.CredentialState.LaunchFileDatabaseSelectActivityForSelection -> {}
                     is CredentialLauncherViewModel.CredentialState.LaunchGroupActivityForRegistration -> {
                         GroupActivity.launchForRegistration(
                             context = this@EntrySelectionLauncherActivity,
@@ -133,14 +108,6 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
                             activityResultLauncher = null // Null to not get any callback
                         )
                         finish()
-                    }
-                    is CredentialLauncherViewModel.CredentialState.LaunchFileDatabaseSelectActivityForSelection -> {
-                        FileDatabaseSelectActivity.launchForSelection(
-                            context = this@EntrySelectionLauncherActivity,
-                            searchInfo = uiState.searchInfo,
-                            typeMode = uiState.typeMode,
-                            activityResultLauncher = mEntrySelectionActivityResultLauncher
-                        )
                     }
                     is CredentialLauncherViewModel.CredentialState.LaunchFileDatabaseSelectActivityForRegistration -> {
                         FileDatabaseSelectActivity.launchForRegistration(

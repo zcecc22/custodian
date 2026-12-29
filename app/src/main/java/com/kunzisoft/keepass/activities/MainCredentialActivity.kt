@@ -23,8 +23,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
@@ -80,12 +78,10 @@ import com.kunzisoft.keepass.settings.AppearanceSettingsActivity
 import com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
-import com.kunzisoft.keepass.utils.BACK_PREVIOUS_KEYBOARD_ACTION
 import com.kunzisoft.keepass.utils.MenuUtil
 import com.kunzisoft.keepass.utils.UriUtil.getUri
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
-import com.kunzisoft.keepass.utils.sendInternalBroadcast
 import com.kunzisoft.keepass.view.MainCredentialView
 import com.kunzisoft.keepass.view.asError
 import com.kunzisoft.keepass.viewmodels.DeviceUnlockViewModel
@@ -319,11 +315,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         mMainCredentialViewModel.refreshPreferences()
         mMainCredentialViewModel.onConditionChanged(mainCredentialView.isFill())
-
-        // Back to previous keyboard is setting activated
-        if (PreferencesUtil.isKeyboardPreviousDatabaseCredentialsEnable(this@MainCredentialActivity)) {
-            sendInternalBroadcast(BACK_PREVIOUS_KEYBOARD_ACTION)
-        }
 
         mMainCredentialViewModel.loadDatabaseFile(
             mainCredential = mainCredentialView.getMainCredential(),

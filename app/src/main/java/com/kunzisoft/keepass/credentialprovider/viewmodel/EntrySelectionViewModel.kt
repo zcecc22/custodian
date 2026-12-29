@@ -8,7 +8,6 @@ import android.util.Log
 import androidx.activity.result.ActivityResult
 import androidx.core.net.toUri
 import androidx.lifecycle.viewModelScope
-import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveAndRemoveEntries
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveNodeId
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper.retrieveSearchInfo
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
@@ -18,10 +17,8 @@ import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowList
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
-import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.otp.OtpEntryFields
-import com.kunzisoft.keepass.utils.KeyboardUtil.isKeyboardActivatedInSettings
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,19 +26,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 
 class EntrySelectionViewModel(application: Application): CredentialLauncherViewModel(application) {
 
-    private var searchShareForMagikeyboard: Boolean = false
-    private var mLockDatabaseAfterSelection: Boolean = false
     private val mUiState = MutableStateFlow<UIState>(UIState.Loading)
     val uiState: StateFlow<UIState> = mUiState.asStateFlow()
-
-    fun initialize() {
-        searchShareForMagikeyboard = getApplication<Application>().isKeyboardActivatedInSettings()
-        mLockDatabaseAfterSelection = false // TODO Close database after selection
-    }
 
     override fun launchActionIfNeeded(
         intent: Intent,
@@ -138,72 +127,15 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         database: ContextualDatabase?,
         searchInfo: SearchInfo
     ) {
-        // If database is open
-        val readOnly = database?.isReadOnly != false
         SearchHelper.checkAutoSearchInfo(
             context = getApplication(),
             database = database,
             searchInfo = searchInfo,
-            onItemsFound = { openedDatabase, items ->
-                // Items found
-                if (searchInfo.otpString != null) {
-                    if (!readOnly) {
-                        mCredentialUiState.value =
-                            CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
-                                registerInfo = searchInfo.toRegisterInfo(),
-                                typeMode = TypeMode.DEFAULT
-                            )
-                    } else {
-                        mCredentialUiState.value = CredentialState.ShowError(
-                            RegisterInReadOnlyDatabaseException()
-                        )
-                    }
-                } else if (searchShareForMagikeyboard) {
-                    if (searchInfo.manualSelection) {
-                        mCredentialUiState.value =
-                            CredentialState.LaunchGroupActivityForSelection(
-                                database = openedDatabase,
-                                searchInfo = searchInfo,
-                                typeMode = TypeMode.MAGIKEYBOARD
-                            )
-                    } else {
-                        populateKeyboard(items)
-                    }
-                } else {
-                    mUiState.value = UIState.LaunchGroupActivityForSearch(
-                        database = openedDatabase,
-                        searchInfo = searchInfo
-                    )
-                }
+            onItemsFound = { openedDatabase, _ ->
+                launchInDatabase(openedDatabase, searchInfo)
             },
             onItemNotFound = { openedDatabase ->
-                // Show the database UI to select the entry
-                if (searchInfo.otpString != null) {
-                    if (!readOnly) {
-                        mCredentialUiState.value =
-                            CredentialState.LaunchGroupActivityForRegistration(
-                                database = openedDatabase,
-                                registerInfo = searchInfo.toRegisterInfo(),
-                                typeMode = TypeMode.DEFAULT
-                            )
-                    } else {
-                        mCredentialUiState.value = CredentialState.ShowError(
-                            RegisterInReadOnlyDatabaseException()
-                        )
-                    }
-                } else if (searchShareForMagikeyboard) {
-                    mCredentialUiState.value = CredentialState.LaunchGroupActivityForSelection(
-                        database = openedDatabase,
-                        searchInfo = searchInfo,
-                        typeMode = TypeMode.MAGIKEYBOARD
-                    )
-                } else {
-                    mUiState.value = UIState.LaunchGroupActivityForSearch(
-                        database = openedDatabase,
-                        searchInfo = searchInfo
-                    )
-                }
+                launchInDatabase(openedDatabase, searchInfo)
             },
             onDatabaseClosed = {
                 // If database not open
@@ -211,11 +143,6 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
                     mCredentialUiState.value = CredentialState.LaunchFileDatabaseSelectActivityForRegistration(
                         registerInfo = searchInfo.toRegisterInfo(),
                         typeMode = TypeMode.DEFAULT
-                    )
-                } else if (searchShareForMagikeyboard) {
-                    mCredentialUiState.value = CredentialState.LaunchFileDatabaseSelectActivityForSelection(
-                        searchInfo = searchInfo,
-                        typeMode = TypeMode.MAGIKEYBOARD
                     )
                 } else {
                     mUiState.value = UIState.LaunchFileDatabaseSelectForSearch(
@@ -226,48 +153,32 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
         )
     }
 
-    private fun populateKeyboard(entryInfoList: List<EntryInfo>) {
-        // Automatically populate keyboard
-        mUiState.value = UIState.PopulateKeyboard(entryInfoList)
-        setResult(Intent(), lockDatabase = mLockDatabaseAfterSelection)
-    }
-
-    override fun manageSelectionResult(
+    private fun launchInDatabase(
         database: ContextualDatabase,
-        activityResult: ActivityResult
+        searchInfo: SearchInfo
     ) {
-        super.manageSelectionResult(database, activityResult)
-        val intent = activityResult.data
-        viewModelScope.launch(CoroutineExceptionHandler { _, e ->
-            Log.e(TAG, "Unable to create selection response for Magikeyboard", e)
-            showError(e)
-        }) {
-            when (activityResult.resultCode) {
-                RESULT_OK -> {
-                    withContext(Dispatchers.IO) {
-                        Log.d(TAG, "Magikeyboard selection result")
-                        if (intent == null)
-                            throw IOException("Intent is null")
-                        val entries = intent.retrieveAndRemoveEntries(database)
-                        withContext(Dispatchers.Main) {
-                            // Populate Magikeyboard with entry
-                            populateKeyboard(entries)
-                        }
-                    }
-                }
-                RESULT_CANCELED -> {
-                    withContext(Dispatchers.Main) {
-                        cancelResult()
-                    }
-                }
-            }
+        if (searchInfo.otpString == null) {
+            mUiState.value = UIState.LaunchGroupActivityForSearch(
+                database = database,
+                searchInfo = searchInfo
+            )
+        } else if (!database.isReadOnly) {
+            mCredentialUiState.value = CredentialState.LaunchGroupActivityForRegistration(
+                database = database,
+                registerInfo = searchInfo.toRegisterInfo(),
+                typeMode = TypeMode.DEFAULT
+            )
+        } else {
+            mCredentialUiState.value = CredentialState.ShowError(
+                RegisterInReadOnlyDatabaseException()
+            )
         }
     }
 
     override fun manageRegistrationResult(activityResult: ActivityResult) {
         super.manageRegistrationResult(activityResult)
         viewModelScope.launch(CoroutineExceptionHandler { _, e ->
-            Log.e(TAG, "Unable to create selection response for Magikeyboard", e)
+            Log.e(TAG, "Unable to save the shared value", e)
             showError(e)
         }) {
             when (activityResult.resultCode) {
@@ -289,9 +200,6 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
 
     sealed class UIState {
         object Loading: UIState()
-        data class PopulateKeyboard(
-            val entryInfoList: List<EntryInfo>
-        ): UIState()
         data class LaunchFileDatabaseSelectForSearch(
             val searchInfo: SearchInfo
         ): UIState()
