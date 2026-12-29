@@ -25,7 +25,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.UnknownDatabaseLocationException
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
@@ -37,7 +36,6 @@ class LoadDatabaseRunnable(
     private val mDatabase: ContextualDatabase,
     private val mDatabaseUri: Uri,
     private val mMainCredential: MainCredential,
-    private val mChallengeResponseRetriever: (hardwareKey: HardwareKey, seed: ByteArray?) -> ByteArray,
     private val mReadonly: Boolean,
     private val mAllowUserVerification: Boolean,
     private val mFixDuplicateUUID: Boolean,
@@ -62,7 +60,6 @@ class LoadDatabaseRunnable(
                 loadData(
                     databaseStream = databaseStream,
                     masterCredential = masterCredential!!,
-                    challengeResponseRetriever = mChallengeResponseRetriever,
                     readOnly = mReadonly,
                     allowUserVerification = mAllowUserVerification,
                     cacheDirectory = binaryDir,

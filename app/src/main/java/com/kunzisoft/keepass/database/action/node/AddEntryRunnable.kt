@@ -25,7 +25,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Entry
 import com.kunzisoft.keepass.database.element.Group
 import com.kunzisoft.keepass.database.element.GroupId
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.EntryInfo
 
 class AddEntryRunnable(
@@ -35,13 +34,11 @@ class AddEntryRunnable(
     newEntry: EntryInfo,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save,
-    challengeResponseRetriever
 ) {
 
     private var mParent: Group? = null

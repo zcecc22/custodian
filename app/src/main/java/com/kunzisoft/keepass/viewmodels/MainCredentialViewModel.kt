@@ -11,7 +11,6 @@ import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.parseUri
@@ -35,7 +34,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         private set
 
     private var mRememberKeyFile: Boolean = false
-    private var mRememberHardwareKey: Boolean = false
     private var mIsReadOnlyEnabledByDefault: Boolean = false
     private var mUserVerificationModeEnabledByDefault: Boolean = false
     private var mEmptyPasswordAllowed: Boolean = false
@@ -66,7 +64,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
 
     fun refreshPreferences() {
         mRememberKeyFile = PreferencesUtil.rememberKeyFileLocations(getApplication())
-        mRememberHardwareKey = PreferencesUtil.rememberHardwareKey(getApplication())
         mIsReadOnlyEnabledByDefault = PreferencesUtil.isReadOnlyEnabledByDefault(getApplication())
         mUserVerificationModeEnabledByDefault = PreferencesUtil.isUserVerificationModeEnabledByDefault(getApplication())
         mEmptyPasswordAllowed = PreferencesUtil.emptyPasswordAllowed(getApplication())
@@ -121,13 +118,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
                         databaseFile?.keyFileUri
                     } else null
 
-                // Define Hardware Key only if needed
-                val databaseHardwareKey = mainCredential.hardwareKey
-                val hardwareKey =
-                    if (mRememberHardwareKey && databaseHardwareKey == null) {
-                        databaseFile?.hardwareKey
-                    } else null
-
                 // Define title
                 val fileName = databaseFile?.databaseAlias ?: ""
 
@@ -136,8 +126,7 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
                         loading = false,
                         showFileRevokedErrorMessage = !databaseFileExists,
                         fileName = fileName,
-                        keyFileUri = keyFileUri,
-                        hardwareKey = hardwareKey
+                        keyFileUri = keyFileUri
                     )
                 }
             }
@@ -179,8 +168,7 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         viewModelScope.launch {
             if (PreferencesUtil.deletePasswordAfterConnexionAttempt(getApplication())) {
                 _databaseFileEvent.emit(DatabaseFileEvent.ClearCredentialsView(
-                    clearKeyFile = !mRememberKeyFile,
-                    clearHardwareKey = !mRememberHardwareKey
+                    clearKeyFile = !mRememberKeyFile
                 ))
             }
             if (readOnly && specialMode == SpecialMode.REGISTRATION) {
@@ -273,13 +261,11 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         val confirmButtonEnabled: Boolean = false,
         val fileName: String = "",
         val keyFileUri: Uri? = null,
-        val hardwareKey: HardwareKey? = null,
     )
 
     sealed class DatabaseFileEvent {
         data class ClearCredentialsView(
-            val clearKeyFile: Boolean,
-            val clearHardwareKey: Boolean
+            val clearKeyFile: Boolean
         ) : DatabaseFileEvent()
         data class LoadDatabase(
             val databaseUri: Uri,

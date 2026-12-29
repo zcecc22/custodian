@@ -23,20 +23,17 @@ import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Group
 import com.kunzisoft.keepass.database.element.GroupId
-import com.kunzisoft.keepass.hardware.HardwareKey
 
 class TouchGroupRunnable(
     context: Context,
     database: ContextualDatabase,
     groupId: GroupId,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save = false,
-    challengeResponseRetriever,
     dataModified = false
 ) {
 

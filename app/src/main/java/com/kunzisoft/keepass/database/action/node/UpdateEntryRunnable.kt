@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.database.action.node
 import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Entry
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.EntryInfo
 
 class UpdateEntryRunnable(
@@ -31,13 +30,11 @@ class UpdateEntryRunnable(
     newEntry: EntryInfo,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save,
-    challengeResponseRetriever
 ) {
 
     private var mOldEntry: Entry? = null

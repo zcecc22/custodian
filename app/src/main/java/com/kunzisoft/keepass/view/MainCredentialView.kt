@@ -36,7 +36,6 @@ import android.widget.TextView
 import com.kunzisoft.keepass.utils.copyToCharArray
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.MainCredential
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CredentialStorage
 import com.kunzisoft.keepass.utils.KeyboardUtil.showKeyboard
 import com.kunzisoft.keepass.utils.clear
@@ -51,8 +50,6 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
     private var checkboxKeyFileView: CompoundButton
     var keyFileSelectionView: KeyFileSelectionView
         private set
-    private var checkboxHardwareView: CompoundButton
-    private var hardwareKeySelectionView: HardwareKeySelectionView
 
     var onConditionToStoreCredentialChanged: ((CredentialStorage, verified: Boolean) -> Unit)? = null
     var onValidateListener: (() -> Unit)? = null
@@ -67,8 +64,6 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
         passwordTextView = findViewById(R.id.password_text_view)
         checkboxKeyFileView = findViewById(R.id.keyfile_checkbox)
         keyFileSelectionView = findViewById(R.id.keyfile_selection)
-        checkboxHardwareView = findViewById(R.id.hardware_key_checkbox)
-        hardwareKeySelectionView = findViewById(R.id.hardware_key_selection)
 
         val onEditorActionListener = object : TextView.OnEditorActionListener {
             override fun onEditorAction(v: TextView?, actionId: Int, event: KeyEvent?): Boolean {
@@ -119,21 +114,6 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
                 conditionToStoreCredential()
             )
         }
-        checkboxHardwareView.setOnCheckedChangeListener { _, checked ->
-            if (checked) {
-                if (hardwareKeySelectionView.hardwareKey == null) {
-                    checkboxHardwareView.isChecked = false
-                }
-            }
-            onConditionToStoreCredentialChanged?.invoke(
-                mCredentialStorage,
-                conditionToStoreCredential()
-            )
-        }
-
-        hardwareKeySelectionView.selectionListener = { _ ->
-            checkboxHardwareView.isChecked = true
-        }
     }
 
     fun validateCredential() {
@@ -164,22 +144,9 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
         }
     }
 
-    fun populateHardwareKeyView(hardwareKey: HardwareKey?) {
-        if (hardwareKey == null) {
-            hardwareKeySelectionView.hardwareKey = null
-            if (checkboxHardwareView.isChecked)
-                checkboxHardwareView.isChecked = false
-        } else {
-            hardwareKeySelectionView.hardwareKey = hardwareKey
-            if (!checkboxHardwareView.isChecked)
-                checkboxHardwareView.isChecked = true
-        }
-    }
-
     fun isFill(): Boolean {
         return checkboxPasswordView.isChecked
                 || (checkboxKeyFileView.isChecked && keyFileSelectionView.uri != null)
-                || (checkboxHardwareView.isChecked && hardwareKeySelectionView.hardwareKey != null)
     }
 
     fun getMainCredential(): MainCredential {
@@ -189,17 +156,13 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
             } else null
             this.keyFileUri = if (checkboxKeyFileView.isChecked)
                 keyFileSelectionView.uri else null
-            this.hardwareKey = if (checkboxHardwareView.isChecked)
-                hardwareKeySelectionView.hardwareKey else null
         }
     }
 
     fun conditionToStoreCredential(): Boolean {
-        // TODO HARDWARE_KEY
         return when (mCredentialStorage) {
             CredentialStorage.PASSWORD -> checkboxPasswordView.isChecked
             CredentialStorage.KEY_FILE -> false
-            CredentialStorage.HARDWARE_KEY -> false
         }
     }
 
@@ -215,14 +178,12 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
                 res
             }
             CredentialStorage.KEY_FILE -> listener.keyfileToStore(keyFileSelectionView.uri)
-            CredentialStorage.HARDWARE_KEY -> listener.hardwareKeyToStore()
         }
     }
 
     interface CredentialStorageListener {
         fun passwordToStore(password: CharArray?): ByteArray?
         fun keyfileToStore(keyfile: Uri?): ByteArray?
-        fun hardwareKeyToStore(): ByteArray?
     }
 
     fun requestPasswordFocus() {

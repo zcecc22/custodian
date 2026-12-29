@@ -25,17 +25,14 @@ import android.util.Log
 import android.util.Xml
 import com.kunzisoft.encrypt.HashManager
 import com.kunzisoft.keepass.database.element.binary.BinaryData.Companion.BASE64_FLAG
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.CodecUtil
 import com.kunzisoft.keepass.utils.StringUtil.removeSpaceChars
 import com.kunzisoft.keepass.utils.StringUtil.toHexString
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.readByteArrayCompat
 import com.kunzisoft.keepass.utils.readCharArrayCompat
-import com.kunzisoft.keepass.utils.readEnum
 import com.kunzisoft.keepass.utils.writeByteArrayCompat
 import com.kunzisoft.keepass.utils.writeCharArrayCompat
-import com.kunzisoft.keepass.utils.writeEnum
 import org.w3c.dom.Node
 import java.io.ByteArrayInputStream
 import java.io.IOException
@@ -50,8 +47,7 @@ import kotlin.math.min
 
 data class MasterCredential(
     private var mPassword: CharArray? = null,
-    private var mKeyFileData: ByteArray? = null,
-    var hardwareKey: HardwareKey? = null
+    private var mKeyFileData: ByteArray? = null
 ): Parcelable {
 
     var password: CharArray?
@@ -75,14 +71,12 @@ data class MasterCredential(
 
     constructor(parcel: Parcel) : this(
         parcel.readCharArrayCompat(),
-        parcel.readByteArrayCompat(),
-        parcel.readEnum<HardwareKey>()
+        parcel.readByteArrayCompat()
     )
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
         parcel.writeCharArrayCompat(password)
         parcel.writeByteArrayCompat(keyFileData)
-        parcel.writeEnum(hardwareKey)
     }
 
     override fun describeContents(): Int {
@@ -96,30 +90,19 @@ data class MasterCredential(
     /**
      * Build the master key from the master credential parts.
      * @param encoding The character encoding for the password.
-     * @param transformSeed The transform seed for the hardware key challenge.
-     * @param challengeResponseRetriever The hardware key challenge retriever.
      * @return The SHA-256 hash of all key parts.
      */
-    fun toMasterKey(
-        encoding: Charset,
-        transformSeed: ByteArray?,
-        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
-    ): ByteArray {
+    fun toMasterKey(encoding: Charset): ByteArray {
         val passwordData = password?.let { retrievePasswordKey(it, encoding) }
         val keyFileData = keyFileData?.let { retrieveKeyFileDecodedKey(it, true) }
-        val hardwareKeyData = hardwareKey?.let {
-            retrieveHardwareKey(challengeResponseRetriever.invoke(it, transformSeed))
-        }
 
         val masterKey = composedKeyToMasterKey(
             passwordData = passwordData,
-            keyFileData = keyFileData,
-            hardwareKeyData = hardwareKeyData
+            keyFileData = keyFileData
         )
 
         passwordData?.clear()
         keyFileData?.clear()
-        hardwareKeyData?.clear()
 
         return masterKey
     }
@@ -140,7 +123,6 @@ data class MasterCredential(
             if (!keyFileData!!.contentEquals(other.keyFileData!!)) return false
         } else if (other.keyFileData != null) return false
 
-        if (hardwareKey != other.hardwareKey) return false
 
         return true
     }
@@ -148,7 +130,6 @@ data class MasterCredential(
     override fun hashCode(): Int {
         var result = password?.contentHashCode() ?: 0
         result = 31 * result + (keyFileData?.contentHashCode() ?: 0)
-        result = 31 * result + (hardwareKey?.hashCode() ?: 0)
         return result
     }
 
@@ -157,7 +138,6 @@ data class MasterCredential(
         password = null
         keyFileData?.clear()
         keyFileData = null
-        hardwareKey = null
     }
 
     companion object CREATOR : Parcelable.Creator<MasterCredential> {
@@ -250,31 +230,18 @@ data class MasterCredential(
         }
 
         /**
-         * Retrieve the key from hardware key data.
-         * @param keyData The data provided by the hardware key.
-         * @return The SHA-256 hash of the key data.
-         */
-        @Throws(IOException::class)
-        fun retrieveHardwareKey(keyData: ByteArray): ByteArray {
-            return HashManager.sha256(keyData)
-        }
-
-        /**
          * Build the master key from the composite key parts.
          * @param passwordData The hashed password data.
          * @param keyFileData The decoded key file data.
-         * @param hardwareKeyData The hashed hardware key data.
          * @return The SHA-256 hash of all key parts.
          */
         fun composedKeyToMasterKey(
             passwordData: ByteArray?,
             keyFileData: ByteArray? = null,
-            hardwareKeyData: ByteArray? = null,
         ): ByteArray {
             return HashManager.sha256(
                 passwordData,
-                keyFileData,
-                hardwareKeyData
+                keyFileData
             )
         }
 

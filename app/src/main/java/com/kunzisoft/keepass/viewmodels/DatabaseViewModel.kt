@@ -545,16 +545,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         mDatabaseTaskProvider.startDatabaseBenchmarkKdf(targetTime)
     }
 
-    /*
-     * Hardware Key
-     */
-
-    fun onChallengeResponded(challengeResponse: ByteArray?) {
-        mDatabaseTaskProvider.startChallengeResponded(
-            challengeResponse ?: ByteArray(0)
-        )
-    }
-
     override fun onCleared() {
         super.onCleared()
         mDatabaseTaskProvider.unregisterProgressTask()

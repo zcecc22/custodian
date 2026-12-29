@@ -48,7 +48,6 @@ class DatabaseRoundTripTest {
             loadData(
                 databaseStream = bytes.inputStream(),
                 masterCredential = credential(password),
-                challengeResponseRetriever = { _, _ -> throw AssertionError("No hardware key") },
                 readOnly = false,
                 allowUserVerification = false,
                 cacheDirectory = folder.root,
@@ -65,7 +64,6 @@ class DatabaseRoundTripTest {
             cacheFile = folder.newFile(),
             databaseOutputStream = { output },
             masterCredential = credential(),
-            challengeResponseRetriever = { _, _ -> throw AssertionError("No hardware key") },
             limits = limits
         )
         return output.toByteArray()

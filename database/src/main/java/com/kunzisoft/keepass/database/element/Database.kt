@@ -52,7 +52,6 @@ import com.kunzisoft.keepass.database.file.input.DatabaseInputKDBX
 import com.kunzisoft.keepass.database.file.output.DatabaseOutputKDB
 import com.kunzisoft.keepass.database.file.output.DatabaseOutputKDBX
 import com.kunzisoft.keepass.database.merge.DatabaseKDBXMerger
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.SingletonHolder
 import com.kunzisoft.keepass.utils.StringUtil.toFormattedColorInt
@@ -544,7 +543,6 @@ open class Database {
     fun loadData(
         databaseStream: InputStream,
         masterCredential: MasterCredential,
-        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
         readOnly: Boolean,
         allowUserVerification: Boolean,
         cacheDirectory: File,
@@ -592,7 +590,6 @@ open class Database {
                         ) {
                             databaseKDBX.deriveMasterKey(
                                 masterCredential,
-                                challengeResponseRetriever
                             )
                         }
                         setDatabaseKDBX(databaseKDBX)
@@ -622,7 +619,6 @@ open class Database {
     fun mergeData(
         databaseToMergeStream: InputStream,
         databaseToMergeMasterCredential: MasterCredential?,
-        databaseToMergeChallengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
         limits: Limits,
         progressTaskUpdater: ProgressTaskUpdater?
     ) {
@@ -663,7 +659,6 @@ open class Database {
                         if (databaseToMergeMasterCredential != null) {
                             databaseToMergeKDBX.deriveMasterKey(
                                 databaseToMergeMasterCredential,
-                                databaseToMergeChallengeResponseRetriever
                             )
                         } else {
                             this@Database.mDatabaseKDBX?.let { thisDatabaseKDBX ->
@@ -786,7 +781,6 @@ open class Database {
         cacheFile: File,
         databaseOutputStream: () -> OutputStream?,
         masterCredential: MasterCredential?,
-        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
         limits: Limits
     ) {
         try {
@@ -813,12 +807,10 @@ open class Database {
                                 // Build new master key from MainCredential
                                 databaseKDBX.deriveMasterKey(
                                     masterCredential,
-                                    challengeResponseRetriever
                                 )
                             } else {
                                 // Reuse composite key parts
                                 databaseKDBX.deriveCompositeKey(
-                                    challengeResponseRetriever
                                 )
                             }
                         }

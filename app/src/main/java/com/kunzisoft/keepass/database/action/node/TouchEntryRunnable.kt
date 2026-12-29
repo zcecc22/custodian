@@ -23,20 +23,17 @@ import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Entry
 import com.kunzisoft.keepass.database.element.EntryId
-import com.kunzisoft.keepass.hardware.HardwareKey
 
 class TouchEntryRunnable(
     context: Context,
     database: ContextualDatabase,
     oldEntryId: EntryId,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save = false,
-    challengeResponseRetriever,
     dataModified = false
 ) {
 

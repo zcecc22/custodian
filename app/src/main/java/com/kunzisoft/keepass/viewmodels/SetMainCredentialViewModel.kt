@@ -23,7 +23,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kunzisoft.keepass.database.MainCredential
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.clear
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,11 +40,9 @@ class SetMainCredentialViewModel : ViewModel() {
 
     private var masterPassword: CharArray? = null
     private var keyFileUri: Uri? = null
-    private var hardwareKey: HardwareKey? = null
 
     private var passwordChecked: Boolean = false
     private var keyFileChecked: Boolean = false
-    private var hardwareKeyChecked: Boolean = false
 
     private val _confirmationState = MutableStateFlow<ConfirmationState>(ConfirmationState.None)
     val confirmationState: StateFlow<ConfirmationState> = _confirmationState.asStateFlow()
@@ -75,16 +72,13 @@ class SetMainCredentialViewModel : ViewModel() {
      * Assign the main credential.
      * @param password The master password.
      * @param uri The key file URI.
-     * @param hardwareKey The hardware key.
      */
     fun assignCredential(
         password: CharArray?,
-        uri: Uri?,
-        hardwareKey: HardwareKey?
+        uri: Uri?
     ) {
         this.masterPassword = password
         this.keyFileUri = uri
-        this.hardwareKey = hardwareKey
     }
 
     /**
@@ -93,14 +87,11 @@ class SetMainCredentialViewModel : ViewModel() {
     fun validateAndApprove(
         passwordChecked: Boolean,
         keyFileChecked: Boolean,
-        hardwareKeyChecked: Boolean,
         repeatPassword: CharArray?,
-        allowNoMasterKey: Boolean,
-        isHardwareKeyAvailable: (HardwareKey) -> Boolean
+        allowNoMasterKey: Boolean
     ) {
         this.passwordChecked = passwordChecked
         this.keyFileChecked = keyFileChecked
-        this.hardwareKeyChecked = hardwareKeyChecked
 
         viewModelScope.launch {
             var error = false
@@ -121,16 +112,10 @@ class SetMainCredentialViewModel : ViewModel() {
                 error = true
             }
 
-            // Verify HardwareKey
-            if (hardwareKeyChecked && hardwareKey == null) {
-                _validationError.emit(ValidationError.NoHardwareKeySelected)
-                error = true
-            }
-
             if (error) return@launch
 
             // Global logic
-            if (!passwordChecked && !keyFileChecked && !hardwareKeyChecked) {
+            if (!passwordChecked && !keyFileChecked) {
                 if (allowNoMasterKey) {
                     _confirmationState.value = ConfirmationState.Showing(ConfirmationType.NO_KEY)
                 } else {
@@ -138,11 +123,8 @@ class SetMainCredentialViewModel : ViewModel() {
                 }
             } else if (passwordChecked
                 && masterPassword?.isEmpty() ?: true
-                && !keyFileChecked
-                && !hardwareKeyChecked) {
+                && !keyFileChecked) {
                 _confirmationState.value = ConfirmationState.Showing(ConfirmationType.EMPTY_PASSWORD)
-            } else if (hardwareKey != null && !isHardwareKeyAvailable(hardwareKey!!)) {
-                _validationError.emit(ValidationError.HardwareDriverRequired(hardwareKey.toString()))
             } else {
                 confirmMainCredential()
             }
@@ -156,8 +138,7 @@ class SetMainCredentialViewModel : ViewModel() {
         viewModelScope.launch {
             _onMainCredentialAssigned.emit(MainCredential(
                 if (passwordChecked) masterPassword else null,
-                if (keyFileChecked) keyFileUri else null,
-                if (hardwareKeyChecked) hardwareKey else null
+                if (keyFileChecked) keyFileUri else null
             ))
             dismissConfirmation()
         }
@@ -170,7 +151,6 @@ class SetMainCredentialViewModel : ViewModel() {
         masterPassword?.clear()
         masterPassword = null
         keyFileUri = null
-        hardwareKey = null
     }
 
     override fun onCleared() {
@@ -210,8 +190,6 @@ class SetMainCredentialViewModel : ViewModel() {
     sealed class ValidationError {
         object PasswordsDoNotMatch : ValidationError()
         object NoKeyFileSelected : ValidationError()
-        object NoHardwareKeySelected : ValidationError()
         object NoCredentialsDisallowed : ValidationError()
-        data class HardwareDriverRequired(val hardwareKeyName: String) : ValidationError()
     }
 }

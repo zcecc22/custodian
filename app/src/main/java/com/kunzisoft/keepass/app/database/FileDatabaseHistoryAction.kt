@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.app.database
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.DatabaseFile
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.SingletonHolderParameter
@@ -54,7 +53,6 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                 DatabaseFile(
                     databaseUri = databaseUri,
                     keyFileUri = fileDatabaseHistoryEntity?.keyFileUri?.parseUri(),
-                    hardwareKey = HardwareKey.getHardwareKeyFromString(fileDatabaseHistoryEntity?.hardwareKey),
                     readOnly = fileDatabaseHistoryEntity?.readOnly,
                     userVerification = fileDatabaseHistoryEntity?.userVerification,
                     databaseDecodedPath = fileDatabaseHistoryEntity?.databaseUri?.decodeUri(),
@@ -107,9 +105,6 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                             DatabaseFile(
                                 databaseUri = fileDatabaseHistoryEntity.databaseUri.parseUri(),
                                 keyFileUri = fileDatabaseHistoryEntity.keyFileUri?.parseUri(),
-                                hardwareKey = HardwareKey.getHardwareKeyFromString(
-                                    fileDatabaseHistoryEntity.hardwareKey,
-                                ),
                                 readOnly = fileDatabaseHistoryEntity.readOnly,
                                 userVerification = fileDatabaseHistoryEntity.userVerification,
                                 databaseDecodedPath = fileDatabaseHistoryEntity.databaseUri.decodeUri(),
@@ -132,13 +127,11 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
     fun addOrUpdateDatabaseUri(
         databaseUri: Uri,
         keyFileUri: Uri? = null,
-        hardwareKey: HardwareKey? = null,
         databaseFileAddedOrUpdatedResult: ((DatabaseFile?) -> Unit)? = null
     ) {
         addOrUpdateDatabaseFile(DatabaseFile(
             databaseUri,
             keyFileUri,
-            hardwareKey
         ), databaseFileAddedOrUpdatedResult)
     }
 
@@ -161,7 +154,6 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                                 ?: fileDatabaseHistoryRetrieve?.databaseAlias
                                 ?: "",
                             keyFileUri = databaseFileToAddOrUpdate.keyFileUri?.toString(),
-                            hardwareKey = databaseFileToAddOrUpdate.hardwareKey?.value,
                             readOnly = databaseFileToAddOrUpdate.readOnly
                                 ?: fileDatabaseHistoryRetrieve?.readOnly,
                             userVerification = databaseFileToAddOrUpdate.userVerification
@@ -191,7 +183,6 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                     DatabaseFile(
                         databaseUri = fileDatabaseHistory.databaseUri.parseUri(),
                         keyFileUri = fileDatabaseHistory.keyFileUri?.parseUri(),
-                        hardwareKey = HardwareKey.getHardwareKeyFromString(fileDatabaseHistory.hardwareKey),
                         readOnly = fileDatabaseHistory.readOnly,
                         userVerification = fileDatabaseHistory.userVerification,
                         databaseDecodedPath = fileDatabaseHistory.databaseUri.decodeUri(),
@@ -220,9 +211,6 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                                 DatabaseFile(
                                     databaseUri = fileDatabaseHistory.databaseUri.parseUri(),
                                     keyFileUri = fileDatabaseHistory.keyFileUri?.parseUri(),
-                                    hardwareKey = HardwareKey.getHardwareKeyFromString(
-                                        fileDatabaseHistory.hardwareKey,
-                                    ),
                                     readOnly = fileDatabaseHistory.readOnly,
                                     userVerification = fileDatabaseHistory.userVerification,
                                     databaseDecodedPath = fileDatabaseHistory.databaseUri.decodeUri(),

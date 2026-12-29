@@ -54,7 +54,6 @@ class InheritedCompletionView @JvmOverloads constructor(
     init {
         isFocusable = false
         isFocusableInTouchMode = false
-        //hardwareKeyCompletion.isEnabled = false
         isCursorVisible = false
         setTextIsSelectable(false)
         inputType = InputType.TYPE_NULL

@@ -24,7 +24,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.action.SaveDatabaseRunnable
 import com.kunzisoft.keepass.database.element.Entry
 import com.kunzisoft.keepass.database.element.EntryId
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 
 class DeleteEntryHistoryDatabaseRunnable (
@@ -33,13 +32,11 @@ class DeleteEntryHistoryDatabaseRunnable (
     mainEntryId: EntryId,
     private val entryHistoryPosition: Int,
     save: Boolean,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : SaveDatabaseRunnable(
     context,
     database,
     save,
     mainCredential = null,
-    challengeResponseRetriever
 ) {
 
     private var mMainEntry: Entry? = null

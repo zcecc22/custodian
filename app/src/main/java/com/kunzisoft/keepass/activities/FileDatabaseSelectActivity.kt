@@ -53,7 +53,6 @@ import com.kunzisoft.keepass.credentialprovider.SpecialMode
 import com.kunzisoft.keepass.credentialprovider.TypeMode
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.RegisterInfo
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_TASK
@@ -145,8 +144,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
             fileDatabaseHistoryEntityToOpen.databaseUri?.let { databaseFileUri ->
                 launchMainCredentialActivity(
                     databaseFileUri,
-                    fileDatabaseHistoryEntityToOpen.keyFileUri,
-                    fileDatabaseHistoryEntityToOpen.hardwareKey
+                    fileDatabaseHistoryEntityToOpen.keyFileUri
                 )
             }
         }
@@ -266,7 +264,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         Snackbar.make(coordinatorLayout, error, Snackbar.LENGTH_LONG).asError().show()
     }
 
-    private fun launchMainCredentialActivity(databaseUri: Uri, keyFile: Uri?, hardwareKey: HardwareKey?) {
+    private fun launchMainCredentialActivity(databaseUri: Uri, keyFile: Uri?) {
         try {
             EntrySelectionHelper.doSpecialAction(
                 activity = this,
@@ -274,8 +272,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
                     MainCredentialActivity.launch(
                         activity = this,
                         databaseFile = databaseUri,
-                        keyFile = keyFile,
-                        hardwareKey = hardwareKey
+                        keyFile = keyFile
                     )
                 },
                 searchAction = { searchInfo ->
@@ -283,7 +280,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
                         activity = this,
                         databaseFile = databaseUri,
                         keyFile = keyFile,
-                        hardwareKey = hardwareKey,
                         searchInfo = searchInfo
                     )
                     onLaunchActivitySpecialMode()
@@ -295,7 +291,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
                             mCredentialActivityResultLauncher else null,
                         databaseFile = databaseUri,
                         keyFile = keyFile,
-                        hardwareKey = hardwareKey,
                         typeMode = typeMode,
                         searchInfo = searchInfo
                     )
@@ -308,7 +303,6 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
                             mCredentialActivityResultLauncher else null,
                         databaseFile = databaseUri,
                         keyFile = keyFile,
-                        hardwareKey = hardwareKey,
                         typeMode = typeMode,
                         registerInfo = registerInfo
                     )
@@ -333,7 +327,7 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
     }
 
     private fun launchMainCredentialActivityWithPath(databaseUri: Uri) {
-        launchMainCredentialActivity(databaseUri, null, null)
+        launchMainCredentialActivity(databaseUri, null)
     }
 
     override fun onResume() {

@@ -33,7 +33,6 @@ import com.kunzisoft.keepass.database.element.node.NodeIdInt
 import com.kunzisoft.keepass.database.element.node.NodeIdUUID
 import com.kunzisoft.keepass.database.element.node.NodeVersioned
 import com.kunzisoft.keepass.database.exception.EmptyKeyDatabaseException
-import com.kunzisoft.keepass.database.exception.HardwareKeyDatabaseException
 import com.kunzisoft.keepass.utils.clear
 import java.io.IOException
 import java.nio.charset.Charset
@@ -132,8 +131,6 @@ class DatabaseKDB : DatabaseVersioned<Int, UUID, GroupKDB, EntryKDB>() {
         masterCredential: MasterCredential
     ) {
         // Exception when no password
-        if (masterCredential.hardwareKey != null)
-            throw HardwareKeyDatabaseException()
         if (masterCredential.password == null && masterCredential.keyFileData == null)
             throw EmptyKeyDatabaseException()
 

@@ -8,6 +8,5 @@ data class ProgressMessage(
     @StringRes
     var messageId: Int? = null,
     @StringRes
-    var warningId: Int? = null,
-    var cancelable: (() -> Unit)? = null
+    var warningId: Int? = null
 )

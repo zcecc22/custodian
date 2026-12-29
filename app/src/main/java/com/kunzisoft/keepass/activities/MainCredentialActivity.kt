@@ -57,7 +57,6 @@ import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.Database.Companion.DEFAULT_PASSWORD_ENCODING
 import com.kunzisoft.keepass.database.exception.DuplicateUuidDatabaseException
 import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherDecryptDatabase
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.model.CredentialStorage
@@ -178,9 +177,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
                         state.keyFileUri?.let {
                             mainCredentialView.populateKeyFileView(it)
                         }
-                        state.hardwareKey?.let {
-                            mainCredentialView.populateHardwareKeyView(it)
-                        }
                         // Enable or not the open button if setting is checked
                         confirmButtonView?.isEnabled = state.confirmButtonEnabled
                         invalidateOptionsMenu()
@@ -192,8 +188,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
                         when (event) {
                             is MainCredentialViewModel.DatabaseFileEvent.ClearCredentialsView -> {
                                 clearCredentialsViews(
-                                    clearKeyFile = event.clearKeyFile,
-                                    clearHardwareKey = event.clearHardwareKey
+                                    clearKeyFile = event.clearKeyFile
                                 )
                             }
                             is MainCredentialViewModel.DatabaseFileEvent.LoadDatabase -> {
@@ -207,8 +202,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
                             }
                             is MainCredentialViewModel.DatabaseFileEvent.OpenGroup -> {
                                 clearCredentialsViews(
-                                    clearKeyFile = true,
-                                    clearHardwareKey = true
+                                    clearKeyFile = true
                                 )
                                 GroupActivity.launch(
                                     this@MainCredentialActivity,
@@ -366,30 +360,25 @@ class MainCredentialActivity : DatabaseModeActivity() {
         if (action == VIEW_INTENT) {
             fillCredentials(
                 intent.data,
-                intent.getUri(KEY_KEYFILE),
-                HardwareKey.getHardwareKeyFromString(intent.getStringExtra(KEY_HARDWARE_KEY))
+                intent.getUri(KEY_KEYFILE)
             )
         } else {
             fillCredentials(
                 intent?.getParcelableExtraCompat(KEY_FILENAME),
-                intent?.getParcelableExtraCompat(KEY_KEYFILE),
-                HardwareKey.getHardwareKeyFromString(intent?.getStringExtra(KEY_HARDWARE_KEY))
+                intent?.getParcelableExtraCompat(KEY_KEYFILE)
             )
         }
         try {
             intent?.removeExtra(KEY_KEYFILE)
-            intent?.removeExtra(KEY_HARDWARE_KEY)
         } catch (_: Exception) {}
     }
 
     private fun fillCredentials(
         databaseUri: Uri?,
-        keyFileUri: Uri?,
-        hardwareKey: HardwareKey?
+        keyFileUri: Uri?
     ) {
         mMainCredentialViewModel.assignDatabaseUri(databaseUri)
         mainCredentialView.populateKeyFileView(keyFileUri)
-        mainCredentialView.populateHardwareKeyView(hardwareKey)
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -410,11 +399,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         override fun keyfileToStore(keyfile: Uri?): ByteArray? {
             // TODO create byte array to store keyfile
-            return null
-        }
-
-        override fun hardwareKeyToStore(): ByteArray? {
-            // TODO create byte array to store hardware key
             return null
         }
     }
@@ -449,9 +433,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
             CredentialStorage.KEY_FILE -> {
                 // TODO advanced unlock key file
             }
-            CredentialStorage.HARDWARE_KEY -> {
-                // TODO advanced unlock hardware key
-            }
         }
         mMainCredentialViewModel.loadDatabase(
             mainCredential = tempMainCredential,
@@ -460,15 +441,11 @@ class MainCredentialActivity : DatabaseModeActivity() {
     }
 
     private fun clearCredentialsViews(
-        clearKeyFile: Boolean,
-        clearHardwareKey: Boolean
+        clearKeyFile: Boolean
     ) {
         mainCredentialView.populatePasswordTextView(null)
         if (clearKeyFile) {
             mainCredentialView.populateKeyFileView(null)
-        }
-        if (clearHardwareKey) {
-            mainCredentialView.populateHardwareKeyView(null)
         }
     }
 
@@ -569,7 +546,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         private const val KEY_FILENAME = "fileName"
         private const val KEY_KEYFILE = "keyFile"
-        private const val KEY_HARDWARE_KEY = "hardwareKey"
         private const val VIEW_INTENT = "android.intent.action.VIEW"
 
 
@@ -578,15 +554,12 @@ class MainCredentialActivity : DatabaseModeActivity() {
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
-            hardwareKey: HardwareKey?,
             intentBuildLauncher: (Intent) -> Unit
         ) {
             val intent = Intent(activity, MainCredentialActivity::class.java)
             intent.putExtra(KEY_FILENAME, databaseFile)
             if (keyFile != null)
                 intent.putExtra(KEY_KEYFILE, keyFile)
-            if (hardwareKey != null)
-                intent.putExtra(KEY_HARDWARE_KEY, hardwareKey.toString())
             intentBuildLauncher.invoke(intent)
         }
 
@@ -601,9 +574,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
-            hardwareKey: HardwareKey?
         ) {
-            buildAndLaunchIntent(activity, databaseFile, keyFile, hardwareKey) { intent ->
+            buildAndLaunchIntent(activity, databaseFile, keyFile) { intent ->
                 activity.startActivity(intent)
             }
         }
@@ -619,10 +591,9 @@ class MainCredentialActivity : DatabaseModeActivity() {
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
-            hardwareKey: HardwareKey?,
             searchInfo: SearchInfo
         ) {
-            buildAndLaunchIntent(activity, databaseFile, keyFile, hardwareKey) { intent ->
+            buildAndLaunchIntent(activity, databaseFile, keyFile) { intent ->
                 EntrySelectionHelper.startActivityForSearchModeResult(
                     context = activity,
                     intent = intent,
@@ -642,12 +613,11 @@ class MainCredentialActivity : DatabaseModeActivity() {
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
-            hardwareKey: HardwareKey?,
             typeMode: TypeMode,
             searchInfo: SearchInfo?,
             activityResultLauncher: ActivityResultLauncher<Intent>?
         ) {
-            buildAndLaunchIntent(activity, databaseFile, keyFile, hardwareKey) { intent ->
+            buildAndLaunchIntent(activity, databaseFile, keyFile) { intent ->
                 EntrySelectionHelper.startActivityForSelectionModeResult(
                     context = activity,
                     intent = intent,
@@ -669,12 +639,11 @@ class MainCredentialActivity : DatabaseModeActivity() {
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
-            hardwareKey: HardwareKey?,
             typeMode: TypeMode,
             registerInfo: RegisterInfo?,
             activityResultLauncher: ActivityResultLauncher<Intent>?
         ) {
-            buildAndLaunchIntent(activity, databaseFile, keyFile, hardwareKey) { intent ->
+            buildAndLaunchIntent(activity, databaseFile, keyFile) { intent ->
                 EntrySelectionHelper.startActivityForRegistrationModeResult(
                     context = activity,
                     intent = intent,

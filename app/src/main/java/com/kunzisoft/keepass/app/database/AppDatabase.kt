@@ -23,16 +23,10 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import android.content.Context
-import androidx.room.AutoMigration
 
 @Database(
-    version = 4,
-    entities = [FileDatabaseHistoryEntity::class, CipherDatabaseEntity::class],
-    autoMigrations = [
-        AutoMigration (from = 1, to = 2),
-        AutoMigration (from = 2, to = 3),
-        AutoMigration (from = 3, to = 4)
-    ]
+    version = 1,
+    entities = [FileDatabaseHistoryEntity::class, CipherDatabaseEntity::class]
 )
 abstract class AppDatabase : RoomDatabase() {
 

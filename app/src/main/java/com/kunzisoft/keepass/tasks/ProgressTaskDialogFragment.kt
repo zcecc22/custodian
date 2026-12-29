@@ -24,11 +24,9 @@ import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -42,7 +40,6 @@ open class ProgressTaskDialogFragment : DialogFragment() {
     private var titleView: TextView? = null
     private var messageView: TextView? = null
     private var warningView: TextView? = null
-    private var cancelButton: Button? = null
     private var progressView: ProgressBar? = null
 
     private val progressTaskViewModel: ProgressTaskViewModel by activityViewModels()
@@ -63,7 +60,6 @@ open class ProgressTaskDialogFragment : DialogFragment() {
                 titleView = root.findViewById(R.id.progress_dialog_title)
                 messageView = root.findViewById(R.id.progress_dialog_message)
                 warningView = root.findViewById(R.id.progress_dialog_warning)
-                cancelButton = root.findViewById(R.id.progress_dialog_cancel)
                 progressView = root.findViewById(R.id.progress_dialog_bar)
 
                 isCancelable = false
@@ -89,12 +85,6 @@ open class ProgressTaskDialogFragment : DialogFragment() {
                                         value.warningId?.let { warning ->
                                             getString(warning)
                                         })
-                                    cancelButton?.apply {
-                                        isVisible = value.cancelable != null
-                                        setOnClickListener {
-                                            value.cancelable?.invoke()
-                                        }
-                                    }
                                 }
                                 else -> {
                                     // Nothing here, this fragment is stopped externally

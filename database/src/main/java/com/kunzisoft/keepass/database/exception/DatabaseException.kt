@@ -84,7 +84,6 @@ class UnknownDatabaseLocationException : DatabaseException()
 
 class RegisterInReadOnlyDatabaseException : DatabaseException()
 
-class HardwareKeyDatabaseException : DatabaseException()
 
 class EmptyKeyDatabaseException : DatabaseException()
 

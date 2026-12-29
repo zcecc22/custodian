@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import com.kunzisoft.keepass.app.App
 import com.kunzisoft.keepass.app.database.CipherDatabaseAction
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.DatabaseFile
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.utils.UriUtil.releaseUriPermission
@@ -97,12 +96,10 @@ class DatabaseFilesViewModel(application: Application) : AndroidViewModel(applic
     fun addDatabaseFile(
         databaseUri: Uri,
         keyFileUri: Uri?,
-        hardwareKey: HardwareKey?,
     ) {
         mFileDatabaseHistoryAction?.addOrUpdateDatabaseUri(
             databaseUri,
             keyFileUri,
-            hardwareKey,
         ) { databaseFileAdded ->
             databaseFileAdded?.let { _ ->
                 _databaseFilesLoaded.update { currentState ->

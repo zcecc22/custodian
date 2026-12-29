@@ -29,7 +29,6 @@ import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.exception.CopyEntryDatabaseException
 import com.kunzisoft.keepass.database.exception.CopyGroupDatabaseException
 import com.kunzisoft.keepass.database.exception.MissingParentDatabaseException
-import com.kunzisoft.keepass.hardware.HardwareKey
 
 class CopyNodesRunnable(
     context: Context,
@@ -39,13 +38,11 @@ class CopyNodesRunnable(
     val entriesIdsToCopy: List<EntryId>,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save,
-    challengeResponseRetriever
 ) {
 
     private var mGroupsCopied = mutableListOf<Group>()

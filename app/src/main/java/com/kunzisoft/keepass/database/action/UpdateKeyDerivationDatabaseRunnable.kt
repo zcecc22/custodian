@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.database.action
 import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.crypto.kdf.KdfEngine
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getKdfLimits
 
@@ -35,14 +34,12 @@ class UpdateKeyDerivationDatabaseRunnable(
     private val oldKeyDerivation: KdfEngine,
     private val newKeyDerivation: KdfEngine,
     save: Boolean,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     progressTaskUpdater: ProgressTaskUpdater?
 ) : SaveDatabaseRunnable(
     context = context,
     database = database,
     save = save,
     mainCredential = null,
-    challengeResponseRetriever = challengeResponseRetriever,
     databaseCopyUri = null,
     dataModified = !save,
     progressTaskUpdater = progressTaskUpdater

@@ -24,7 +24,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.action.node.UpdateEntryRunnable
 import com.kunzisoft.keepass.database.element.Entry
 import com.kunzisoft.keepass.database.element.EntryId
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 
@@ -34,7 +33,6 @@ class RestoreEntryHistoryDatabaseRunnable (
     entryId: EntryId,
     private val entryHistoryPosition: Int,
     private val save: Boolean,
-    private val challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionRunnable() {
 
     private var updateEntryRunnable: UpdateEntryRunnable? = null
@@ -61,7 +59,6 @@ class RestoreEntryHistoryDatabaseRunnable (
                     newEntry = historyToRestore,
                     save = save,
                     afterActionNodesFinish = null,
-                    challengeResponseRetriever = challengeResponseRetriever
                 )
 
                 updateEntryRunnable?.onStartRun()

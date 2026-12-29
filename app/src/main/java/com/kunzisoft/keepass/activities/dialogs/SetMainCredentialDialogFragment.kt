@@ -44,13 +44,11 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.createFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateDatabaseFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.setOpenFileClickListener
-import com.kunzisoft.keepass.credentialprovider.activity.HardwareKeyActivity
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.element.binary.BinaryData.Companion.MAX_BINARY_BYTE
 import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import com.kunzisoft.keepass.utils.clear
-import com.kunzisoft.keepass.view.HardwareKeySelectionView
 import com.kunzisoft.keepass.view.KeyFileSelectionView
 import com.kunzisoft.keepass.view.PasswordEditView
 import com.kunzisoft.keepass.view.applyFontVisibility
@@ -74,8 +72,6 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
     private lateinit var keyFileGenerateButton: View
     private lateinit var keyFileSelectionView: KeyFileSelectionView
 
-    private lateinit var hardwareKeyCheckBox: CompoundButton
-    private lateinit var hardwareKeySelectionView: HardwareKeySelectionView
 
     private var createKeyFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
         uri?.let { uri ->
@@ -142,12 +138,8 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
                                 passwordRepeatTextInputLayout.error = getString(R.string.error_pass_match)
                             SetMainCredentialViewModel.ValidationError.NoKeyFileSelected ->
                                 keyFileSelectionView.error = getString(R.string.error_nokeyfile)
-                            SetMainCredentialViewModel.ValidationError.NoHardwareKeySelected ->
-                                hardwareKeySelectionView.error = getString(R.string.error_no_hardware_key)
                             SetMainCredentialViewModel.ValidationError.NoCredentialsDisallowed ->
                                 passwordRepeatTextInputLayout.error = getString(R.string.error_disallow_no_credentials)
-                            is SetMainCredentialViewModel.ValidationError.HardwareDriverRequired ->
-                                hardwareKeySelectionView.error = getString(R.string.error_driver_required, error.hardwareKeyName)
                         }
                     }
                 }
@@ -192,8 +184,6 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
             keyFileGenerateButton = rootView.findViewById(R.id.keyfile_generate)
             keyFileSelectionView = rootView.findViewById(R.id.keyfile_selection)
 
-            hardwareKeyCheckBox = rootView.findViewById(R.id.hardware_key_checkbox)
-            hardwareKeySelectionView = rootView.findViewById(R.id.hardware_key_selection)
 
             keyFileGenerateButton.setOnClickListener {
                 createFile(
@@ -203,25 +193,13 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
             }
             keyFileSelectionView.setOpenFileClickListener(this, openKeyFileResultLauncher)
 
-            hardwareKeySelectionView.selectionListener = { hardwareKey ->
-                hardwareKeyCheckBox.isChecked = true
-                hardwareKeySelectionView.error =
-                    if (!HardwareKeyActivity.isHardwareKeyAvailable(requireActivity(), hardwareKey)) {
-                        // show hardware driver dialog if required
-                        getString(R.string.error_driver_required, hardwareKey.toString())
-                    } else {
-                        null
-                    }
-            }
-
             val dialog = builder.create()
             dialog.setOnShowListener { dialog1 ->
                 val positiveButton = (dialog1 as AlertDialog).getButton(DialogInterface.BUTTON_POSITIVE)
                 positiveButton.setOnClickListener {
                     mSetMainCredentialViewModel.assignCredential(
                         password = passwordEditView.passwordCharArray,
-                        uri = keyFileSelectionView.uri,
-                        hardwareKey = hardwareKeySelectionView.hardwareKey
+                        uri = keyFileSelectionView.uri
                     )
 
                     val repeatPassword = passwordRepeatView.text.copyToCharArray()
@@ -229,12 +207,9 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
                     mSetMainCredentialViewModel.validateAndApprove(
                         passwordChecked = passwordCheckBox.isChecked,
                         keyFileChecked = keyFileCheckBox.isChecked,
-                        hardwareKeyChecked = hardwareKeyCheckBox.isChecked,
                         repeatPassword,
                         allowNoMasterKey
-                    ) { hardwareKey ->
-                        HardwareKeyActivity.isHardwareKeyAvailable(requireActivity(), hardwareKey)
-                    }
+                    )
                     repeatPassword.clear()
                 }
                 val negativeButton = dialog1.getButton(DialogInterface.BUTTON_NEGATIVE)

@@ -28,13 +28,11 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcelable
 import android.util.Log
-import androidx.annotation.StringRes
 import androidx.media.app.NotificationCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.FileDatabaseSelectActivity
 import com.kunzisoft.keepass.app.database.CipherDatabaseAction
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
-import com.kunzisoft.keepass.credentialprovider.activity.HardwareKeyActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.ProgressMessage
@@ -65,7 +63,6 @@ import com.kunzisoft.keepass.database.crypto.kdf.KdfEngine.Companion.DEFAULT_BEN
 import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.element.database.CompressionAlgorithm
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.GroupInfo
@@ -85,15 +82,11 @@ import com.kunzisoft.keepass.utils.getSerializableCompat
 import com.kunzisoft.keepass.utils.getSerializableExtraCompat
 import com.kunzisoft.keepass.utils.putParcelableList
 import com.kunzisoft.keepass.utils.sendInternalBroadcast
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.Serializable
 
@@ -109,8 +102,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     private var mDatabaseInfoListeners = mutableListOf<DatabaseInfoListener>()
     private var mActionTaskBinder = ActionTaskBinder()
     private var mActionTaskListeners = mutableListOf<ActionTaskListener>()
-    // Channel to connect asynchronously a response
-    private var mResponseChallengeChannel: Channel<ByteArray?>? = null
 
     private var mActionRunning = 0
     private var mSavingActionsRunning = 0
@@ -271,39 +262,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun sendResponseToChallenge(response: ByteArray) {
-        mainScope.launch {
-            val responseChannel = mResponseChallengeChannel
-            if (responseChannel == null || responseChannel.isEmpty) {
-                if (response.isEmpty()) {
-                    cancelChallengeResponse(R.string.error_no_response_from_challenge)
-                } else {
-                    mResponseChallengeChannel?.send(response)
-                }
-            } else {
-                cancelChallengeResponse(R.string.error_response_already_provided)
-            }
-        }
-    }
-
-    private fun initializeChallengeResponse() {
-        // Init the channels
-        if (mResponseChallengeChannel == null) {
-            mResponseChallengeChannel = Channel(0)
-        }
-    }
-
-    private fun closeChallengeResponse() {
-        mResponseChallengeChannel?.close()
-        mResponseChallengeChannel = null
-    }
-
-    private fun cancelChallengeResponse(@StringRes error: Int) {
-        mResponseChallengeChannel?.cancel(CancellationException(getString(error)))
-        mResponseChallengeChannel = null
-    }
-
     override fun onBind(intent: Intent): IBinder? {
         super.onBind(intent)
         return mActionTaskBinder
@@ -384,12 +342,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK -> buildDatabaseUpdateKeyDerivationActionTask(intent, database)
             ACTION_DATABASE_BENCHMARK_KDF -> buildDatabaseBenchmarkKdfActionTask(intent, database)
             ACTION_DATABASE_SAVE -> buildDatabaseSaveActionTask(intent, database)
-            ACTION_CHALLENGE_RESPONDED -> buildChallengeRespondedActionTask(intent)
             else -> null
         }
-
-        // Sub action is an action in another action, don't perform pre and post action
-        val isMainAction = intentAction != ACTION_CHALLENGE_RESPONDED
 
         // Build and launch the action
         if (actionRunnable != null) {
@@ -398,91 +352,87 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                     this@DatabaseTaskNotificationService,
                     {
                         mActionRunning++
-                        if (isMainAction) {
-                            TimeoutHelper.temporarilyDisableTimeout()
+                        TimeoutHelper.temporarilyDisableTimeout()
 
-                            sendInternalBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
-                                putExtra(DATABASE_TASK_TITLE_KEY, mProgressMessage.titleId)
-                                putExtra(DATABASE_TASK_MESSAGE_KEY, mProgressMessage.messageId)
-                                putExtra(DATABASE_TASK_WARNING_KEY, mProgressMessage.warningId)
-                            })
+                        sendInternalBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
+                            putExtra(DATABASE_TASK_TITLE_KEY, mProgressMessage.titleId)
+                            putExtra(DATABASE_TASK_MESSAGE_KEY, mProgressMessage.messageId)
+                            putExtra(DATABASE_TASK_WARNING_KEY, mProgressMessage.warningId)
+                        })
 
-                            mActionTaskListeners.forEach { actionTaskListener ->
-                                actionTaskListener.onActionStarted(
-                                    database,
-                                    mProgressMessage
-                                )
-                            }
+                        mActionTaskListeners.forEach { actionTaskListener ->
+                            actionTaskListener.onActionStarted(
+                                database,
+                                mProgressMessage
+                            )
                         }
                     },
                     {
                         actionRunnable
                     },
                     { result ->
-                        if (isMainAction) {
-                            val save = !database.isReadOnly
-                                    && (intentAction == ACTION_DATABASE_SAVE
-                                    || intent?.getBooleanExtra(SAVE_DATABASE_KEY, false) == true)
-                            try {
-                                // To indicate a save action
-                                if (result.data == null)
-                                    result.data = Bundle()
-                                result.data?.putBoolean(SAVE_DATABASE_KEY, save)
+                        val save = !database.isReadOnly
+                                && (intentAction == ACTION_DATABASE_SAVE
+                                || intent?.getBooleanExtra(SAVE_DATABASE_KEY, false) == true)
+                        try {
+                            // To indicate a save action
+                            if (result.data == null)
+                                result.data = Bundle()
+                            result.data?.putBoolean(SAVE_DATABASE_KEY, save)
 
-                                mActionTaskListeners.forEach { actionTaskListener ->
-                                    mTaskRemovedRequested = false
-                                    actionTaskListener.onActionFinished(
-                                        database,
-                                        intentAction!!,
-                                        result
-                                    )
-                                }
-                            } finally {
-                                // Save the database info after performing action
-                                if (save)
-                                    saveDatabaseInfo()
-                                else {
-                                    when (intentAction) {
-                                        ACTION_DATABASE_CREATE_TASK,
-                                        ACTION_DATABASE_LOAD_TASK,
-                                        ACTION_DATABASE_MERGE_TASK,
-                                        ACTION_DATABASE_RELOAD_TASK,
-                                        ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> {
-                                            saveDatabaseInfo()
-                                        }
-                                    }
-                                }
-                                removeIntentData(intent)
-                                updateSavingActionRunning(isSavingAction, increment = false)
-                                TimeoutHelper.releaseTemporarilyDisableTimeout()
-                                // Stop service after save if user remove task
-                                if (save && mTaskRemovedRequested) {
-                                    stopService()
-                                } else if (TimeoutHelper.checkTimeAndLockIfTimeout(this@DatabaseTaskNotificationService)) {
-                                    if (!database.loaded) {
-                                        stopService()
-                                    } else {
-                                        // Restart the service to open lock notification
-                                        try {
-                                            startService(
-                                                Intent(
-                                                    applicationContext,
-                                                    DatabaseTaskNotificationService::class.java
-                                                )
-                                            )
-                                        } catch (e: IllegalStateException) {
-                                            Log.w(
-                                                TAG,
-                                                "Cannot restart the database task service",
-                                                e
-                                            )
-                                        }
-                                    }
-                                }
+                            mActionTaskListeners.forEach { actionTaskListener ->
                                 mTaskRemovedRequested = false
+                                actionTaskListener.onActionFinished(
+                                    database,
+                                    intentAction!!,
+                                    result
+                                )
                             }
-                            sendInternalBroadcast(DATABASE_STOP_TASK_ACTION)
+                        } finally {
+                            // Save the database info after performing action
+                            if (save)
+                                saveDatabaseInfo()
+                            else {
+                                when (intentAction) {
+                                    ACTION_DATABASE_CREATE_TASK,
+                                    ACTION_DATABASE_LOAD_TASK,
+                                    ACTION_DATABASE_MERGE_TASK,
+                                    ACTION_DATABASE_RELOAD_TASK,
+                                    ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> {
+                                        saveDatabaseInfo()
+                                    }
+                                }
+                            }
+                            removeIntentData(intent)
+                            updateSavingActionRunning(isSavingAction, increment = false)
+                            TimeoutHelper.releaseTemporarilyDisableTimeout()
+                            // Stop service after save if user remove task
+                            if (save && mTaskRemovedRequested) {
+                                stopService()
+                            } else if (TimeoutHelper.checkTimeAndLockIfTimeout(this@DatabaseTaskNotificationService)) {
+                                if (!database.loaded) {
+                                    stopService()
+                                } else {
+                                    // Restart the service to open lock notification
+                                    try {
+                                        startService(
+                                            Intent(
+                                                applicationContext,
+                                                DatabaseTaskNotificationService::class.java
+                                            )
+                                        )
+                                    } catch (e: IllegalStateException) {
+                                        Log.w(
+                                            TAG,
+                                            "Cannot restart the database task service",
+                                            e
+                                        )
+                                    }
+                                }
+                            }
+                            mTaskRemovedRequested = false
                         }
+                        sendInternalBroadcast(DATABASE_STOP_TASK_ACTION)
                         mActionRunning--
                         if (mActionRunning == 0) {
                             mActionTaskListeners.forEach { actionTaskListener ->
@@ -544,7 +494,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             (intentAction != ACTION_DATABASE_TOUCH_ENTRY_TASK
                     && intentAction != ACTION_DATABASE_TOUCH_GROUP_TASK)) {
             mProgressMessage.titleId = newTitleId
-            mProgressMessage.cancelable = null
         }
 
         // Updated later
@@ -714,47 +663,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         super.onTaskRemoved(rootIntent)
     }
 
-    private fun retrieveResponseFromChallenge(
-        hardwareKey: HardwareKey,
-        seed: ByteArray?,
-    ): ByteArray {
-        // Request a challenge - response
-        var response: ByteArray
-        runBlocking {
-            // Initialize the channels
-            initializeChallengeResponse()
-            val previousMessage = mProgressMessage.copy()
-            mProgressMessage.apply {
-                messageId = R.string.waiting_challenge_request
-                cancelable = {
-                    cancelChallengeResponse(R.string.error_cancel_by_user)
-                }
-            }
-            // Send the request
-            notifyProgressMessage()
-            HardwareKeyActivity
-                .launchHardwareKeyActivity(
-                    context = this@DatabaseTaskNotificationService,
-                    hardwareKey = hardwareKey,
-                    seed = seed
-                )
-            // Wait the response
-            mProgressMessage.apply {
-                messageId = R.string.waiting_challenge_response
-            }
-            notifyProgressMessage()
-            response = mResponseChallengeChannel?.receive() ?: byteArrayOf()
-            // Close channels
-            closeChallengeResponse()
-            // Restore previous message
-            mProgressMessage = previousMessage.apply {
-                cancelable = null
-            }
-            notifyProgressMessage()
-        }
-        return response
-    }
-
     private fun buildDatabaseCreateActionTask(
         intent: Intent,
         database: ContextualDatabase
@@ -774,9 +682,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 rootName = getString(R.string.database),
                 templateGroupName = getString(R.string.template_group_name),
                 mainCredential = mainCredential,
-                challengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                },
                 progressTaskUpdater = this
             ).apply {
                 afterSaveDatabase = { result ->
@@ -792,8 +697,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                         )
                                     )
                                         mainCredential.keyFileUri else null,
-                                    if (PreferencesUtil.rememberHardwareKey(applicationContext))
-                                        mainCredential.hardwareKey else null,
                                 )
                         }
                         // Register the current time to init the lock timer
@@ -837,9 +740,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 mDatabase = database,
                 mDatabaseUri = databaseUri,
                 mMainCredential = mainCredential,
-                mChallengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                },
                 mReadonly = readOnly,
                 mAllowUserVerification = allowUserVerification,
                 mFixDuplicateUUID = intent.getBooleanExtra(FIX_DUPLICATE_UUID_KEY, false),
@@ -854,8 +754,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                     databaseUri,
                                     if (PreferencesUtil.rememberKeyFileLocations(applicationContext))
                                         mainCredential.keyFileUri else null,
-                                    if (PreferencesUtil.rememberHardwareKey(applicationContext))
-                                        mainCredential.hardwareKey else null,
                                 )
                         }
 
@@ -900,14 +798,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             context = this,
             mDatabaseToMergeUri = databaseToMergeUri,
             mDatabaseToMergeMainCredential = databaseToMergeMainCredential,
-            mDatabaseToMergeChallengeResponseRetriever = { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            },
             database = database,
             save = !database.isReadOnly && saveDatabase,
-            challengeResponseRetriever = { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            },
             progressTaskUpdater = this
         ).apply {
             afterSaveDatabase = { result ->
@@ -951,9 +843,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 save = true,
                 mainCredential = intent.getParcelableExtraCompat(MAIN_CREDENTIAL_KEY) ?: MainCredential(),
-                challengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                },
                 databaseCopyUri = null
             ).apply {
                 afterSaveDatabase = {
@@ -1011,9 +900,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 newGroup = newGroup,
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1034,9 +921,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 newGroup = newGroup,
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1053,9 +938,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 groupId = groupId,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1080,9 +963,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 newEntry = newEntry,
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1103,9 +984,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                  newEntry = newEntry,
                  save = !database.isReadOnly && saveDatabase,
                  afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1123,9 +1002,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 oldEntryId = entryId,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1152,9 +1029,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 entriesIdsToCopy = entriesIds,
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1181,9 +1056,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 entriesIdsToMove = entriesIds,
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1208,9 +1081,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 recyclerBinTitle = resources.getString(R.string.recycle_bin),
                 save = !database.isReadOnly && saveDatabase,
                 afterActionNodesFinish = AfterActionNodesRunnable()
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1232,9 +1103,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 entryId = entryId,
                 entryHistoryPosition = intent.getIntExtra(ENTRY_HISTORY_POSITION_KEY, -1),
                 save = !database.isReadOnly && saveDatabase
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1256,9 +1125,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 mainEntryId = entryId,
                 entryHistoryPosition = intent.getIntExtra(ENTRY_HISTORY_POSITION_KEY, -1),
                 save = !database.isReadOnly && saveDatabase
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }
+            )
         } else {
             null
         }
@@ -1282,9 +1149,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 oldCompressionAlgorithm = oldElement,
                 newCompressionAlgorithm = newElement,
                 save = !database.isReadOnly && saveDatabase
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }.apply {
+            ).apply {
                 afterSaveDatabase = { result ->
                     result.data = intent.extras
                 }
@@ -1304,9 +1169,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 context = this,
                 database = database,
                 save = !database.isReadOnly && saveDatabase
-            ) { hardwareKey, seed ->
-                retrieveResponseFromChallenge(hardwareKey, seed)
-            }.apply {
+            ).apply {
                 afterSaveDatabase = { result ->
                     result.data = intent.extras
                 }
@@ -1327,9 +1190,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 save = !database.isReadOnly && saveDatabase,
                 mainCredential = null,
-                challengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                }
             ).apply {
                 afterSaveDatabase = { result ->
                     result.data = intent.extras
@@ -1354,9 +1214,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 oldKeyDerivation = oldKeyDerivation,
                 newKeyDerivation = newKeyDerivation,
                 save = !database.isReadOnly && saveDatabase,
-                challengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                },
                 progressTaskUpdater = this
             ).apply {
                 afterSaveDatabase = { result ->
@@ -1386,9 +1243,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 save = !database.isReadOnly && saveDatabase,
                 mainCredential = null,
-                challengeResponseRetriever = { hardwareKey, seed ->
-                    retrieveResponseFromChallenge(hardwareKey, seed)
-                },
                 databaseCopyUri
             )
         } else {
@@ -1406,24 +1260,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             targetTime = intent.getLongExtra(BENCHMARK_TIME_KEY, DEFAULT_BENCHMARK_TIME),
             progressTaskUpdater = this
         )
-    }
-
-    private fun buildChallengeRespondedActionTask(intent: Intent): ActionRunnable? {
-        return if (intent.hasExtra(DATA_BYTES_KEY)) {
-            object : ActionRunnable() {
-                override fun onStartRun() {}
-                override fun onActionRun() {
-                    mainScope.launch {
-                        intent.getByteArrayExtra(DATA_BYTES_KEY)?.let { response ->
-                            sendResponseToChallenge(response)
-                        }
-                    }
-                }
-                override fun onFinishRun() {}
-            }
-        } else {
-            null
-        }
     }
 
     companion object {
@@ -1465,7 +1301,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK ="ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK"
         const val ACTION_DATABASE_BENCHMARK_KDF = "ACTION_DATABASE_BENCHMARK_KDF"
         const val ACTION_DATABASE_SAVE = "ACTION_DATABASE_SAVE"
-        const val ACTION_CHALLENGE_RESPONDED = "ACTION_CHALLENGE_RESPONDED"
 
         const val DATABASE_TASK_TITLE_KEY = "DATABASE_TASK_TITLE_KEY"
         const val DATABASE_TASK_MESSAGE_KEY = "DATABASE_TASK_MESSAGE_KEY"

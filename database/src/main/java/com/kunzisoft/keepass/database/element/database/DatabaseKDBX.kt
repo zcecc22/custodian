@@ -52,7 +52,6 @@ import com.kunzisoft.keepass.database.exception.DatabaseOutputException
 import com.kunzisoft.keepass.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_31
 import com.kunzisoft.keepass.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_40
 import com.kunzisoft.keepass.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_41
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.CharArrayUtil.contentEquals
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.longTo8Bytes
@@ -241,7 +240,6 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
 
     fun deriveMasterKey(
         masterCredential: MasterCredential,
-        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     ) {
         // Save to rebuild master password with new seed later
         mCompositeKey.clear()
@@ -251,16 +249,11 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
             },
             keyFileData = masterCredential.keyFileData?.let {
                 MasterCredential.retrieveKeyFileDecodedKey(it, true)
-            },
-            hardwareKey = masterCredential.hardwareKey
+            }
         )
 
         // Build the master key
-        this.masterKey = masterCredential.toMasterKey(
-            encoding = passwordEncoding,
-            transformSeed = transformSeed,
-            challengeResponseRetriever = challengeResponseRetriever
-        )
+        this.masterKey = masterCredential.toMasterKey(passwordEncoding)
 
         // Build check key
         this.checkKey = masterCredential.getCheckKey(passwordEncoding)
@@ -268,12 +261,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
 
     @Throws(DatabaseOutputException::class)
     fun deriveCompositeKey(
-        challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     ) {
-        this.masterKey = mCompositeKey.toMasterKey(
-            transformSeed = transformSeed,
-            challengeResponseRetriever = challengeResponseRetriever
-        )
+        this.masterKey = mCompositeKey.toMasterKey()
     }
 
     fun copyMasterKeyFrom(databaseVersioned: DatabaseKDBX) {

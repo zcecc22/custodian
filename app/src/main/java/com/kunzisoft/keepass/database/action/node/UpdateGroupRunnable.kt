@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.database.action.node
 import android.content.Context
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Group
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.GroupInfo
 
 class UpdateGroupRunnable(
@@ -31,13 +30,11 @@ class UpdateGroupRunnable(
     newGroup: GroupInfo,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save,
-    challengeResponseRetriever
 ) {
 
     private var mOldGroup: Group? = null

@@ -25,7 +25,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.UnknownDatabaseLocationException
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getLimits
 import com.kunzisoft.keepass.utils.getUriInputStream
@@ -34,17 +33,14 @@ class MergeDatabaseRunnable(
     context: Context,
     private val mDatabaseToMergeUri: Uri?,
     private val mDatabaseToMergeMainCredential: MainCredential?,
-    private val mDatabaseToMergeChallengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     database: ContextualDatabase,
     save: Boolean,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     progressTaskUpdater: ProgressTaskUpdater?
 ) : SaveDatabaseRunnable(
     context,
     database,
     save,
     mainCredential = null,
-    challengeResponseRetriever,
     progressTaskUpdater = progressTaskUpdater
 ) {
 
@@ -61,7 +57,6 @@ class MergeDatabaseRunnable(
                 mergeData(
                     databaseToMergeStream = mergeStream,
                     databaseToMergeMasterCredential = mergeMasterCredential,
-                    databaseToMergeChallengeResponseRetriever = mDatabaseToMergeChallengeResponseRetriever,
                     limits = context.getLimits(),
                     progressTaskUpdater = progressTaskUpdater
                 )

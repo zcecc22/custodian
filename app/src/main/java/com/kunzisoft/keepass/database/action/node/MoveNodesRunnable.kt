@@ -29,7 +29,6 @@ import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.exception.MissingParentDatabaseException
 import com.kunzisoft.keepass.database.exception.MoveEntryDatabaseException
 import com.kunzisoft.keepass.database.exception.MoveGroupDatabaseException
-import com.kunzisoft.keepass.hardware.HardwareKey
 
 class MoveNodesRunnable(
     context: Context,
@@ -39,13 +38,11 @@ class MoveNodesRunnable(
     entriesIdsToMove: List<EntryId>,
     save: Boolean,
     afterActionNodesFinish: AfterActionNodesFinish?,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray
 ) : ActionNodeDatabaseRunnable(
     context,
     database,
     afterActionNodesFinish,
     save,
-    challengeResponseRetriever
 ) {
 
     private var mNewParent: Group? = null

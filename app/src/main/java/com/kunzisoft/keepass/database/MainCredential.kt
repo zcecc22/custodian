@@ -24,31 +24,25 @@ import android.os.Parcel
 import android.os.Parcelable
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.getUriInputStream
 import com.kunzisoft.keepass.utils.readCharArrayCompat
-import com.kunzisoft.keepass.utils.readEnum
 import com.kunzisoft.keepass.utils.readParcelableCompat
 import com.kunzisoft.keepass.utils.writeCharArrayCompat
-import com.kunzisoft.keepass.utils.writeEnum
 
 data class MainCredential(
     var password: CharArray? = null,
-    var keyFileUri: Uri? = null,
-    var hardwareKey: HardwareKey? = null
+    var keyFileUri: Uri? = null
 ): Parcelable {
 
     constructor(parcel: Parcel) : this() {
         password = parcel.readCharArrayCompat()
         keyFileUri = parcel.readParcelableCompat()
-        hardwareKey = parcel.readEnum<HardwareKey>()
     }
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
         parcel.writeCharArrayCompat(password)
         parcel.writeParcelable(keyFileUri, flags)
-        parcel.writeEnum(hardwareKey)
     }
 
     override fun describeContents(): Int {
@@ -67,7 +61,6 @@ data class MainCredential(
         } else if (other.password != null) return false
         
         if (keyFileUri != other.keyFileUri) return false
-        if (hardwareKey != other.hardwareKey) return false
 
         return true
     }
@@ -75,7 +68,6 @@ data class MainCredential(
     override fun hashCode(): Int {
         var result = password?.contentHashCode() ?: 0
         result = 31 * result + (keyFileUri?.hashCode() ?: 0)
-        result = 31 * result + (hardwareKey?.hashCode() ?: 0)
         return result
     }
 
@@ -84,8 +76,7 @@ data class MainCredential(
             this.password,
             this.keyFileUri?.let {
                 getKeyFileData(contentResolver, it)
-            },
-            this.hardwareKey
+            }
         )
     }
 
@@ -104,7 +95,6 @@ data class MainCredential(
         password?.clear()
         password = null
         keyFileUri = null
-        hardwareKey = null
     }
 
     companion object CREATOR : Parcelable.Creator<MainCredential> {

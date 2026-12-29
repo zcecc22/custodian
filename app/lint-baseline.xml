@@ -48,7 +48,7 @@
         errorLine2="                                                                               ~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetMainCredentialDialogFragment.kt"
-            line="175"
+            line="167"
             column="80"/>
     </issue>
 
@@ -92,7 +92,7 @@
         errorLine2="    ^">
         <location
             file="src/main/res/values/strings.xml"
-            line="74"
+            line="71"
             column="5"/>
     </issue>
 
@@ -103,7 +103,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="170"
+            line="165"
             column="5"/>
     </issue>
 
@@ -114,7 +114,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="171"
+            line="166"
             column="5"/>
     </issue>
 
@@ -125,7 +125,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="172"
+            line="167"
             column="5"/>
     </issue>
 
@@ -136,7 +136,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="173"
+            line="168"
             column="5"/>
     </issue>
 
@@ -209,7 +209,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="64"
+            line="60"
             column="9"/>
     </issue>
 
@@ -220,7 +220,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="188"
+            line="184"
             column="13"/>
     </issue>
 
@@ -901,7 +901,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="96"
+            line="92"
             column="13"/>
     </issue>
 
@@ -912,7 +912,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="521"
+            line="509"
             column="13"/>
     </issue>
 
@@ -1324,17 +1324,6 @@
             file="src/main/res/layout/fragment_icon_edit.xml"
             line="48"
             column="5"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_marginRight`; already defining `layout_marginEnd` with `targetSdkVersion` 37"
-        errorLine1="        android:layout_marginRight=&quot;32dp&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/fragment_progress.xml"
-            line="65"
-            column="9"/>
     </issue>
 
     <issue
@@ -1785,39 +1774,6 @@
         <location
             file="src/main/res/layout/view_main_credentials.xml"
             line="89"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_toLeftOf`; already defining `layout_toStartOf` with `targetSdkVersion` 37"
-        errorLine1="            android:layout_toLeftOf=&quot;@+id/hardware_key_checkbox&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_main_credentials.xml"
-            line="105"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_alignParentRight`; already defining `layout_alignParentEnd` with `targetSdkVersion` 37"
-        errorLine1="            android:layout_alignParentRight=&quot;true&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_main_credentials.xml"
-            line="116"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_marginLeft`; already defining `layout_marginStart` with `targetSdkVersion` 37"
-        errorLine1="            android:layout_marginLeft=&quot;12dp&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/view_main_credentials.xml"
-            line="119"
             column="13"/>
     </issue>
 

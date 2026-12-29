@@ -28,8 +28,6 @@
     <string name="app_name" translatable="false">KeePassDX</string>
 
     <string name="f_droid_url" translatable="false">https://f-droid.org/en/packages/%1$s</string>
-    <string name="key_driver_app_id" translatable="false">com.kunzisoft.hardware.key</string>
-    <string name="key_driver_url" translatable="false">https://gitlab.com/kunzisoft/android-hardware-key-driver/-/releases/</string>
     <string name="homepage_url" translatable="false">https://www.keepassdx.com</string>
     <string name="external_icon_url" translatable="false">https://www.keepassdx.com/#icons</string>
     <string name="issues_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/issues</string>
@@ -93,8 +91,6 @@
     <bool name="hide_broken_locations_default" translatable="false">false</bool>
     <string name="remember_keyfile_locations_key" translatable="false">remember_keyfile_locations_key</string>
     <bool name="remember_keyfile_locations_default" translatable="false">true</bool>
-    <string name="remember_hardware_key_key" translatable="false">remember_hardware_key_key</string>
-    <bool name="remember_hardware_key_default" translatable="false">true</bool>
     <string name="device_unlock_explanation_key" translatable="false">advanced_unlock_explanation_key</string>
     <string name="biometric_unlock_enable_key" translatable="false">biometric_unlock_enable_key</string>
     <bool name="biometric_unlock_enable_default" translatable="false">false</bool>

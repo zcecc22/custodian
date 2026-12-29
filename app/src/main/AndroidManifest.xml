@@ -36,10 +36,6 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
-        <!-- Yubikey hardware key -->
-        <intent>
-            <action android:name="android.yubikey.intent.action.CHALLENGE_RESPONSE" />
-        </intent>
         <!-- Specific known packages without launcher -->
         <package android:name="${googlePlayServicesPackage}" />
         <package android:name="${credentialManagerPackage}" />
@@ -193,11 +189,6 @@
         <activity
             android:name="com.kunzisoft.keepass.settings.AppearanceSettingsActivity"
             android:exported="false" />
-        <activity
-            android:name="com.kunzisoft.keepass.credentialprovider.activity.HardwareKeyActivity"
-            android:theme="@style/Theme.Transparent"
-            android:exported="false"
-            android:excludeFromRecents="true" />
         <activity
             android:name="com.kunzisoft.keepass.credentialprovider.activity.AutofillLauncherActivity"
             android:theme="@style/Theme.Transparent"

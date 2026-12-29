@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "56438e5f7372ef3e36e33b782aed245d",
+    "identityHash": "ac8cdb016eb2f2b644c0e24ed9ea607b",
     "entities": [
       {
         "tableName": "file_database_history",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`database_uri` TEXT NOT NULL, `database_alias` TEXT NOT NULL, `keyfile_uri` TEXT, `updated` INTEGER NOT NULL, PRIMARY KEY(`database_uri`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`database_uri` TEXT NOT NULL, `database_alias` TEXT NOT NULL, `keyfile_uri` TEXT, `read_only` INTEGER, `user_verification` INTEGER, `updated` INTEGER NOT NULL, PRIMARY KEY(`database_uri`))",
         "fields": [
           {
             "fieldPath": "databaseUri",
@@ -23,8 +23,17 @@
           {
             "fieldPath": "keyFileUri",
             "columnName": "keyfile_uri",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "readOnly",
+            "columnName": "read_only",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "userVerification",
+            "columnName": "user_verification",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "updated",
@@ -34,13 +43,11 @@
           }
         ],
         "primaryKey": {
+          "autoGenerate": false,
           "columnNames": [
             "database_uri"
-          ],
-          "autoGenerate": false
-        },
-        "indices": [],
-        "foreignKeys": []
+          ]
+        }
       },
       {
         "tableName": "cipher_database",
@@ -66,19 +73,16 @@
           }
         ],
         "primaryKey": {
+          "autoGenerate": false,
           "columnNames": [
             "database_uri"
-          ],
-          "autoGenerate": false
-        },
-        "indices": [],
-        "foreignKeys": []
+          ]
+        }
       }
     ],
-    "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '56438e5f7372ef3e36e33b782aed245d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ac8cdb016eb2f2b644c0e24ed9ea607b')"
     ]
   }
 }

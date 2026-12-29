@@ -25,7 +25,6 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.crypto.kdf.KdfFactory
 import com.kunzisoft.keepass.database.element.MasterCredential
-import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.AppUtil.getKdfLimits
 import com.kunzisoft.keepass.utils.clear
@@ -39,14 +38,12 @@ class CreateDatabaseRunnable(
     private val rootName: String,
     private val templateGroupName: String?,
     val mainCredential: MainCredential,
-    challengeResponseRetriever: (HardwareKey, ByteArray?) -> ByteArray,
     progressTaskUpdater: ProgressTaskUpdater? = null,
 ) : SaveDatabaseRunnable(
     context,
     mDatabase,
     save = true,
     mainCredential,
-    challengeResponseRetriever,
     progressTaskUpdater = progressTaskUpdater
 ) {
     override fun onStartRun() {
@@ -79,11 +76,7 @@ class CreateDatabaseRunnable(
                 var masterKey: ByteArray? = null
                 try {
                     masterCredential = mainCredential.toMasterCredential(context.contentResolver)
-                    masterKey = masterCredential.toMasterKey(
-                        encoding = database.passwordEncoding,
-                        transformSeed = database.transformSeed,
-                        challengeResponseRetriever = cachingRetriever
-                    )
+                    masterKey = masterCredential.toMasterKey(database.passwordEncoding)
                     // Calculate max memory directly from the device
                     kdfEngine.optimizeByBenchmark(
                         masterKey = masterKey,
