@@ -1,0 +1,64 @@
+Custodian Password Manager
+Copyright (C) 2026 Vincent Frentzel
+
+Custodian Password Manager ("Custodian") is a modified version of KeePassDX 4.6.3
+(https://github.com/Kunzisoft/KeePassDX), Copyright (C) Jeremy Jamet / Kunzisoft and the KeePassDX
+contributors, which is based on KeePassDroid (https://github.com/bpellin/keepassdroid), Copyright (C)
+Brian Pellin and contributors. Both are released under the GNU General Public License, version 3 or
+later. Each source file keeps its own copyright notice.
+
+Changes: forked and renamed in 2026; features removed (Magikeyboard, tutorial, hardware key
+challenge-response, passphrase generator, password strength rating, colour pickers, image zoom, second
+icon set, settings import and export, cosmetic settings, translations, donation prompts); Android 12 as the
+minimum; the bundled C code for AES and Argon2 replaced by the Android platform and Bouncy Castle;
+Joda-Time, Room, commons-io, androidx.biometric and other libraries replaced by the platform; one
+Selenized Dark theme. The git history records every change.
+
+Custodian is developed with the help of an AI coding assistant. It is not affiliated with or endorsed by
+the KeePassDX or KeePassDroid projects.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License version 3, as published by the Free Software Foundation. See the LICENSE file for
+the full text.
+
+Third-party notices
+====================
+
+Copied into this repository
+----------------------------
+  Public suffix list code, by Mozilla: app/src/main/java/mozilla/components/lib/publicsuffixlist/
+    https://github.com/mozilla-mobile/android-components
+    Licence: Mozilla Public License 2.0 (LICENSES/LICENSE_MOZILLA_COMPONENTS)
+
+  Public suffix list data: app/src/main/assets/publicsuffixes
+    https://publicsuffix.org/
+    Licence: Mozilla Public License 2.0
+
+  Entry icons, from Font Awesome and Material Design Icons
+    Licence: LICENSES/LICENSE_ICON_PACK_MATERIAL_FONT_AWESOME
+
+  Interface icons, by Google: app/src/main/res/drawable/ic_*.xml
+    https://github.com/google/material-design-icons
+    Licence: Apache License, Version 2.0 (LICENSES/LICENSE_APACHE)
+
+  Selenized, by Jan Warchoł: the colour values in app/src/main/res/values/colors.xml and the launcher icon
+    https://github.com/jan-warchol/selenized
+    Licence: MIT License
+
+Compiled into the app as dependencies (gradle/libs.versions.toml)
+----------------------------
+  Bouncy Castle (bcpkix-jdk18on, and with it bcprov and bcutil) - Argon2, ChaCha20, Twofish and passkey keys
+    https://www.bouncycastle.org/
+    Licence: Bouncy Castle Licence, an adaptation of the MIT licence (LICENSES/LICENSE_BOUNCY_CASTLE)
+
+  AndroidX (AppCompat, Autofill, ConstraintLayout, Core, Credentials, Fragment, Lifecycle, Preference)
+    https://developer.android.com/jetpack
+    Licence: Apache License, Version 2.0
+
+  Material Components for Android
+    https://github.com/material-components/material-components-android
+    Licence: Apache License, Version 2.0
+
+  Kotlin standard library and kotlinx.coroutines
+    https://github.com/JetBrains/kotlin, https://github.com/Kotlin/kotlinx.coroutines
+    Licence: Apache License, Version 2.0

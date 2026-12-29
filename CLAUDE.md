@@ -1,0 +1,89 @@
+# CLAUDE.md
+
+## What this is
+**Custodian Password Manager** (`xyz.frentzel.custodian`): a minimal, Selenized-dark password manager for KeePass
+databases on Android, forked from [KeePassDX](https://github.com/Kunzisoft/KeePassDX) 4.6.3 (`e0500775e`). GPLv3.
+The full name is for titles, About, the README and releases; the launcher and running text say "Custodian".
+It is the phone-side sister of the user's Vault (`../server/app-vault`): they exchange `.kdbx` files, nothing else.
+Vault imports only KDBX 4 with AES, AES-KDF and a password alone.
+
+The branch is `main`. Remotes: `github` (`git@github.com:zcecc22/custodian.git`, runs CI and releases) and `origin`
+(the user's own git server). **Never push to upstream KeePassDX.** Upstream copyright headers stay in every
+file. `NOTICE`, the README and About credit KeePassDX and KeePassDroid and say there is no affiliation. Keep
+`NOTICE`'s change summary and third-party list matching the code.
+
+## Commit policy
+- Commit, push or tag only when the user asks. The initial fork was committed at their request (2026-12-29).
+- Commits are signed with the user's hardware key, which needs a touch. Never bypass signing.
+- Conventional messages: `feat(scope): ...`, `fix(...)`, `refactor(...)`, `chore(...)`.
+
+## Build
+- `ANDROID_HOME=/opt/android-sdk`, JDK 21, platform `android-37.2`, build-tools `37.0.0`. No NDK.
+- One variant. The gate, run after every change set:
+
+```sh
+./gradlew assembleDebug testDebugUnitTest lintDebug && tools/check-invariants.sh
+```
+
+- No device or emulator on this machine: say what still needs a phone, and list it in `ISSUES.md`.
+- `app/src/androidTest` and `database/src/androidTest` run in CI's `device` job on an emulator.
+- `tools/reproduce.sh --twice` builds the committed state twice and compares. A date, path or random value in the
+  APK breaks it.
+- `just screenshots` renders a few screens to `app/build/screenshots`. Look at them after a design change; the
+  README uses copies in `docs/screenshots`.
+- Lint has a baseline (`app/lint-baseline.xml`) with inherited findings. Never add to it: fix new findings. When
+  old ones go, regenerate it with `./gradlew updateLintBaselineDebug`, and check that it only shrank.
+- Dependency verification is on. Any dependency change regenerates `gradle/verification-metadata.xml` from an
+  empty Gradle home (command in the README). Review the diff.
+- Workflow actions are pinned to commit SHAs, with the tag in a comment.
+
+## Releases
+- A signed `vMAJOR.MINOR.PATCH` tag on `github` runs `release.yml`. The version comes only from the tag, never from
+  a file. `0.x` is a prerelease. Two jobs: `build` has no secrets, `publish` signs. Keep it that way.
+- The signing key is the user's (`tools/gen-signing-key.sh`). It must never change. Never read its password file
+  or print secret values. See `docs/RELEASING.md`.
+
+## Invariants
+Those marked * are enforced by `tools/check-invariants.sh`.
+- Less is more (the user's rule). Don't add a setting where a default will do, or bring back what was removed:
+  Magikeyboard, tutorial, hardware keys, passphrases, strength meter, colours, image zoom, second icon set, settings
+  import/export, themes, translations. Ask first.
+- Libraries: the platform first, then AndroidX, Material and Bouncy Castle. Stable versions only*. Google and
+  Maven Central only, no JitPack*. No native code*. Ask before adding one.
+- No network permission*, also not through a library (`PermissionsTest`). No Android backup*.
+- Colour values only in `res/values/colors.xml`*. Layouts and code use theme roles. `ContrastTest` holds text to 4.5:1.
+- Android 12 is the minimum, so no branches for older versions.
+- A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
+  Extend it before touching `database/` or `crypto/`.
+- Argon2 allocates on the Java heap: `getKdfLimits()` checks the memory first, so that a big setting is an error message
+  and not a crash.
+
+### Never rename: written inside `.kdbx` files
+Other KeePass apps read these, and so do existing files.
+- Passkeys: `KPEX_PASSKEY_*` (`model/PasskeyEntryFields.kt`).
+- One-time passwords: `otp` and the older field names in `otp/OtpEntryFields.kt`.
+- Templates: `_etm_*` (`database/element/template/TemplateEngineCompatible.kt`).
+- App origin: `AndroidApp*` (`model/AppOriginEntryField.kt`).
+- The XML element names in `database/file/DatabaseKDBXXML.kt`, and custom data, which is kept as it was read.
+- Entry colours aren't shown, but are kept on save.
+
+Only `Generator` was changed, to "Custodian".
+
+## Layout
+- `crypto/`: AES and AES-KDF on the platform's `Cipher`; Argon2, ChaCha20, Twofish and signatures on Bouncy Castle.
+- `database/`: the KDB and KDBX formats, entries, groups, templates, one-time passwords.
+- `app/`: the interface (XML views, Material 3). `activities/legacy/` has the base activities, `credentialprovider/` autofill
+  and passkeys, `services/` the notification services that hold the open database, `app/database/` the
+  small SQLite file with recent databases and encrypted unlock data.
+- `app/src/main/java/mozilla/`: Mozilla's public suffix code, unchanged. It keeps autofill from treating `a.co.uk`
+  and `b.co.uk` as one site.
+
+## Upstream fixes
+The package names differ, so upstream commits don't apply as they are: read the commit and port it by hand.
+Record the last one reviewed in `ISSUES.md`. Fixes to file formats, crypto, autofill and passkeys matter; the rest rarely.
+
+## Design
+Selenized Dark, as in Caret (`../caret`): background `#103c48`, cards and dialogs `#184956`, wells `#2d5b69`, text `#adbcbc`,
+emphasis `#cad8d9`, and cyan `#41c7b9` as the one accent, also for Material's secondary role (blue is under 4.5:1 on
+cards). Red is for errors, yellow for warnings, green for "safe". The logo is `ic_launcher_foreground.xml`; its paths are
+repeated in the monochrome icon and `docs/logo.svg`.
