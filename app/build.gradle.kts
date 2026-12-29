@@ -88,7 +88,8 @@ android {
     }
 
     androidResources {
-        generateLocaleConfig = true
+        // English only: leave out the translations inside the libraries
+        localeFilters += "en"
     }
 }
 

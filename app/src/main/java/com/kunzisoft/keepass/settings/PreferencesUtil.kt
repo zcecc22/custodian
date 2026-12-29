@@ -21,10 +21,8 @@ package com.kunzisoft.keepass.settings
 
 import android.app.backup.BackupManager
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.res.Resources
 import android.net.Uri
-import android.util.Log
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import com.kunzisoft.keepass.BuildConfig
@@ -33,13 +31,10 @@ import com.kunzisoft.keepass.activities.stylish.Stylish
 import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.database.element.SortNodeEnum
 import com.kunzisoft.keepass.database.search.SearchParameters
-import com.kunzisoft.keepass.education.Education
 import com.kunzisoft.keepass.password.PassphraseGenerator
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.timeout.TimeoutHelper.NEVER
-import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
 import com.kunzisoft.keepass.utils.KeyboardUtil.isKeyboardActivatedInSettings
-import java.util.Properties
 
 object PreferencesUtil {
 
@@ -874,138 +869,4 @@ object PreferencesUtil {
         }
     }
 
-    fun getAppProperties(context: Context): Properties {
-        val properties = Properties()
-        for ((name, value) in PreferenceManager.getDefaultSharedPreferences(context).all) {
-            properties[name] = value.toString()
-        }
-        for ((name, value) in Education.getEducationSharedPreferences(context).all) {
-            properties[name] = value.toString()
-        }
-        return properties
-    }
-
-    private fun getStringSetFromProperties(value: String): Set<String> {
-        return value.removePrefix("[")
-            .removeSuffix("]")
-            .split(", ")
-            .toSet()
-    }
-
-    private fun putPropertiesInPreferences(properties: Properties,
-                                           preferences: SharedPreferences,
-                                           putProperty: (editor: SharedPreferences.Editor,
-                                                         name: String,
-                                                         value: String) -> Unit) {
-        preferences.edit {
-            for ((name, value) in properties) {
-                try {
-                    putProperty(this, name as String, value as String)
-                } catch (e: Exception) {
-                    Log.e(
-                        "PreferencesUtil",
-                        "Error when trying to parse app property $name=$value",
-                        e
-                    )
-                }
-            }
-        }
-    }
-
-    fun setAppProperties(context: Context, properties: Properties) {
-        putPropertiesInPreferences(properties,
-            PreferenceManager.getDefaultSharedPreferences(context)) { editor, name, value ->
-            when (name) {
-                context.getString(R.string.allow_no_password_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.delete_entered_password_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.user_verification_mode_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.user_verification_device_credential_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.enable_auto_save_database_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.show_database_action_messages_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.enable_keep_screen_on_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.auto_focus_search_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.subdomain_search_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.app_timeout_key) -> editor.putString(name, value.toLong().toString())
-                context.getString(R.string.lock_database_screen_off_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.lock_database_back_root_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.lock_database_show_button_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.allow_copy_password_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.clipboard_otp_notifications_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.remember_database_locations_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.show_recent_files_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.hide_broken_locations_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.remember_keyfile_locations_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.biometric_unlock_enable_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.device_credential_unlock_enable_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.biometric_auto_open_prompt_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.temp_device_unlock_enable_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.temp_device_unlock_timeout_key) -> editor.putString(name, value.toLong().toString())
-
-                context.getString(R.string.magic_keyboard_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.clipboard_timeout_key) -> editor.putString(name, value.toLong().toString())
-                context.getString(R.string.keyboard_notification_entry_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_notification_entry_clear_close_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_entry_timeout_key) -> editor.putString(name, value.toLong().toString())
-                context.getString(R.string.keyboard_save_search_info_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_auto_go_action_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_key_vibrate_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_key_sound_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_auto_switch_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_previous_database_credentials_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_previous_search_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_previous_fill_in_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.keyboard_previous_lock_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.passkeys_close_database_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.passkeys_auto_select_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.user_verification_preferred_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.passkeys_backup_eligibility_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.passkeys_backup_state_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_close_database_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_suggestions_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_inline_suggestions_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_manual_selection_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_share_magikeyboard_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_save_search_info_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.autofill_ask_to_save_data_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.application_id_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
-                context.getString(R.string.web_domain_blocklist_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
-
-                context.getString(R.string.setting_style_key) -> setStyle(context, value)
-                context.getString(R.string.setting_style_brightness_key) -> editor.putString(name, value)
-                context.getString(R.string.setting_icon_pack_choose_key) -> editor.putString(name, value)
-                context.getString(R.string.show_entry_colors_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.hide_expired_entries_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.hide_templates_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.colorize_password_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.list_entries_show_username_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.list_groups_show_number_entries_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.recursive_number_entries_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.show_tags_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.show_otp_token_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.show_uuid_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.list_size_key) -> editor.putString(name, value)
-                context.getString(R.string.monospace_font_fields_enable_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.enable_education_screens_key) -> editor.putBoolean(name, value.toBoolean())
-
-                context.getString(R.string.password_generator_length_key) -> editor.putInt(name, value.toInt())
-                context.getString(R.string.password_generator_options_key) -> editor.putStringSet(name, getStringSetFromProperties(value))
-                context.getString(R.string.password_generator_consider_chars_key) -> editor.putString(name, value)
-                context.getString(R.string.password_generator_ignore_chars_key) -> editor.putString(name, value)
-                context.getString(R.string.passphrase_generator_word_count_key) -> editor.putInt(name, value.toInt())
-                context.getString(R.string.passphrase_generator_word_case_key) -> editor.putInt(name, value.toInt())
-                context.getString(R.string.passphrase_generator_separator_key) -> editor.putString(name, value)
-
-                context.getString(R.string.sort_node_key) -> editor.putString(name, value)
-                context.getString(R.string.sort_group_before_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.sort_ascending_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.sort_recycle_bin_bottom_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.allow_copy_password_first_time_key) -> editor.putBoolean(name, value.toBoolean())
-            }
-        }
-
-        putPropertiesInPreferences(properties,
-            Education.getEducationSharedPreferences(context)) { editor, name, value ->
-            Education.putPropertiesInEducationPreferences(context, editor, name, value)
-        }
-    }
 }

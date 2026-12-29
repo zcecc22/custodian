@@ -20,15 +20,11 @@
 package com.kunzisoft.keepass.settings
 
 import android.app.Activity
-import android.app.backup.BackupManager
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.MenuItem
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -38,19 +34,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.createFile
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.openFile
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateDatabaseFile
-import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenFile
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.view.showError
 import com.kunzisoft.keepass.viewmodels.SetMainCredentialViewModel
 import com.kunzisoft.keepass.viewmodels.SettingsViewModel
 import kotlinx.coroutines.launch
-import org.joda.time.DateTime
-import java.util.Properties
 
 open class SettingsActivity
     : DatabaseLockActivity(),
@@ -58,44 +47,6 @@ open class SettingsActivity
 
     private val mSettingsViewModel: SettingsViewModel by viewModels()
     private val mSetMainCredentialViewModel: SetMainCredentialViewModel by viewModels()
-
-    private var backupManager: BackupManager? = null
-
-    private var openPropertiesFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
-        // Import app settings result
-        try {
-            uri?.let {
-                val appProperties = Properties()
-                contentResolver?.openInputStream(uri)?.use { inputStream ->
-                    appProperties.load(inputStream)
-                }
-                PreferencesUtil.setAppProperties(this, appProperties)
-
-                // Restart the current activity
-                reloadActivity()
-                Toast.makeText(this, R.string.success_import_app_properties, Toast.LENGTH_LONG).show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, R.string.error_import_app_properties, Toast.LENGTH_LONG).show()
-            Log.e(TAG, "Unable to import app settings", e)
-        }
-    }
-    private var createPropertiesFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
-        // Export app settings result
-        try {
-            uri?.let {
-                contentResolver?.openOutputStream(uri)?.use { outputStream ->
-                    PreferencesUtil
-                        .getAppProperties(this)
-                        .store(outputStream, getString(R.string.description_app_properties))
-                }
-                Toast.makeText(this, R.string.success_export_app_properties, Toast.LENGTH_LONG).show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, R.string.error_export_app_properties, Toast.LENGTH_LONG).show()
-            Log.e(DatabaseLockActivity.TAG, "Unable to export app settings", e)
-        }
-    }
 
     private var coordinatorLayout: CoordinatorLayout? = null
     private var toolbar: Toolbar? = null
@@ -143,7 +94,6 @@ open class SettingsActivity
             if (savedInstanceState.getBoolean(SHOW_LOCK)) lockView?.show() else lockView?.hide()
         }
 
-        backupManager = BackupManager(this)
 
         // To reload the current screen
         if (intent.extras?.containsKey(FRAGMENT_ARG) == true) {
@@ -192,11 +142,6 @@ open class SettingsActivity
         }
 
         return super.onOptionsItemSelected(item)
-    }
-
-    override fun onStop() {
-        backupManager?.dataChanged()
-        super.onStop()
     }
 
     private fun hideOrShowLockButton(key: NestedSettingsFragment.Screen) {
@@ -256,18 +201,6 @@ open class SettingsActivity
             }
         else
             replaceFragment(key, reload)
-    }
-
-    fun importAppProperties() {
-        openFile(openPropertiesFileResultLauncher)
-    }
-
-    fun exportAppProperties() {
-        createFile(
-            createFileResultLauncher = createPropertiesFileResultLauncher,
-            titleString = getString(R.string.app_properties_file_name,
-                DateTime.now().toLocalDateTime().toString("yyyy-MM-dd'_'HH-mm"))
-        )
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

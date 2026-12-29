@@ -29,9 +29,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
-import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.activities.dialogs.ProFeatureDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.UnavailableFeatureDialogFragment
 import com.kunzisoft.keepass.activities.stylish.Stylish
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
@@ -47,7 +45,6 @@ import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklist
 import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
 import com.kunzisoft.keepass.settings.preferencedialogfragment.DurationDialogFragmentCompat
 import com.kunzisoft.keepass.settings.preferencedialogfragment.PrivilegedAppsPreferenceDialogFragmentCompat
-import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import com.kunzisoft.keepass.utils.UriUtil.releaseAllUnnecessaryPermissionUris
 
@@ -94,20 +91,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                     FileDatabaseHistoryAction.getInstance(activity.applicationContext).deleteAllKeyFiles {
                         activity.releaseAllUnnecessaryPermissionUris()
                     }
-                }
-                true
-            }
-
-            findPreference<Preference>(getString(R.string.import_app_properties_key))?.setOnPreferenceClickListener { _ ->
-                (activity as? SettingsActivity?)?.apply {
-                    importAppProperties()
-                }
-                true
-            }
-
-            findPreference<Preference>(getString(R.string.export_app_properties_key))?.setOnPreferenceClickListener { _ ->
-                (activity as? SettingsActivity?)?.apply {
-                    exportAppProperties()
                 }
                 true
             }

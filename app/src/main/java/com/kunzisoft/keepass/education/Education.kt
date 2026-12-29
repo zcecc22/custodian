@@ -140,30 +140,6 @@ open class Education(val activity: Activity) {
                 R.string.education_setup_OTP_key,
                 R.string.education_validate_entry_key)
 
-        fun putPropertiesInEducationPreferences(context: Context,
-                                                editor: SharedPreferences.Editor,
-                                                name: String,
-                                                value: String) {
-            when (name) {
-                context.getString(R.string.education_create_db_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_select_db_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_unlock_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_read_only_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_biometric_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_search_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_new_node_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_sort_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_lock_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_copy_username_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_entry_edit_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_password_generator_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_entry_new_field_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_add_attachment_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_setup_OTP_key) -> editor.putBoolean(name, value.toBoolean())
-                context.getString(R.string.education_validate_entry_key) -> editor.putBoolean(name, value.toBoolean())
-            }
-        }
-
         /**
          * Get preferences bundle for education
          */
