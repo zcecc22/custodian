@@ -74,7 +74,6 @@ class PasswordLauncherActivity : AuthenticationLauncherActivity() {
 
         lifecycleScope.launch {
             // Initialize the parameters
-            passwordLauncherViewModel.initialize()
         }
         lifecycleScope.launch {
             passwordLauncherViewModel.credentialUiState.collect { uiState ->

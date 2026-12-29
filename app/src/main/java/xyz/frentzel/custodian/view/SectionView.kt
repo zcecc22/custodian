@@ -23,7 +23,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
-import androidx.annotation.IdRes
 import com.google.android.material.card.MaterialCardView
 import androidx.core.view.setPadding
 import xyz.frentzel.custodian.R
@@ -57,23 +56,6 @@ class SectionView @JvmOverloads constructor(context: Context,
     override fun addView(child: View?) {
         visibility = View.VISIBLE
         containerSectionView.addView(child)
-    }
-
-    fun removeViewById(@IdRes viewId: Int, onFinish: ((View) ->Unit)? = null) {
-        containerSectionView.findViewById<View?>(viewId)?.let { viewToRemove ->
-            viewToRemove.collapse(true) {
-                containerSectionView.removeView(viewToRemove)
-                onFinish?.invoke(viewToRemove)
-                // Hide section if needed
-                try {
-                    if (containerSectionView.childCount == 0) {
-                        collapse(true)
-                    }
-                } catch (e: Exception) {
-                    visibility = View.GONE
-                }
-            }
-        }
     }
 
     override fun removeAllViews() {

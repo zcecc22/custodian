@@ -224,22 +224,12 @@
         <item name="android:padding">@dimen/card_view_padding</item>
         <item name="cardCornerRadius">@dimen/card_radius</item>
     </style>
-    <style name="CustodianStyle.Cardview.Surface" parent="CustodianStyle.Cardview">
-        <item name="cardBackgroundColor">?attr/colorSurface</item>
-    </style>
     <style name="CustodianStyle.Cardview.Surface.Small" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">@dimen/small_card_radius</item>
         <item name="cardBackgroundColor">?attr/colorSurface</item>
     </style>
-    <style name="CustodianStyle.Cardview.SurfaceContainer.Small" parent="Widget.Material3.CardView.Filled">
-        <item name="cardCornerRadius">@dimen/small_card_radius</item>
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
-    </style>
     <style name="CustodianStyle.Cardview.SurfaceContainer" parent="CustodianStyle.Cardview">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
-    </style>
-    <style name="CustodianStyle.Cardview.SurfaceContainer.High" parent="CustodianStyle.Cardview">
-        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
     </style>
 
     <!-- CheckBox -->
@@ -362,10 +352,6 @@
         <item name="android:padding">12dp</item>
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
-    </style>
-    <style name="CustodianStyle.ImageButton.OnSurface" parent="CustodianStyle.ImageButton.Simple">
-        <item name="android:colorForeground">?attr/colorOnSurface</item>
-        <item name="tint">?attr/colorOnSurface</item>
     </style>
 
     <!-- Item Style -->

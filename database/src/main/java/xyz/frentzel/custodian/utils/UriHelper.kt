@@ -43,10 +43,6 @@ fun String.parseUri(): Uri? {
     return if (this.isNotEmpty()) Uri.parse(this) else null
 }
 
-fun String.decodeUri(): String {
-    return Uri.decode(this) ?: ""
-}
-
 fun Context.getBinaryDir(): File {
     return this.applicationContext.noBackupFilesDir
 }

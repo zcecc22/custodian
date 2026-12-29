@@ -1,0 +1,241 @@
+package xyz.frentzel.custodian.view
+
+import android.content.Context
+import android.os.Parcel
+import android.os.Parcelable
+import android.util.AttributeSet
+import android.util.SparseArray
+import android.view.View
+import android.widget.LinearLayout
+import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButton
+import xyz.frentzel.custodian.R
+import xyz.frentzel.custodian.model.AppOriginEntryField
+import xyz.frentzel.custodian.model.EditorFields.otherFields
+import xyz.frentzel.custodian.model.EditorFields.otpText
+import xyz.frentzel.custodian.model.EditorFields.setOtpText
+import xyz.frentzel.custodian.model.EntryInfo
+import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskey
+import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
+import xyz.frentzel.custodian.utils.readParcelableCompat
+
+/**
+ * The entry form, always the same: title, username, password, one-time code, website and notes.
+ * A passkey is one row that can only be deleted, and an expiry can only be removed. Whatever else
+ * the entry holds stays in [entryInfo] as it was read, and is saved like that.
+ */
+class EntryEditView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyle: Int = 0
+) : LinearLayout(context, attrs, defStyle) {
+
+    var onGeneratePasswordClickListener: (() -> Unit)? = null
+    var onDeletePasskeyClickListener: (() -> Unit)? = null
+
+    private var entryInfo = EntryInfo()
+
+    private val titleView = textField(R.id.entry_edit_title, R.string.entry_title)
+    private val usernameView = textField(R.id.entry_edit_username, R.string.entry_user_name)
+    private val passwordView = textField(R.id.entry_edit_password, R.string.entry_password, isProtected = true).apply {
+        setOnActionClickListener({ onGeneratePasswordClickListener?.invoke() }, R.drawable.ic_random_white_24dp)
+    }
+    private val otpView = textField(R.id.entry_edit_otp, R.string.entry_otp_secret, isProtected = true)
+    private val urlView = textField(R.id.entry_edit_url, R.string.entry_url)
+    private val notesView = textField(R.id.entry_edit_notes, R.string.entry_notes, lines = 0)
+
+    private val passkeyView = PasskeyTextFieldView(context).apply {
+        label = context.getString(R.string.passkey)
+    }
+    private val passkeySection = SectionView(context).apply {
+        id = R.id.entry_edit_passkey
+        addView(passkeyView)
+        addView(textButton(R.id.entry_edit_passkey_delete, R.string.passkey_delete) {
+            onDeletePasskeyClickListener?.invoke()
+        })
+    }
+
+    private val expiryView = DateTimeFieldView(context).apply {
+        label = context.getString(R.string.entry_expires)
+        isExpirable = true
+    }
+    private val expirySection = SectionView(context).apply {
+        id = R.id.entry_edit_expiry
+        addView(expiryView)
+        addView(textButton(R.id.entry_edit_expiry_remove, R.string.entry_expiry_remove) {
+            populateEntryInfo()
+            entryInfo.expires = false
+            populateViews()
+        })
+    }
+
+    private val otherFieldsView = TextFieldView(context).apply {
+        label = context.getString(R.string.entry_other_fields_kept)
+        setCopyButtonState(TextFieldView.ButtonState.GONE)
+        setProtection(isProtected = false, isRevealedByDefault = true, needUserVerificationToReveal = false)
+    }
+    private val otherFieldsSection = SectionView(context).apply {
+        id = R.id.entry_edit_other_fields
+        addView(otherFieldsView)
+    }
+
+    init {
+        orientation = VERTICAL
+        addView(section(titleView))
+        addView(section(usernameView, passwordView, otpView))
+        addView(passkeySection)
+        addView(section(urlView, notesView))
+        addView(expirySection)
+        addView(otherFieldsSection)
+        populateViews()
+    }
+
+    private fun textField(
+        viewId: Int,
+        labelId: Int,
+        isProtected: Boolean = false,
+        lines: Int = 1
+    ): TextEditFieldView {
+        val view = if (viewId == R.id.entry_edit_password)
+            PasswordTextEditFieldView(context) else TextEditFieldView(context)
+        return view.apply {
+            id = viewId
+            label = context.getString(labelId)
+            setProtection(isProtected, isRevealedByDefault = false, needUserVerificationToReveal = false)
+            setMaxLines(lines)
+            applyFontVisibility()
+            if (isProtected)
+                textDirection = TEXT_DIRECTION_LTR
+            importantForAutofill = IMPORTANT_FOR_AUTOFILL_NO
+        }
+    }
+
+    private fun section(vararg fields: View) = SectionView(context).apply {
+        fields.forEach { addView(it) }
+    }
+
+    private fun textButton(viewId: Int, textId: Int, onClick: () -> Unit) =
+        MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            id = viewId
+            setText(textId)
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+            setOnClickListener { onClick() }
+        }
+
+    fun setEntryInfo(value: EntryInfo) {
+        entryInfo = value
+        populateViews()
+    }
+
+    /**
+     * The entry with what was typed, null if the one-time code is neither a secret nor a link
+     */
+    fun getEntryInfo(): EntryInfo? {
+        populateEntryInfo()
+        val validOtp = entryInfo.setOtpText(String(otpView.value))
+        otpView.error = if (validOtp) null else context.getString(R.string.error_otp_text)
+        return if (validOtp) entryInfo else null
+    }
+
+    fun setPassword(password: CharArray) {
+        passwordView.value = password
+    }
+
+    fun deletePasskey() {
+        populateEntryInfo()
+        entryInfo.removePasskey()
+        populateViews()
+    }
+
+    private fun populateViews(otpText: String = entryInfo.otpText()) {
+        titleView.value = entryInfo.title.toCharArray()
+        usernameView.value = entryInfo.username.toCharArray()
+        passwordView.value = entryInfo.password
+        otpView.value = otpText.toCharArray()
+        urlView.value = entryInfo.url.toCharArray()
+        notesView.value = entryInfo.notes.toCharArray()
+
+        passkeySection.isVisible = entryInfo.containsPasskey()
+        passkeyView.setPasskey(entryInfo.passkey)
+
+        expirySection.isVisible = entryInfo.expires
+        if (entryInfo.expires) {
+            expiryView.activation = true
+            expiryView.dateTime = entryInfo.expiryTime
+        }
+
+        val otherFields = entryInfo.otherFields()
+        otherFieldsSection.isVisible = otherFields.isNotEmpty()
+        otherFieldsView.value = otherFields.joinToString { it.name }.toCharArray()
+    }
+
+    /**
+     * Everything but the one-time code, which may be half typed
+     */
+    private fun populateEntryInfo() {
+        entryInfo.apply {
+            title = String(titleView.value)
+            username = String(usernameView.value)
+            password = passwordView.value
+            notes = String(notesView.value)
+            val newUrl = String(urlView.value)
+            if (newUrl != url) {
+                url = newUrl
+                appOrigin = AppOriginEntryField.parseFields(newUrl) { name ->
+                    customFields.lastOrNull { it.name == name }?.protectedValue?.charArrayValue
+                }
+            }
+        }
+    }
+
+    // One saved state for the whole form: the entry with its hidden fields, and the typed code
+    override fun dispatchSaveInstanceState(container: SparseArray<Parcelable>) =
+        dispatchFreezeSelfOnly(container)
+
+    override fun dispatchRestoreInstanceState(container: SparseArray<Parcelable>) =
+        dispatchThawSelfOnly(container)
+
+    override fun onSaveInstanceState(): Parcelable {
+        populateEntryInfo()
+        return SavedState(super.onSaveInstanceState(), entryInfo, String(otpView.value))
+    }
+
+    override fun onRestoreInstanceState(state: Parcelable?) {
+        if (state !is SavedState) {
+            super.onRestoreInstanceState(state)
+            return
+        }
+        super.onRestoreInstanceState(state.superState)
+        entryInfo = state.entryInfo
+        populateViews(state.otpText)
+    }
+
+    private class SavedState : BaseSavedState {
+        val entryInfo: EntryInfo
+        val otpText: String
+
+        constructor(superState: Parcelable?, entryInfo: EntryInfo, otpText: String) : super(superState) {
+            this.entryInfo = entryInfo
+            this.otpText = otpText
+        }
+
+        constructor(parcel: Parcel) : super(parcel) {
+            entryInfo = parcel.readParcelableCompat() ?: EntryInfo()
+            otpText = parcel.readString() ?: ""
+        }
+
+        override fun writeToParcel(out: Parcel, flags: Int) {
+            super.writeToParcel(out, flags)
+            out.writeParcelable(entryInfo, flags)
+            out.writeString(otpText)
+        }
+
+        companion object {
+            @JvmField
+            val CREATOR = object : Parcelable.Creator<SavedState> {
+                override fun createFromParcel(parcel: Parcel) = SavedState(parcel)
+                override fun newArray(size: Int) = arrayOfNulls<SavedState>(size)
+            }
+        }
+    }
+}

@@ -23,7 +23,6 @@ import android.content.Context
 import android.util.Log
 import androidx.credentials.provider.CallingAppInfo
 import xyz.frentzel.custodian.encrypt.Signature.getAllFingerprints
-import xyz.frentzel.custodian.BuildConfig
 import xyz.frentzel.custodian.credentialprovider.passkey.data.AndroidPrivilegedApp
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.utils.AppUtil

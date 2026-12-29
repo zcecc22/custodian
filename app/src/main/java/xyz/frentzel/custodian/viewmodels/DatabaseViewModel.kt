@@ -31,10 +31,7 @@ import xyz.frentzel.custodian.database.ProgressMessage
 import xyz.frentzel.custodian.database.crypto.EncryptionAlgorithm
 import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine
 import xyz.frentzel.custodian.database.element.EntryId
-import xyz.frentzel.custodian.database.element.Group
 import xyz.frentzel.custodian.database.element.GroupId
-import xyz.frentzel.custodian.database.element.binary.BinaryData
-import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
 import xyz.frentzel.custodian.database.element.node.Nodes
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.model.DatabaseMetadata
@@ -122,11 +119,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 result: ActionRunnable.Result
             ) {
                 mActionState.emit(ActionState.OnDatabaseActionFinished(database, actionTask, result))
-                when (actionTask) {
-                    DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_NAME_TASK -> {
-                        mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(name = database.name)
-                    }
-                }
             }
         }
 
@@ -355,116 +347,8 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     }
 
     /*
-     * Attributes
-     */
-
-    fun buildNewBinaryAttachment(): BinaryData? {
-        return database?.buildNewBinaryAttachment()
-    }
-
-    /*
      * Settings actions
      */
-
-    fun saveName(
-        oldValue: String,
-        newValue: String,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveName(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveDescription(
-        oldValue: String,
-        newValue: String,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveDescription(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveDefaultUsername(
-        oldValue: String,
-        newValue: String,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveDefaultUsername(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveCompression(
-        oldValue: CompressionAlgorithm,
-        newValue: CompressionAlgorithm,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveCompression(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun removeUnlinkedData(save: Boolean) {
-        mDatabaseTaskProvider.startDatabaseRemoveUnlinkedData(save)
-    }
-
-    fun saveRecycleBin(
-        oldValue: Group?,
-        newValue: Group?,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveRecycleBin(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveTemplatesGroup(
-        oldValue: Group?,
-        newValue: Group?,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveTemplatesGroup(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveMaxHistoryItems(
-        oldValue: Int,
-        newValue: Int,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveMaxHistoryItems(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveMaxHistorySize(
-        oldValue: Long,
-        newValue: Long,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveMaxHistorySize(
-            oldValue,
-            newValue,
-            save
-        )
-    }
 
 
     fun saveEncryption(

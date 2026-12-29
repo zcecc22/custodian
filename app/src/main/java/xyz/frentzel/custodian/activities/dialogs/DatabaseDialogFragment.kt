@@ -1,6 +1,7 @@
 package xyz.frentzel.custodian.activities.dialogs
 
 import android.os.Bundle
+import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
@@ -10,10 +11,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import xyz.frentzel.custodian.activities.legacy.DatabaseRetrieval
 import xyz.frentzel.custodian.activities.legacy.resetAppTimeoutWhenViewTouchedOrFocused
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.timeout.TimeoutHelper
-import xyz.frentzel.custodian.utils.AppUtil
 import xyz.frentzel.custodian.viewmodels.DatabaseViewModel
 import kotlinx.coroutines.launch
 
@@ -54,10 +53,7 @@ abstract class DatabaseDialogFragment : DialogFragment(), DatabaseRetrieval {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // Screenshot mode or hide views
-        context?.let {
-            AppUtil.setScreenshotMode(dialog?.window, PreferencesUtil.isScreenshotModeEnabled(it))
-        }
+        dialog?.window?.setFlags(FLAG_SECURE, FLAG_SECURE)
     }
 
     @Suppress("DEPRECATION")

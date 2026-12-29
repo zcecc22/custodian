@@ -44,7 +44,6 @@ import xyz.frentzel.custodian.model.GroupInfo
 import xyz.frentzel.custodian.utils.getParcelableCompat
 import xyz.frentzel.custodian.view.DateTimeEditFieldView
 import xyz.frentzel.custodian.view.InheritedCompletionView
-import xyz.frentzel.custodian.view.TagsEditView
 import xyz.frentzel.custodian.viewmodels.GroupEditViewModel
 import xyz.frentzel.custodian.viewmodels.NodeEditViewModel
 import kotlinx.coroutines.launch
@@ -69,8 +68,6 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
     private lateinit var autoTypeContainerView: ViewGroup
     private lateinit var autoTypeInheritedView: InheritedCompletionView
     private lateinit var autoTypeSequenceView: TextView
-    private lateinit var tagsContainerView: TextInputLayout
-    private lateinit var tagsEditView: TagsEditView
 
     enum class EditGroupDialogAction {
         CREATION, UPDATE, NONE;
@@ -138,8 +135,6 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
             autoTypeContainerView.visibility = View.GONE
         }
 
-        tagsEditView.setProposals(database.tagPoolWithoutHistory)
-        tagsContainerView.visibility = if (database.allowTags()) View.VISIBLE else View.GONE
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -156,8 +151,6 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
             autoTypeContainerView = root.findViewById(R.id.group_edit_auto_type_container)
             autoTypeInheritedView = root.findViewById(R.id.group_edit_auto_type_inherited)
             autoTypeSequenceView = root.findViewById(R.id.group_edit_auto_type_sequence)
-            tagsContainerView = root.findViewById(R.id.group_tags_label)
-            tagsEditView = root.findViewById(R.id.group_tags_completion_view)
 
             // Retrieve the textColor to tint the icon
             val ta = activity.theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColor))
@@ -239,10 +232,6 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
         // Set auto-type
         autoTypeInheritedView.setValue(groupInfo.enableAutoType)
         autoTypeSequenceView.text = groupInfo.defaultAutoTypeSequence
-        // Set Tags
-        groupInfo.tags.let { tags ->
-            tagsEditView.tags = tags
-        }
     }
 
     private fun retrieveGroupInfoFromViews() {
@@ -253,7 +242,6 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
         mGroupInfo.searchable = searchableView.getValue()
         mGroupInfo.enableAutoType = autoTypeInheritedView.getValue()
         mGroupInfo.defaultAutoTypeSequence = autoTypeSequenceView.text.toString()
-        mGroupInfo.tags = tagsEditView.tags
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

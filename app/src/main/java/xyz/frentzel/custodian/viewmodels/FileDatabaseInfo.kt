@@ -21,14 +21,11 @@ package xyz.frentzel.custodian.viewmodels
 
 import android.content.Context
 import android.net.Uri
-import android.text.format.Formatter
 import xyz.frentzel.custodian.utils.DocumentInfo
 import xyz.frentzel.custodian.utils.DocumentInfo.Companion.getDocumentInfo
 import xyz.frentzel.custodian.utils.UriUtil.takeUriPermission
 import xyz.frentzel.custodian.utils.parseUri
 import java.io.Serializable
-import java.text.DateFormat
-import java.util.Date
 
 class FileDatabaseInfo : Serializable {
 
@@ -65,31 +62,11 @@ class FileDatabaseInfo : Serializable {
         return documentInfo?.lastModified
     }
 
-    fun getLastModificationString(): String? {
-        return documentInfo?.lastModified?.let {
-            if (it != 0L) {
-                DateFormat.getDateTimeInstance()
-                        .format(Date(it))
-            } else {
-                null
-            }
-        }
-    }
-
     fun getSize(): Long? {
         return documentInfo?.length
     }
 
-    fun getSizeString(): String? {
-        return documentInfo?.let {
-            Formatter.formatFileSize(context, it.length)
-        }
-    }
-
-    fun retrieveDatabaseAlias(alias: String): String? {
-        return when {
-            alias.isNotEmpty() -> alias
-            else -> if (exists) documentInfo?.name else fileUri?.path
-        }
-    }
+    /** The name of the file, or its path when it can't be reached */
+    val name: String
+        get() = documentInfo?.takeIf { it.exists }?.name ?: fileUri?.path ?: ""
 }

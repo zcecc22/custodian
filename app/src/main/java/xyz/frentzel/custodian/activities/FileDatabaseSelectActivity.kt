@@ -23,21 +23,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
 import androidx.appcompat.widget.Toolbar
-import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.SimpleItemAnimator
-import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.dialogs.SetMainCredentialDialogFragment
 import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper
@@ -46,187 +42,87 @@ import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.registerCrea
 import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.registerOpenFile
 import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.setOpenFileClickListener
 import xyz.frentzel.custodian.activities.legacy.DatabaseModeActivity
-import xyz.frentzel.custodian.adapters.FileDatabaseHistoryAdapter
-import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper
 import xyz.frentzel.custodian.credentialprovider.SpecialMode
 import xyz.frentzel.custodian.credentialprovider.TypeMode
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_LOAD_TASK
 import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.utils.MenuUtil
-import xyz.frentzel.custodian.utils.UriUtil.openUrl
 import xyz.frentzel.custodian.utils.getParcelableCompat
-import xyz.frentzel.custodian.view.asError
-import xyz.frentzel.custodian.viewmodels.DatabaseFilesViewModel
 import xyz.frentzel.custodian.viewmodels.SetMainCredentialViewModel
-import kotlinx.coroutines.launch
-import java.io.FileNotFoundException
 
+/**
+ * The entry point of the app, also for autofill and passkeys. It goes straight to the one database,
+ * and only shows itself to choose or create that database.
+ */
 class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
-    // Views
-    private lateinit var coordinatorLayout: CoordinatorLayout
+    private var coordinatorLayout: View? = null
     private var createDatabaseButtonView: View? = null
-    private var openDatabaseButtonView: View? = null
 
-    private val databaseFilesViewModel: DatabaseFilesViewModel by viewModels()
-
-
-    // Adapter to manage database history list
-    private var mAdapterDatabaseHistory: FileDatabaseHistoryAdapter? = null
-
-    private var mFileDatabaseHistoryAction: FileDatabaseHistoryAction? = null
-
+    /** The file that was just created, until its credential is set */
     private var mDatabaseFileUri: Uri? = null
-
-    private var openDatabaseFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
-        uri?.let {
-            launchMainCredentialActivityWithPath(uri)
-        }
-    }
-    private var createDatabaseFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
-        mDatabaseFileUri = uri
-        if (mDatabaseFileUri != null) {
-            SetMainCredentialDialogFragment.getInstance(true)
-                .show(supportFragmentManager, "passwordDialog")
-        } else {
-            val error = getString(R.string.error_create_database)
-            Snackbar.make(coordinatorLayout, error, Snackbar.LENGTH_LONG).asError().show()
-            Log.e(TAG, error)
-        }
-    }
 
     private val mSetMainCredentialViewModel: SetMainCredentialViewModel by viewModels()
 
-    override fun manageDatabaseInfo(): Boolean  = false
+    private val openDatabaseFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
+        uri?.let { launchMainCredentialActivity(it) }
+    }
 
-    override fun errorCoordinatorView(): View = coordinatorLayout
+    private val createDatabaseFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
+        // Null if the user went back
+        mDatabaseFileUri = uri
+        if (uri != null) {
+            SetMainCredentialDialogFragment.getInstance(true)
+                .show(supportFragmentManager, "passwordDialog")
+        }
+    }
+
+    override fun manageDatabaseInfo(): Boolean = false
+
+    override fun errorCoordinatorView(): View? = coordinatorLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        mFileDatabaseHistoryAction = FileDatabaseHistoryAction.getInstance(applicationContext)
+        val chooseAnother = intent.getBooleanExtra(CHOOSE_ANOTHER_KEY, false)
+        val databaseUri = PreferencesUtil.getDatabaseUri(this)
+        if (databaseUri != null && !chooseAnother) {
+            when {
+                // Only here to hand over the result of the screens above
+                savedInstanceState != null -> {}
+                // The app is already open under this screen
+                mSpecialMode == SpecialMode.DEFAULT && !isTaskRoot -> finish()
+                else -> launchMainCredentialActivity(databaseUri)
+            }
+            return
+        }
 
         setContentView(R.layout.activity_file_selection)
         coordinatorLayout = findViewById(R.id.activity_file_selection_coordinator_layout)
 
-        val toolbar = findViewById<Toolbar>(R.id.toolbar)
-        toolbar.title = ""
-        setSupportActionBar(toolbar)
+        setSupportActionBar(findViewById<Toolbar>(R.id.toolbar).apply { title = "" })
+        supportActionBar?.setDisplayHomeAsUpEnabled(chooseAnother)
 
-        // Special title
-
-        // Create database button
-        createDatabaseButtonView = findViewById(R.id.create_database_button)
-        createDatabaseButtonView?.setOnClickListener { createNewDatabaseFile() }
-
-        // Open database button
-        openDatabaseButtonView = findViewById(R.id.open_database_button)
-        openDatabaseButtonView?.setOpenFileClickListener(this, openDatabaseFileResultLauncher)
-
-        // History list
-        val fileDatabaseHistoryRecyclerView = findViewById<RecyclerView>(R.id.file_list)
-        fileDatabaseHistoryRecyclerView.layoutManager = LinearLayoutManager(this, RecyclerView.VERTICAL, false)
-        // Removes blinks
-        (fileDatabaseHistoryRecyclerView.itemAnimator as SimpleItemAnimator).supportsChangeAnimations = false
-        // Construct adapter with listeners
-        mAdapterDatabaseHistory = FileDatabaseHistoryAdapter(this)
-        mAdapterDatabaseHistory?.setOnDefaultDatabaseListener { databaseFile ->
-            databaseFilesViewModel.setDefaultDatabase(databaseFile)
+        createDatabaseButtonView = findViewById<View>(R.id.create_database_button).apply {
+            setOnClickListener { createDatabaseFile(createDatabaseFileResultLauncher) }
         }
-        mAdapterDatabaseHistory?.setOnFileDatabaseHistoryOpenListener { fileDatabaseHistoryEntityToOpen ->
-            fileDatabaseHistoryEntityToOpen.databaseUri?.let { databaseFileUri ->
-                launchMainCredentialActivity(
-                    databaseFileUri,
-                    fileDatabaseHistoryEntityToOpen.keyFileUri
-                )
-            }
-        }
-        mAdapterDatabaseHistory?.setOnFileDatabaseHistoryDeleteListener { fileDatabaseHistoryToDelete ->
-            databaseFilesViewModel.deleteDatabaseFile(fileDatabaseHistoryToDelete)
-            true
-        }
-        mAdapterDatabaseHistory?.setOnSaveAliasListener { fileDatabaseHistoryWithNewAlias ->
-            // Update in app database
-            databaseFilesViewModel.updateDatabaseFile(fileDatabaseHistoryWithNewAlias)
-        }
-        fileDatabaseHistoryRecyclerView.adapter = mAdapterDatabaseHistory
+        findViewById<View>(R.id.open_database_button)
+            .setOpenFileClickListener(this, openDatabaseFileResultLauncher)
 
-        // Load default database the first time
-        databaseFilesViewModel.doForDefaultDatabase { databaseFileUri ->
-            launchMainCredentialActivityWithPath(databaseFileUri)
-        }
+        mDatabaseFileUri = savedInstanceState?.getParcelableCompat(EXTRA_DATABASE_URI)
 
-        // Retrieve the database URI provided by file manager after an orientation change
-        if (savedInstanceState != null
-                && savedInstanceState.containsKey(EXTRA_DATABASE_URI)) {
-            mDatabaseFileUri = savedInstanceState.getParcelableCompat(EXTRA_DATABASE_URI)
-        }
-
-        // Observe databases
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    mSetMainCredentialViewModel.onMainCredentialAssigned.collect { mainCredential ->
-                        onAssignKeyDialogPositiveClick(mainCredential)
-                    }
-                }
-                launch {
-                    databaseFilesViewModel.defaultDatabase.collect {
-                        // Retrieve settings for default database
-                        mAdapterDatabaseHistory?.setDefaultDatabase(it)
-                    }
-                }
-                launch {
-                    databaseFilesViewModel.databaseFilesLoaded.collect { databaseFiles ->
-                        try {
-                            when (databaseFiles.databaseFileAction) {
-                                DatabaseFilesViewModel.DatabaseFileAction.NONE -> {
-                                    mAdapterDatabaseHistory?.replaceAllDatabaseFileHistoryList(databaseFiles.databaseFileList)
-                                }
-
-                                DatabaseFilesViewModel.DatabaseFileAction.ADD -> {
-                                    databaseFiles.databaseFileToActivate?.let { databaseFileToAdd ->
-                                        mAdapterDatabaseHistory?.addDatabaseFileHistory(databaseFileToAdd)
-                                    }
-                                }
-
-                                DatabaseFilesViewModel.DatabaseFileAction.UPDATE -> {
-                                    databaseFiles.databaseFileToActivate?.let { databaseFileToUpdate ->
-                                        mAdapterDatabaseHistory?.updateDatabaseFileHistory(databaseFileToUpdate)
-                                    }
-                                }
-
-                                DatabaseFilesViewModel.DatabaseFileAction.DELETE -> {
-                                    databaseFiles.databaseFileToActivate?.let { databaseFileToDelete ->
-                                        mAdapterDatabaseHistory?.deleteDatabaseFileHistory(databaseFileToDelete)
-                                    }
-                                }
-                            }
-                            databaseFilesViewModel.consumeAction()
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Unable to observe database action", e)
-                        }
-                    }
+                mSetMainCredentialViewModel.onMainCredentialAssigned.collect { mainCredential ->
+                    mDatabaseFileUri?.let { mDatabaseViewModel.createDatabase(it, mainCredential) }
                 }
             }
         }
-
-        // Remove all the remember locations if needed
-        if (PreferencesUtil.rememberDatabaseLocations(applicationContext).not()) {
-            FileDatabaseHistoryAction.getInstance(applicationContext)
-                .deleteAll()
-        }
-    }
-
-    override fun onDatabaseRetrieved(database: ContextualDatabase) {
-        launchGroupActivityIfLoaded(database)
     }
 
     override fun onDatabaseActionFinished(
@@ -234,124 +130,64 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         actionTask: String,
         result: ActionRunnable.Result
     ) {
-        if (result.isSuccess) {
-            // Launch activity
-            when (actionTask) {
-                ACTION_DATABASE_CREATE_TASK -> {
-                    GroupActivity.launch(
-                        this@FileDatabaseSelectActivity,
-                        database,
-                        false
-                    )
-                }
-                ACTION_DATABASE_LOAD_TASK -> {
-                    launchGroupActivityIfLoaded(database)
-                }
+        if (result.isSuccess && actionTask == ACTION_DATABASE_CREATE_TASK) {
+            // Opens the database, as it is loaded
+            database.fileUri?.let { launchMainCredentialActivity(it) }
+        }
+    }
+
+    private fun launchMainCredentialActivity(databaseUri: Uri) {
+        EntrySelectionHelper.doSpecialAction(
+            activity = this,
+            defaultAction = {
+                // The only screen of the task: back leaves the app
+                MainCredentialActivity.launch(
+                    activity = this,
+                    databaseFile = databaseUri,
+                    keyFile = null,
+                    newTask = true
+                )
+            },
+            searchAction = { searchInfo ->
+                MainCredentialActivity.launchForSearchResult(
+                    activity = this,
+                    databaseFile = databaseUri,
+                    keyFile = null,
+                    searchInfo = searchInfo
+                )
+                onLaunchActivitySpecialMode()
+            },
+            selectionAction = { intentSenderMode, typeMode, searchInfo ->
+                MainCredentialActivity.launchForSelection(
+                    activity = this,
+                    activityResultLauncher = if (intentSenderMode)
+                        mCredentialActivityResultLauncher else null,
+                    databaseFile = databaseUri,
+                    keyFile = null,
+                    typeMode = typeMode,
+                    searchInfo = searchInfo
+                )
+                onLaunchActivitySpecialMode()
+            },
+            registrationAction = { intentSenderMode, typeMode, registerInfo ->
+                MainCredentialActivity.launchForRegistration(
+                    activity = this,
+                    activityResultLauncher = if (intentSenderMode)
+                        mCredentialActivityResultLauncher else null,
+                    databaseFile = databaseUri,
+                    keyFile = null,
+                    typeMode = typeMode,
+                    registerInfo = registerInfo
+                )
+                onLaunchActivitySpecialMode()
             }
-        }
-    }
-
-    /**
-     * Create a new database file by calling the content provider
-     */
-    private fun createNewDatabaseFile() {
-        createDatabaseFile(createDatabaseFileResultLauncher)
-    }
-
-    private fun fileNoFoundAction(e: FileNotFoundException) {
-        val error = getString(R.string.file_not_found_content)
-        Log.e(TAG, error, e)
-        Snackbar.make(coordinatorLayout, error, Snackbar.LENGTH_LONG).asError().show()
-    }
-
-    private fun launchMainCredentialActivity(databaseUri: Uri, keyFile: Uri?) {
-        try {
-            EntrySelectionHelper.doSpecialAction(
-                activity = this,
-                defaultAction = {
-                    MainCredentialActivity.launch(
-                        activity = this,
-                        databaseFile = databaseUri,
-                        keyFile = keyFile
-                    )
-                },
-                searchAction = { searchInfo ->
-                    MainCredentialActivity.launchForSearchResult(
-                        activity = this,
-                        databaseFile = databaseUri,
-                        keyFile = keyFile,
-                        searchInfo = searchInfo
-                    )
-                    onLaunchActivitySpecialMode()
-                },
-                selectionAction = { intentSenderMode, typeMode, searchInfo ->
-                    MainCredentialActivity.launchForSelection(
-                        activity = this,
-                        activityResultLauncher = if (intentSenderMode)
-                            mCredentialActivityResultLauncher else null,
-                        databaseFile = databaseUri,
-                        keyFile = keyFile,
-                        typeMode = typeMode,
-                        searchInfo = searchInfo
-                    )
-                    onLaunchActivitySpecialMode()
-                },
-                registrationAction = { intentSenderMode, typeMode, registerInfo ->
-                    MainCredentialActivity.launchForRegistration(
-                        activity = this,
-                        activityResultLauncher = if (intentSenderMode)
-                            mCredentialActivityResultLauncher else null,
-                        databaseFile = databaseUri,
-                        keyFile = keyFile,
-                        typeMode = typeMode,
-                        registerInfo = registerInfo
-                    )
-                    onLaunchActivitySpecialMode()
-                }
-            )
-        } catch (e: FileNotFoundException) {
-            fileNoFoundAction(e)
-        }
-    }
-
-    private fun launchGroupActivityIfLoaded(database: ContextualDatabase) {
-        if (database.loaded) {
-            GroupActivity.launch(this,
-                database,
-                { onValidateSpecialMode() },
-                { onCancelSpecialMode() },
-                { onLaunchActivitySpecialMode() },
-                mCredentialActivityResultLauncher
-            )
-        }
-    }
-
-    private fun launchMainCredentialActivityWithPath(databaseUri: Uri) {
-        launchMainCredentialActivity(databaseUri, null)
+        )
     }
 
     override fun onResume() {
         super.onResume()
-
-        // Define special title
-
-        // Show open and create button or special mode
-        when (mSpecialMode) {
-            SpecialMode.DEFAULT -> {
-                createDatabaseButtonView?.visibility = View.VISIBLE
-            }
-            else -> {
-                // Disable create button if in selection mode or request for autofill
-                createDatabaseButtonView?.visibility = View.GONE
-            }
-        }
-
-        // Show recent files if allowed
-        if (PreferencesUtil.showRecentFiles(this@FileDatabaseSelectActivity)) {
-            databaseFilesViewModel.loadListOfDatabases()
-        } else {
-            mAdapterDatabaseHistory?.clearDatabaseFileHistoryList()
-        }
+        // Autofill and passkeys need a database that has entries
+        createDatabaseButtonView?.isVisible = mSpecialMode == SpecialMode.DEFAULT
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -360,41 +196,26 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
         outState.putParcelable(EXTRA_DATABASE_URI, mDatabaseFileUri)
     }
 
-    private fun onAssignKeyDialogPositiveClick(mainCredential: MainCredential) {
-        try {
-            mDatabaseFileUri?.let { databaseUri ->
-                // Create the new database
-                mDatabaseViewModel.createDatabase(databaseUri, mainCredential)
-            }
-        } catch (e: Exception) {
-            val error = getString(R.string.error_create_database_file)
-            Snackbar.make(coordinatorLayout, error, Snackbar.LENGTH_LONG).asError().show()
-            Log.e(TAG, error, e)
-        }
-    }
-
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         super.onCreateOptionsMenu(menu)
-
         if (mSpecialMode == SpecialMode.DEFAULT) {
             MenuUtil.defaultMenuInflater(menuInflater, menu)
         }
-
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            android.R.id.home -> this.openUrl(R.string.file_manager_explanation_url)
+            android.R.id.home -> finish()
+            else -> MenuUtil.onDefaultMenuOptionsItemSelected(this, item)
         }
-        MenuUtil.onDefaultMenuOptionsItemSelected(this, item)
         return super.onOptionsItemSelected(item)
     }
 
     companion object {
 
-        private const val TAG = "FileDbSelectActivity"
         private const val EXTRA_DATABASE_URI = "EXTRA_DATABASE_URI"
+        private const val CHOOSE_ANOTHER_KEY = "CHOOSE_ANOTHER_KEY"
 
         /*
          * -------------------------
@@ -404,6 +225,14 @@ class FileDatabaseSelectActivity : DatabaseModeActivity() {
 
         fun launch(context: Context) {
             context.startActivity(Intent(context, FileDatabaseSelectActivity::class.java))
+        }
+
+        /** To replace the database of the app, which stays until the new one is unlocked */
+        fun launchToChooseAnother(context: Context) {
+            context.startActivity(
+                Intent(context, FileDatabaseSelectActivity::class.java)
+                    .putExtra(CHOOSE_ANOTHER_KEY, true)
+            )
         }
 
         /*

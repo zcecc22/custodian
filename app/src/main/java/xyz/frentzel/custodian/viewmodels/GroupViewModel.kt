@@ -97,23 +97,13 @@ class GroupViewModel(application: Application): AndroidViewModel(application) {
     private val _viewEvent = MutableSharedFlow<GroupEvent>(replay = 0)
     val viewEvent: SharedFlow<GroupEvent> = _viewEvent.asSharedFlow()
 
-    private var mAutoFocusSearch: Boolean = false
-    private var mShowExpiredEntries: Boolean = false
-    private var mShowTemplates: Boolean = false
     private var mNodeFilter: NodeFilter = EmptyNodeFilter()
-
-    fun assignPreferences() {
-        mAutoFocusSearch = PreferencesUtil.automaticallyFocusSearch(getApplication())
-        mShowExpiredEntries = PreferencesUtil.showExpiredEntries(getApplication())
-        mShowTemplates = PreferencesUtil.showTemplates(getApplication())
-    }
 
     fun onDatabaseLoaded(database: ContextualDatabase) {
         this.mDatabase = database
         this.mNodeFilter = DefaultNodeFilter(
             database = mDatabase,
-            showExpired = mShowExpiredEntries,
-            showTemplates = mShowTemplates
+            showTemplates = false
         )
     }
 

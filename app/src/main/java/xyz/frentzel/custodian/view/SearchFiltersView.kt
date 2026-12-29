@@ -6,18 +6,12 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.adapters.TagsAdapter
-import xyz.frentzel.custodian.database.element.Tag
-import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.search.SearchParameters
 import xyz.frentzel.custodian.settings.PreferencesUtil
 
@@ -30,34 +24,6 @@ class SearchFiltersView @JvmOverloads constructor(
     private var searchContainer: ViewGroup
     private var searchAdvanceFiltersContainer: ViewGroup? = null
     private var searchExpandButton: ImageView
-    private var searchTags: RecyclerView
-    private var searchTagsContainer: View
-    private var searchTagGroup: ViewGroup
-    private var searchTag: CompoundButton
-    private var tagsAdapter: TagsAdapter = TagsAdapter(
-        context,
-        TagsAdapter.TagViewType.CHIP
-    ).apply {
-        onItemClickListener = object : TagsAdapter.OnItemClickListener {
-            override fun onItemClick(item: Tag) {
-                toggleSelection(item)
-                val selectedTags = tagsAdapter.getSelectedStringTags()
-                val atLeastOneSelectedTag = selectedTags.isNotEmpty()
-                searchParameters.apply {
-                    searchInTags = atLeastOneSelectedTag
-                    tagsToSearch = selectedTags
-                }
-                if (searchTag.isChecked != atLeastOneSelectedTag) {
-                    searchTag.isChecked = atLeastOneSelectedTag
-                } else {
-                    mOnParametersChangeListener?.invoke(searchParameters)
-                }
-            }
-            override fun onItemLongClick(item: Tag): Boolean {
-                return false
-            }
-        }
-    }
     private var searchCurrentGroup: CompoundButton
     private var searchCaseSensitive: CompoundButton
     private var searchRegex: CompoundButton
@@ -74,7 +40,6 @@ class SearchFiltersView @JvmOverloads constructor(
     private var searchUUID: CompoundButton
     private var searchGroupSearchable: CompoundButton
     private var searchRecycleBin: CompoundButton
-    private var searchTemplate: CompoundButton
 
     private var isExpanded = false
     var onExpansionChanged: ((expanded: Boolean) -> Unit)? = null
@@ -85,8 +50,6 @@ class SearchFiltersView @JvmOverloads constructor(
                 this.searchInCurrentGroup = searchCurrentGroup.isChecked
                 this.caseSensitive = searchCaseSensitive.isChecked
                 this.isRegex = searchRegex.isChecked
-                this.searchInTags = searchTag.isChecked
-                this.tagsToSearch = tagsAdapter.getSelectedStringTags()
                 this.searchInTitles = searchTitle.isChecked
                 this.searchInUsernames = searchUsername.isChecked
                 this.searchInPasswords = searchPassword.isChecked
@@ -100,7 +63,6 @@ class SearchFiltersView @JvmOverloads constructor(
                 this.searchInUUIDs = searchUUID.isChecked
                 this.searchInSearchableGroup = searchGroupSearchable.isChecked
                 this.searchInRecycleBin = searchRecycleBin.isChecked
-                this.searchInTemplates = searchTemplate.isChecked
             }
         }
         set(value) {
@@ -108,8 +70,6 @@ class SearchFiltersView @JvmOverloads constructor(
             val tempListener = mOnParametersChangeListener
             mOnParametersChangeListener = null
             searchCurrentGroup.isChecked = field.searchInCurrentGroup
-            searchTag.isChecked = field.searchInTags
-            tagsAdapter.selectTags(field.tagsToSearch)
             searchCaseSensitive.isChecked = field.caseSensitive
             searchRegex.isChecked = field.isRegex
             searchTitle.isChecked = field.searchInTitles
@@ -125,7 +85,6 @@ class SearchFiltersView @JvmOverloads constructor(
             searchUUID.isChecked = field.searchInUUIDs
             searchGroupSearchable.isChecked = field.searchInSearchableGroup
             searchRecycleBin.isChecked = field.searchInRecycleBin
-            searchTemplate.isChecked = field.searchInTemplates
             mOnParametersChangeListener = tempListener
         }
 
@@ -149,10 +108,6 @@ class SearchFiltersView @JvmOverloads constructor(
         searchAdvanceFiltersContainer = findViewById(R.id.search_advance_filters)
         searchExpandButton = findViewById(R.id.search_expand)
         searchCurrentGroup = findViewById(R.id.search_chip_current_group)
-        searchTagsContainer = findViewById(R.id.search_tags_container)
-        searchTagGroup = findViewById(R.id.search_chip_tag_group)
-        searchTag = findViewById(R.id.search_chip_tag)
-        searchTags = findViewById(R.id.search_tags_list)
         searchCaseSensitive = findViewById(R.id.search_chip_case_sensitive)
         searchRegex = findViewById(R.id.search_chip_regex)
         searchTitle = findViewById(R.id.search_chip_title)
@@ -166,7 +121,6 @@ class SearchFiltersView @JvmOverloads constructor(
         searchOther = findViewById(R.id.search_chip_other)
         searchGroupSearchable = findViewById(R.id.search_chip_group_searchable)
         searchRecycleBin = findViewById(R.id.search_chip_recycle_bin)
-        searchTemplate = findViewById(R.id.search_chip_template)
 
         searchContainer.visibility = GONE
         searchAdvanceFiltersContainer?.visibility = GONE
@@ -185,21 +139,6 @@ class SearchFiltersView @JvmOverloads constructor(
 
         searchCurrentGroup.setOnCheckedChangeListener { _, isChecked ->
             searchParameters.searchInCurrentGroup = isChecked
-            mOnParametersChangeListener?.invoke(searchParameters)
-        }
-        searchTags.apply {
-            layoutManager = LinearLayoutManager(
-                context,
-                LinearLayoutManager.HORIZONTAL,
-                false
-            )
-            adapter = tagsAdapter
-        }
-        searchTag.setOnCheckedChangeListener { _, isChecked ->
-            searchParameters.apply {
-                searchInTags = isChecked
-                tagsToSearch = tagsAdapter.getSelectedStringTags()
-            }
             mOnParametersChangeListener?.invoke(searchParameters)
         }
         searchCaseSensitive.setOnCheckedChangeListener { _, isChecked ->
@@ -254,10 +193,6 @@ class SearchFiltersView @JvmOverloads constructor(
             searchParameters.searchInRecycleBin = isChecked
             mOnParametersChangeListener?.invoke(searchParameters)
         }
-        searchTemplate.setOnCheckedChangeListener { _, isChecked ->
-            searchParameters.searchInTemplates = isChecked
-            mOnParametersChangeListener?.invoke(searchParameters)
-        }
     }
 
     fun setCurrentGroupText(text: String?) {
@@ -269,16 +204,6 @@ class SearchFiltersView @JvmOverloads constructor(
         }
     }
 
-    fun setSelectableTags(tags: Tags) {
-        if (tags.isEmpty()) {
-            searchTagGroup.isVisible = false
-            searchParameters.searchInTags = false
-        } else {
-            searchTagGroup.isVisible = true
-            tagsAdapter.setTags(tags)
-        }
-    }
-
     fun availableOther(available: Boolean) {
         searchOther.isVisible = available
     }
@@ -287,24 +212,8 @@ class SearchFiltersView @JvmOverloads constructor(
         searchApplicationId.isVisible = available
     }
 
-    fun availableTags(available: Boolean) {
-        searchTag.isVisible = available
-    }
-
-    fun enableTags(enable: Boolean) {
-        searchTag.isEnabled = enable
-    }
-
     fun availableSearchableGroup(available: Boolean) {
         searchGroupSearchable.isVisible = available
-    }
-
-    fun availableTemplates(available: Boolean) {
-        searchTemplate.isVisible = available
-    }
-
-    fun enableTemplates(enable: Boolean) {
-        searchTemplate.isEnabled = enable
     }
 
     fun closeAdvancedFilters(animate: Boolean = true) {
@@ -353,9 +262,6 @@ class SearchFiltersView @JvmOverloads constructor(
         val expandButtonVisibility = if (show) VISIBLE else GONE
         if (searchExpandButton.visibility != expandButtonVisibility)
             searchExpandButton.visibility = expandButtonVisibility
-        val searchTagsContainerVisibility = if (show) VISIBLE else GONE
-        if (searchTagsContainer.visibility != searchTagsContainerVisibility)
-            searchTagsContainer.visibility = searchTagsContainerVisibility
     }
 
     override fun setVisibility(visibility: Int) {

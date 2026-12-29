@@ -34,7 +34,7 @@ import xyz.frentzel.custodian.app.AppLifecycleObserver
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.timeout.TimeoutHelper
-import xyz.frentzel.custodian.utils.UriUtil.releaseAllUnnecessaryPermissionUris
+import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
 
 const val DATABASE_START_TASK_ACTION = "xyz.frentzel.custodian.DATABASE_START_TASK_ACTION"
 const val DATABASE_STOP_TASK_ACTION = "xyz.frentzel.custodian.DATABASE_STOP_TASK_ACTION"
@@ -152,5 +152,5 @@ fun Context.closeDatabase(database: ContextualDatabase?) {
     database?.clearAndClose(this.getBinaryDir())
 
     // Release not useful URI permission
-    applicationContext.releaseAllUnnecessaryPermissionUris()
+    FileDatabaseHistoryAction.getInstance(applicationContext).releaseUnnecessaryPermissions()
 }

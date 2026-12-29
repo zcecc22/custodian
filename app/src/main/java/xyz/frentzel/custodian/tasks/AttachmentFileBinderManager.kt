@@ -33,9 +33,6 @@ import xyz.frentzel.custodian.model.AttachmentState
 import xyz.frentzel.custodian.model.EntryAttachmentState
 import xyz.frentzel.custodian.services.AttachmentFileNotificationService
 import xyz.frentzel.custodian.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_FILE_START_DOWNLOAD
-import xyz.frentzel.custodian.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_FILE_START_UPLOAD
-import xyz.frentzel.custodian.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_FILE_STOP_UPLOAD
-import xyz.frentzel.custodian.services.AttachmentFileNotificationService.Companion.ACTION_ATTACHMENT_REMOVE
 
 class AttachmentFileBinderManager {
 
@@ -126,30 +123,6 @@ class AttachmentFileBinderManager {
         activity.startService(intent)
     }
 
-    fun startUploadAttachment(
-        activity: FragmentActivity,
-        uploadFileUri: Uri,
-        attachment: Attachment
-    ) {
-        start(
-            activity = activity,
-            bundle = Bundle().apply {
-                putParcelable(AttachmentFileNotificationService.FILE_URI_KEY, uploadFileUri)
-                putParcelable(AttachmentFileNotificationService.ATTACHMENT_KEY, attachment)
-            },
-            actionTask = ACTION_ATTACHMENT_FILE_START_UPLOAD
-        )
-    }
-
-    fun stopUploadAllAttachments(
-        activity: FragmentActivity
-    ) {
-        start(
-            activity = activity,
-            actionTask = ACTION_ATTACHMENT_FILE_STOP_UPLOAD
-        )
-    }
-
     fun startDownloadAttachment(
         activity: FragmentActivity,
         downloadFileUri: Uri,
@@ -162,19 +135,6 @@ class AttachmentFileBinderManager {
                 putParcelable(AttachmentFileNotificationService.ATTACHMENT_KEY, attachment)
             },
             actionTask = ACTION_ATTACHMENT_FILE_START_DOWNLOAD
-        )
-    }
-
-    fun removeBinaryAttachment(
-        activity: FragmentActivity,
-        attachment: Attachment
-    ) {
-        start(
-            activity = activity,
-            bundle = Bundle().apply {
-                putParcelable(AttachmentFileNotificationService.ATTACHMENT_KEY, attachment)
-            },
-            actionTask = ACTION_ATTACHMENT_REMOVE
         )
     }
 }

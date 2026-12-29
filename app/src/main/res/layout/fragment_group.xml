@@ -51,15 +51,6 @@
 					android:src="@drawable/ic_blank_32dp"
 					style="@style/CustodianStyle.Icon"/>
 
-				<!-- Tags -->
-				<androidx.recyclerview.widget.RecyclerView
-					android:id="@+id/group_tags_list_view"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_gravity="center"
-					app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-					android:orientation="horizontal"/>
-
 				<!-- Name -->
 				<androidx.appcompat.widget.AppCompatTextView
 					android:id="@+id/group_name"

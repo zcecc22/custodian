@@ -18,10 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.io.InputStream
 import java.io.OutputStream
 import kotlin.math.ceil
 import kotlin.math.ln
@@ -69,48 +67,6 @@ object BinaryDatabaseManager {
         }
     }
 
-    fun uploadToDatabase(
-        database: ContextualDatabase,
-        attachmentFromDownloadUri: Uri,
-        binaryData: BinaryData,
-        contentResolver: ContentResolver,
-        update: ((percent: Int)->Unit)? = null,
-        canceled: ()-> Boolean = { false },
-        bufferSize: Int = DEFAULT_BUFFER_SIZE
-    ) {
-        val fileSize = contentResolver.openFileDescriptor(attachmentFromDownloadUri, "r")?.use {
-            it.statSize
-        } ?: 0
-        (contentResolver.getUriInputStream(attachmentFromDownloadUri)
-            ?: throw IOException("Unable to open input stream")).use { inputStream ->
-            uploadToDatabase(database.binaryCache, inputStream, fileSize, binaryData, update, canceled, bufferSize)
-        }
-    }
-
-    private fun uploadToDatabase(
-        binaryCache: BinaryCache,
-        inputStream: InputStream,
-        fileSize: Long,
-        binaryData: BinaryData,
-        update: ((percent: Int)->Unit)? = null,
-        canceled: ()-> Boolean = { false },
-        bufferSize: Int = DEFAULT_BUFFER_SIZE
-    ) {
-        var dataUploaded = 0L
-        binaryData.getGzipOutputDataStream(binaryCache).use { outputStream ->
-            inputStream.readAllBytes(bufferSize, canceled) { buffer ->
-                outputStream.write(buffer)
-                dataUploaded += buffer.size
-                try {
-                    val percentDownload = (100 * dataUploaded / fileSize).toInt()
-                    update?.invoke(percentDownload)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Unable to call update callback during upload", e)
-                }
-            }
-        }
-    }
-
     fun resizeBitmapAndStoreDataInBinaryFile(
         contentResolver: ContentResolver,
         database: ContextualDatabase,
@@ -124,14 +80,9 @@ object BinaryDatabaseManager {
                         val bitmapResized = bitmap.resize(DEFAULT_ICON_WIDTH)
                         val byteArrayOutputStream = ByteArrayOutputStream()
                         bitmapResized.compress(Bitmap.CompressFormat.PNG, 0, byteArrayOutputStream)
-                        val bitmapData: ByteArray = byteArrayOutputStream.toByteArray()
-                        val byteArrayInputStream = ByteArrayInputStream(bitmapData)
-                        uploadToDatabase(
-                                database.binaryCache,
-                                byteArrayInputStream,
-                                bitmapData.size.toLong(),
-                                binaryData
-                        )
+                        binaryData.getGzipOutputDataStream(database.binaryCache).use { outputStream ->
+                            outputStream.write(byteArrayOutputStream.toByteArray())
+                        }
                     }
                 }
             }

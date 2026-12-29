@@ -31,6 +31,8 @@ import xyz.frentzel.custodian.database.element.node.Nodes
 import xyz.frentzel.custodian.database.search.SearchHelper
 import xyz.frentzel.custodian.database.search.SearchParameters
 import xyz.frentzel.custodian.model.CreditCardEntryFields.setCreditCard
+import xyz.frentzel.custodian.model.EditorFields.containsOtp
+import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.setPasskey
 import xyz.frentzel.custodian.otp.OtpElement
 import xyz.frentzel.custodian.otp.OtpEntryFields
@@ -511,8 +513,9 @@ open class DatabaseInfo: Database() {
         private fun Entry.saveEntryInfo(database: DatabaseInfo, newEntryInfo: EntryInfo) {
             database.startManageEntry(this)
 
-            // Ensure custom fields are populated from custom objects if they are missing
-            newEntryInfo.passkey?.let {
+            // Ensure custom fields are populated from custom objects if they are missing.
+            // Fields that are there are saved as they were read.
+            newEntryInfo.passkey?.takeUnless { newEntryInfo.containsPasskey() }?.let {
                 newEntryInfo.setPasskey(
                     passkey = it,
                     addTag = false
@@ -521,7 +524,7 @@ open class DatabaseInfo: Database() {
             newEntryInfo.creditCard?.let {
                 newEntryInfo.setCreditCard(it)
             }
-            newEntryInfo.otpModel?.let {
+            newEntryInfo.otpModel?.takeUnless { newEntryInfo.containsOtp() }?.let {
                 newEntryInfo.setOtp(
                     otpString = OtpEntryFields
                         .buildOtpField(OtpElement(it))

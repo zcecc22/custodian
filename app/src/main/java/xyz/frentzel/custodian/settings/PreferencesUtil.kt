@@ -19,15 +19,14 @@
  */
 package xyz.frentzel.custodian.settings
 
-import android.app.backup.BackupManager
 import android.content.Context
 import android.content.res.Resources
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import xyz.frentzel.custodian.BuildConfig
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.biometric.DeviceUnlockManager
 import xyz.frentzel.custodian.database.element.SortNodeEnum
 import xyz.frentzel.custodian.database.search.SearchParameters
 import xyz.frentzel.custodian.timeout.TimeoutHelper
@@ -35,22 +34,25 @@ import xyz.frentzel.custodian.timeout.TimeoutHelper.NEVER
 
 object PreferencesUtil {
 
-    fun saveDefaultDatabasePath(context: Context, defaultDatabaseUri: Uri?) {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        prefs?.edit()?.apply {
-            defaultDatabaseUri?.let {
-                putString(context.getString(R.string.default_database_path_key), it.toString())
-            } ?: kotlin.run {
-                remove(context.getString(R.string.default_database_path_key))
-            }
-            apply()
-        }
-        BackupManager(context).dataChanged()
+    /** The one database of the app, null before the first one is unlocked or created */
+    fun getDatabaseUri(context: Context): Uri? {
+        return PreferenceManager.getDefaultSharedPreferences(context)
+            .getString(context.getString(R.string.default_database_path_key), null)
+            ?.takeIf { it.isNotEmpty() }
+            ?.toUri()
     }
 
-    fun getDefaultDatabasePath(context: Context): String? {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(context.getString(R.string.default_database_path_key), "")
+    fun setDatabaseUri(context: Context, databaseUri: Uri) {
+        PreferenceManager.getDefaultSharedPreferences(context).edit {
+            putString(context.getString(R.string.default_database_path_key), databaseUri.toString())
+        }
+    }
+
+    fun isDeviceUnlockEnable(context: Context): Boolean {
+        return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(
+            context.getString(R.string.device_unlock_enable_key),
+            context.resources.getBoolean(R.bool.device_unlock_enable_default)
+        )
     }
 
     fun saveNodeSort(
@@ -79,54 +81,6 @@ object PreferencesUtil {
             }
             apply()
         }
-    }
-
-    fun rememberDatabaseLocations(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.remember_database_locations_key),
-            context.resources.getBoolean(R.bool.remember_database_locations_default))
-    }
-
-    fun showRecentFiles(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_recent_files_key),
-            context.resources.getBoolean(R.bool.show_recent_files_default))
-    }
-
-    fun hideBrokenLocations(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.hide_broken_locations_key),
-            context.resources.getBoolean(R.bool.hide_broken_locations_default))
-    }
-
-    fun rememberKeyFileLocations(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.remember_keyfile_locations_key),
-            context.resources.getBoolean(R.bool.remember_keyfile_locations_default))
-    }
-
-    fun automaticallyFocusSearch(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.auto_focus_search_key),
-            context.resources.getBoolean(R.bool.auto_focus_search_default))
-    }
-
-    fun searchSubDomains(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.subdomain_search_key),
-            context.resources.getBoolean(R.bool.subdomain_search_default))
-    }
-
-    fun showExpiredEntries(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return ! prefs.getBoolean(context.getString(R.string.hide_expired_entries_key),
-            context.resources.getBoolean(R.bool.hide_expired_entries_default))
-    }
-
-    fun showTemplates(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return ! prefs.getBoolean(context.getString(R.string.hide_templates_key),
-            context.resources.getBoolean(R.bool.hide_templates_default))
     }
 
     fun getDefaultPasswordLength(context: Context): Int {
@@ -318,78 +272,10 @@ object PreferencesUtil {
             ?: TimeoutHelper.DEFAULT_TIMEOUT
     }
 
-    fun isOtpNotificationEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.clipboard_otp_notifications_key),
-            context.resources.getBoolean(R.bool.clipboard_otp_notifications_default))
-    }
-
-    fun getDeviceUnlockTimeout(context: Context): Long {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(context.getString(R.string.temp_device_unlock_timeout_key),
-            context.getString(R.string.temp_device_unlock_timeout_default))?.toLong()
-            ?: TimeoutHelper.DEFAULT_TIMEOUT
-    }
-
     fun isLockDatabaseWhenScreenShutOffEnable(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.lock_database_screen_off_key),
             context.resources.getBoolean(R.bool.lock_database_screen_off_default))
-    }
-
-    fun isLockDatabaseWhenBackButtonOnRootClicked(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.lock_database_back_root_key),
-            context.resources.getBoolean(R.bool.lock_database_back_root_default))
-    }
-
-    fun isAutoSaveDatabaseEnabled(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.enable_auto_save_database_key),
-            context.resources.getBoolean(R.bool.enable_auto_save_database_default))
-    }
-
-    fun isKeepScreenOnEnabled(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.enable_keep_screen_on_key),
-            context.resources.getBoolean(R.bool.enable_keep_screen_on_default))
-    }
-
-    fun isScreenshotModeEnabled(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.enable_screenshot_mode_key),
-            context.resources.getBoolean(R.bool.enable_screenshot_mode_key_default))
-    }
-
-    fun isDeviceUnlockEnable(context: Context): Boolean {
-        return isBiometricUnlockEnable(context) || isDeviceCredentialUnlockEnable(context)
-    }
-
-    fun isBiometricUnlockEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.biometric_unlock_enable_key),
-            context.resources.getBoolean(R.bool.biometric_unlock_enable_default))
-                && (DeviceUnlockManager.biometricUnlockSupported(context))
-    }
-
-    fun isDeviceCredentialUnlockEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        // Priority to biometric unlock
-        return prefs.getBoolean(context.getString(R.string.device_credential_unlock_enable_key),
-            context.resources.getBoolean(R.bool.device_credential_unlock_enable_default))
-                && !isBiometricUnlockEnable(context)
-    }
-
-    fun isTempDeviceUnlockEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.temp_device_unlock_enable_key),
-            context.resources.getBoolean(R.bool.temp_device_unlock_enable_default))
-    }
-
-    fun isDeviceUnlockPromptAutoOpenEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.biometric_auto_open_prompt_key),
-            context.resources.getBoolean(R.bool.biometric_auto_open_prompt_default))
     }
 
     fun getListSort(context: Context): SortNodeEnum {
@@ -421,43 +307,6 @@ object PreferencesUtil {
             context.resources.getBoolean(R.bool.sort_recycle_bin_bottom_default))
     }
 
-    fun isFirstTimeAskAllowCopyProtectedFields(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.allow_copy_password_first_time_key),
-            context.resources.getBoolean(R.bool.allow_copy_password_first_time_default))
-    }
-
-    fun allowCopyProtectedFields(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.allow_copy_password_key),
-            context.resources.getBoolean(R.bool.allow_copy_password_default))
-    }
-
-    fun setAllowCopyPasswordAndProtectedFields(context: Context, allowCopy: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putBoolean(context.getString(R.string.allow_copy_password_first_time_key), false)
-                .putBoolean(context.getString(R.string.allow_copy_password_key), allowCopy)
-        }
-    }
-
-    fun emptyPasswordAllowed(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.allow_no_password_key),
-            context.resources.getBoolean(R.bool.allow_no_password_default))
-    }
-
-    fun deletePasswordAfterConnexionAttempt(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.delete_entered_password_key),
-            context.resources.getBoolean(R.bool.delete_entered_password_default))
-    }
-
-    fun isPasskeyCloseDatabaseEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.passkeys_close_database_key),
-            context.resources.getBoolean(R.bool.passkeys_close_database_default))
-    }
-
     /**
      * Not in UI, corresponds to the last time the read only setting was changed in a database
      */
@@ -486,74 +335,6 @@ object PreferencesUtil {
         PreferenceManager.getDefaultSharedPreferences(context).edit {
             putBoolean(context.getString(R.string.user_verification_mode_key), enabled)
         }
-    }
-
-    fun isUserVerificationDeviceCredential(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.user_verification_device_credential_key),
-            context.resources.getBoolean(R.bool.user_verification_device_credential_default))
-    }
-
-    fun isUserVerificationForcedWhenPreferred(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.user_verification_preferred_key),
-            context.resources.getBoolean(R.bool.user_verification_preferred_default))
-    }
-
-    fun isPasskeyBackupEligibilityEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.passkeys_backup_eligibility_key),
-            context.resources.getBoolean(R.bool.passkeys_backup_eligibility_default))
-    }
-
-    fun isPasskeyAutoSelectEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.passkeys_auto_select_key),
-            context.resources.getBoolean(R.bool.passkeys_auto_select_default))
-    }
-
-    fun isPasskeyBackupStateEnable(context: Context): Boolean {
-        if (!isPasskeyBackupEligibilityEnable(context))
-            return false
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.passkeys_backup_state_key),
-            context.resources.getBoolean(R.bool.passkeys_backup_state_default))
-    }
-
-    fun isAutofillCloseDatabaseEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_close_database_key),
-            context.resources.getBoolean(R.bool.autofill_close_database_default))
-    }
-
-    fun isAutofillInlineSuggestionsEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_inline_suggestions_key),
-            context.resources.getBoolean(R.bool.autofill_inline_suggestions_default))
-    }
-
-    fun isAutofillManualSelectionEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_manual_selection_key),
-            context.resources.getBoolean(R.bool.autofill_manual_selection_default))
-    }
-
-    fun isAutofillSaveSearchInfoEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_save_search_info_key),
-            context.resources.getBoolean(R.bool.autofill_save_search_info_default))
-    }
-
-    fun askToSaveAutofillData(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_ask_to_save_data_key),
-            context.resources.getBoolean(R.bool.autofill_ask_to_save_data_default))
-    }
-
-    fun isAutofillSuggestionsEnable(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.autofill_suggestions_key),
-            context.resources.getBoolean(R.bool.autofill_suggestions_default))
     }
 
     /**

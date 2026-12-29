@@ -21,90 +21,54 @@ package xyz.frentzel.custodian.activities
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.AdapterView
 import android.widget.ProgressBar
-import android.widget.Spinner
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.snackbar.Snackbar
-import com.google.android.material.timepicker.MaterialTimePicker.Builder
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.dialogs.DiscardChangesDialogFragment
-import xyz.frentzel.custodian.activities.dialogs.EntryCustomFieldDialogFragment
-import xyz.frentzel.custodian.activities.dialogs.FileTooBigDialogFragment
-import xyz.frentzel.custodian.activities.dialogs.FileTooBigDialogFragment.Companion.MAX_WARNING_BINARY_FILE
 import xyz.frentzel.custodian.activities.dialogs.OverwriteDataDialogFragment
-import xyz.frentzel.custodian.activities.dialogs.ReplaceFileDialogFragment
-import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper
-import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.openFile
-import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.registerOpenFile
 import xyz.frentzel.custodian.activities.legacy.DatabaseLockActivity
-import xyz.frentzel.custodian.adapters.TemplatesSelectorAdapter
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper.buildSpecialModeResponseAndSetResult
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper.retrieveRegisterInfo
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper.retrieveSearchInfo
 import xyz.frentzel.custodian.credentialprovider.TypeMode
-import xyz.frentzel.custodian.credentialprovider.UserVerificationActionType
-import xyz.frentzel.custodian.credentialprovider.UserVerificationData
-import xyz.frentzel.custodian.credentialprovider.UserVerificationHelper.Companion.checkUserVerification
 import xyz.frentzel.custodian.credentialprovider.passkey.util.PasskeyHelper.buildPasskeyResponseAndSetResult
 import xyz.frentzel.custodian.credentialprovider.passkey.util.PasswordHelper.buildPasswordResponseAndSetResult
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.database.element.Attachment
-import xyz.frentzel.custodian.database.element.DateInstant
 import xyz.frentzel.custodian.database.element.EntryId
-import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.GroupId
 import xyz.frentzel.custodian.database.element.node.NodeId
-import xyz.frentzel.custodian.database.element.security.ProtectedString
-import xyz.frentzel.custodian.model.DataTime
-import xyz.frentzel.custodian.model.EntryAttachmentState
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.services.AttachmentFileNotificationService
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_CREATE_ENTRY_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.getNewEntry
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
-import xyz.frentzel.custodian.tasks.AttachmentFileBinderManager
 import xyz.frentzel.custodian.timeout.TimeoutHelper
-import xyz.frentzel.custodian.utils.TimeUtil.datePickerToDataDate
-import xyz.frentzel.custodian.utils.DocumentInfo.Companion.getDocumentInfo
-import xyz.frentzel.custodian.utils.clear
 import xyz.frentzel.custodian.utils.getParcelableExtraCompat
 import xyz.frentzel.custodian.view.ToolbarAction
 import xyz.frentzel.custodian.view.WindowInsetPosition
 import xyz.frentzel.custodian.view.applyWindowInsets
-import xyz.frentzel.custodian.view.asError
 import xyz.frentzel.custodian.view.hideByFading
 import xyz.frentzel.custodian.view.setTransparentNavigationBar
 import xyz.frentzel.custodian.view.showByFading
-import xyz.frentzel.custodian.view.showError
 import xyz.frentzel.custodian.view.updateButtonPaddingEnd
 import xyz.frentzel.custodian.view.updateButtonPaddingStart
-import xyz.frentzel.custodian.viewmodels.AttachmentsViewModel
 import xyz.frentzel.custodian.viewmodels.EntryEditViewModel
-import xyz.frentzel.custodian.viewmodels.NodeEditViewModel
-import xyz.frentzel.custodian.viewmodels.UserVerificationViewModel
 import kotlinx.coroutines.launch
 import java.util.EnumSet
 
@@ -115,52 +79,14 @@ class EntryEditActivity : DatabaseLockActivity() {
     private var coordinatorError: CoordinatorLayout? = null
     private var coordinatorLayout: CoordinatorLayout? = null
     private var scrollView: NestedScrollView? = null
-    private var templateSelectorSpinner: Spinner? = null
     private var entryEditAddToolBar: ToolbarAction? = null
     private var validateButton: View? = null
     private var lockView: View? = null
     private var loadingView: ProgressBar? = null
 
     private val mEntryEditViewModel: EntryEditViewModel by viewModels()
-    private val mAttachmentsViewModel: AttachmentsViewModel by viewModels()
-    private var mTemplatesSelectorAdapter: TemplatesSelectorAdapter? = null
-
-    private val mUserVerificationViewModel: UserVerificationViewModel by viewModels()
-
-    // To manage attachments
-    private var mAttachmentFileBinderManager: AttachmentFileBinderManager = AttachmentFileBinderManager()
-    private var openAttachmentResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
-        uri?.let { attachmentToUploadUri ->
-            attachmentToUploadUri.getDocumentInfo(this)?.also { documentInfo ->
-                documentInfo.name?.let { fileName ->
-                    if (documentInfo.length > MAX_WARNING_BINARY_FILE) {
-                        FileTooBigDialogFragment.build(attachmentToUploadUri, fileName)
-                            .show(supportFragmentManager, "fileTooBigFragment")
-                    } else {
-                        mAttachmentsViewModel.buildNewAttachment(attachmentToUploadUri, fileName)
-                    }
-                }
-            }
-        }
-    }
-
-
-    private var mIconSelectionActivityResultLauncher = IconPickerActivity.registerIconSelectionForResult(this) { icon ->
-        mEntryEditViewModel.selectIcon(icon)
-    }
-
     private var mKeyGeneratorResultLauncher = KeyGeneratorActivity.registerForGeneratedKeyResult(this) { keyGenerated ->
-        keyGenerated?.let {
-            mEntryEditViewModel.passwordField?.let {
-                it.protectedValue = ProtectedString(
-                    it.protectedValue.isProtected,
-                    keyGenerated
-                )
-                mEntryEditViewModel.selectPassword(it)
-                keyGenerated.clear()
-            }
-        }
-        mEntryEditViewModel.passwordField = null
+        keyGenerated?.let { mEntryEditViewModel.selectPassword(it) }
     }
 
     override fun manageDatabaseInfo(): Boolean = true
@@ -178,7 +104,6 @@ class EntryEditActivity : DatabaseLockActivity() {
         coordinatorLayout = findViewById(R.id.entry_edit_coordinator_layout)
         scrollView = findViewById(R.id.entry_edit_scroll)
         scrollView?.scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
-        templateSelectorSpinner = findViewById(R.id.entry_edit_template_selector)
         lockView = findViewById(R.id.lock_button)
         validateButton = findViewById(R.id.entry_edit_validate)
         loadingView = findViewById(R.id.loading)
@@ -198,7 +123,7 @@ class EntryEditActivity : DatabaseLockActivity() {
             ))
         }
 
-        mEntryEditViewModel.loadTemplateEntry(
+        mEntryEditViewModel.loadEntry(
             // Entry is retrieve, it's an entry to update
             entryId = intent.getParcelableExtraCompat<EntryId>(KEY_ENTRY),
             // Parent is retrieve, it's a new entry to create
@@ -211,74 +136,26 @@ class EntryEditActivity : DatabaseLockActivity() {
         // Lock button
         lockView?.setOnClickListener { lockAndExit() }
         // Save button
-        validateButton?.setOnClickListener { requestEntryValidation() }
+        validateButton?.setOnClickListener { mEntryEditViewModel.requestEntryValidation() }
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    mEntryEditViewModel.entryEditUIState.collect { uiState ->
-                        if (uiState.loaded)
+                    mEntryEditViewModel.loaded.collect { loaded ->
+                        if (loaded)
                             loadingView?.hideByFading()
                         else
                             loadingView?.showByFading()
-
-                        uiState.templates?.let { templatesData ->
-                            val templates = templatesData.templates
-                            val defaultTemplate = templatesData.defaultTemplate
-                            templateSelectorSpinner?.apply {
-                                // Build template selector
-                                if (adapter == null) {
-                                    if (templates.isNotEmpty()) {
-                                        mTemplatesSelectorAdapter = TemplatesSelectorAdapter(
-                                            this@EntryEditActivity,
-                                            templates
-                                        ).apply {
-                                            iconDrawableFactory = mDatabase?.iconDrawableFactory
-                                        }
-                                        adapter = mTemplatesSelectorAdapter
-                                        onItemSelectedListener =
-                                            object : AdapterView.OnItemSelectedListener {
-                                                override fun onItemSelected(
-                                                    parent: AdapterView<*>?,
-                                                    view: View?,
-                                                    position: Int,
-                                                    id: Long
-                                                ) {
-                                                    mEntryEditViewModel.changeTemplate(templates[position])
-                                                }
-                                                override fun onNothingSelected(parent: AdapterView<*>?) {}
-                                            }
-                                    } else {
-                                        visibility = View.GONE
-                                    }
-                                }
-                                val targetPosition = templates.indexOf(defaultTemplate)
-                                if (targetPosition >= 0 && selectedItemPosition != targetPosition) {
-                                    setSelection(targetPosition)
-                                }
-                            }
-                        }
-                        invalidateOptionsMenu()
                     }
                 }
                 launch {
                     mEntryEditViewModel.entryEditEvents.collect { event ->
                         when (event) {
-                            is EntryEditViewModel.EntryEditEvent.RequestPasswordSelection -> {
+                            is EntryEditViewModel.EntryEditEvent.RequestPassword -> {
                                 KeyGeneratorActivity.launch(
                                     context = this@EntryEditActivity,
                                     resultLauncher = mKeyGeneratorResultLauncher
                                 )
-                            }
-                            is EntryEditViewModel.EntryEditEvent.RequestCustomFieldEdition -> {
-                                editCustomField(event.field)
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnCustomFieldError -> {
-                                coordinatorLayout?.let {
-                                    Snackbar.make(it, R.string.error_field_name_already_exists, Snackbar.LENGTH_LONG)
-                                        .asError()
-                                        .show()
-                                }
                             }
                             is EntryEditViewModel.EntryEditEvent.CreateEntry -> {
                                 // Build new entry from the entry info retrieved
@@ -291,7 +168,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 updateEntry(event.entry)
                             }
                             is EntryEditViewModel.EntryEditEvent.CloseEntry -> {
-                                mAttachmentFileBinderManager.stopUploadAllAttachments(this@EntryEditActivity)
                                 when(event.closeType) {
                                     EntryEditViewModel.CloseType.DATABASE_BACK_PRESSED -> {
                                         super@EntryEditActivity.onDatabaseBackPressed()
@@ -303,7 +179,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 }
                             }
                             is EntryEditViewModel.EntryEditEvent.ScrollTo -> {
-                                // Scroll to the attachment position
                                 val offset = findViewById<View>(R.id.entry_edit_content).top
                                 // Calculate position less 24px from top to show title
                                 scrollView?.smoothScrollTo(
@@ -318,130 +193,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                             is EntryEditViewModel.EntryEditEvent.ShowOverwriteMessage -> {
                                 OverwriteDataDialogFragment.newInstance()
                                     .show(supportFragmentManager, "overwriteDataDialog")
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnChangeFieldProtectionRequested -> {
-                                mDatabase?.let { database ->
-                                    val fieldProtection = event.fieldProtection
-                                    if (mDatabaseAllowUserVerification
-                                        && fieldProtection.needUserVerificationToReveal
-                                        && !fieldProtection.isRevealed) {
-                                        checkUserVerification(
-                                            userVerificationViewModel = mUserVerificationViewModel,
-                                            dataToVerify = UserVerificationData(
-                                                actionType = UserVerificationActionType.SHOW_PROTECTED_FIELD,
-                                                database = database,
-                                                fieldProtection = fieldProtection
-                                            )
-                                        )
-                                    } else {
-                                        // Toggle field protection directly without user verification
-                                        mEntryEditViewModel.updateFieldProtection(
-                                            fieldProtection = fieldProtection,
-                                            isRevealed = !fieldProtection.isRevealed
-                                        )
-                                    }
-                                }
-                            }
-                            else -> {}
-                        }
-                    }
-                }
-                launch {
-                    mEntryEditViewModel.nodeEditEvents.collect { event ->
-                        when (event) {
-                            is NodeEditViewModel.NodeEditEvent.RequestIconSelection -> {
-                                IconPickerActivity.launch(
-                                    context = this@EntryEditActivity,
-                                    previousIcon = event.icon,
-                                    resultLauncher = mIconSelectionActivityResultLauncher
-                                )
-                            }
-                            is NodeEditViewModel.NodeEditEvent.OnIconSelected -> {}
-                            is NodeEditViewModel.NodeEditEvent.RequestDateTimeSelection -> {
-                                if (event.dateInstant.type == DateInstant.Type.TIME) {
-                                    // Launch the time picker
-                                    Builder().build().apply {
-                                        addOnPositiveButtonClickListener {
-                                            mEntryEditViewModel.selectTime(DataTime(this.hour, this.minute))
-                                        }
-                                        show(supportFragmentManager, "TimePickerFragment")
-                                    }
-                                } else {
-                                    // Launch the date picker
-                                    MaterialDatePicker.Builder.datePicker().build().apply {
-                                        addOnPositiveButtonClickListener {
-                                            mEntryEditViewModel.selectDate(datePickerToDataDate(it))
-                                        }
-                                        show(supportFragmentManager, "DatePickerFragment")
-                                    }
-                                }
-                            }
-                            else -> {}
-                        }
-                    }
-                }
-                launch {
-                    for (event in mAttachmentsViewModel.attachmentStateEvents) {
-                        when (event) {
-                            is AttachmentsViewModel.AttachmentEvent.OnBuildNewAttachment -> {
-                                mDatabaseViewModel.buildNewBinaryAttachment()?.let { binaryAttachment ->
-                                    mAttachmentsViewModel.onNewBinaryAttachmentBuilt(
-                                        attachment = Attachment(event.fileName, binaryAttachment),
-                                        allowMultipleAttachment = mDatabase?.allowMultipleAttachments ?: true,
-                                        attachmentToUploadUri = event.attachmentToUploadUri
-                                    )
-                                }
-                            }
-                            is AttachmentsViewModel.AttachmentEvent.OnStartUploadAttachment -> {
-                                // Start uploading in service
-                                mAttachmentFileBinderManager.startUploadAttachment(
-                                    activity = this@EntryEditActivity,
-                                    uploadFileUri = event.attachmentToUploadUri,
-                                    attachment = event.attachment
-                                )
-                            }
-                            is AttachmentsViewModel.AttachmentEvent.OnDeleteAttachment -> {
-                                mAttachmentFileBinderManager.removeBinaryAttachment(
-                                    activity = this@EntryEditActivity,
-                                    event.attachment
-                                )
-                            }
-                            AttachmentsViewModel.AttachmentEvent.OnAttachmentError -> {
-                                coordinatorLayout?.let {
-                                    Snackbar.make(
-                                        it,
-                                        R.string.error_file_not_create,
-                                        Snackbar.LENGTH_LONG
-                                    ).asError().show()
-                                }
-                            }
-                            is AttachmentsViewModel.AttachmentEvent.ShowReplaceFile -> {
-                                ReplaceFileDialogFragment.build(
-                                    event.attachmentToUploadUri,
-                                    event.attachment
-                                ).show(supportFragmentManager, "replacementFileFragment")
-                            }
-                            is AttachmentsViewModel.AttachmentEvent.OnEntryReadyForSave -> {
-                                mEntryEditViewModel.saveEntryInfo(event.entryInfo)
-                            }
-                        }
-                    }
-                }
-                launch {
-                    mUserVerificationViewModel.onUserVerificationCanceled.collect { result ->
-                        coordinatorLayout?.showError(result.error)
-                    }
-                }
-                launch {
-                    mUserVerificationViewModel.onUserVerificationSucceeded.collect { data ->
-                        when (data.actionType) {
-                            UserVerificationActionType.SHOW_PROTECTED_FIELD -> {
-                                data.fieldProtection?.let { fieldProtection ->
-                                    mEntryEditViewModel.updateFieldProtection(
-                                        fieldProtection = fieldProtection,
-                                        isRevealed = true
-                                    )
-                                }
                             }
                             else -> {}
                         }
@@ -458,10 +209,6 @@ class EntryEditActivity : DatabaseLockActivity() {
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
         super.onDatabaseRetrieved(database)
         mEntryEditViewModel.onDatabaseLoaded(database)
-        mTemplatesSelectorAdapter?.apply {
-            iconDrawableFactory = database.iconDrawableFactory
-            notifyDataSetChanged()
-        }
     }
 
     override fun onDatabaseActionFinished(
@@ -560,98 +307,12 @@ class EntryEditActivity : DatabaseLockActivity() {
         entryEditAddToolBar?.updateButtonPaddingStart()
         entryEditAddToolBar?.updateButtonPaddingEnd()
 
-        // To show the attachment upload progress
-        mAttachmentFileBinderManager.apply {
-            registerProgressTask(this@EntryEditActivity)
-            onActionTaskListener = object : AttachmentFileNotificationService.ActionTaskListener {
-                override fun onAttachmentAction(fileUri: Uri, entryAttachmentState: EntryAttachmentState) {
-                    mAttachmentsViewModel.onAttachmentAction(entryAttachmentState)
-                }
-            }
-        }
-
         // Keep the screen on
-        if (PreferencesUtil.isKeepScreenOnEnabled(this)) {
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-    }
-
-    override fun onPause() {
-        mAttachmentFileBinderManager.unregisterProgressTask(this)
-        super.onPause()
-    }
-
-    /**
-     * Add a new customized field
-     */
-    private fun addNewCustomField() {
-        EntryCustomFieldDialogFragment.getInstance().show(supportFragmentManager, "customFieldDialog")
-    }
-
-    private fun editCustomField(field: Field) {
-        EntryCustomFieldDialogFragment.getInstance(field).show(supportFragmentManager, "customFieldDialog")
-    }
-
-    /**
-     * Add a new attachment
-     */
-    private fun addNewAttachment() {
-        openFile(openFileResultLauncher = openAttachmentResultLauncher)
-    }
-
-    /**
-     * Set up OTP (HOTP or TOTP) and add it as extra field
-     */
-    private fun setupOtp() {
-        mEntryEditViewModel.setupOtp()
-    }
-
-    /**
-     * Validate the new entry or update an existing entry in the database
-     */
-    private fun requestEntryValidation() {
-        mAttachmentFileBinderManager.stopUploadAllAttachments(this)
-        mEntryEditViewModel.requestEntryValidation()
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        super.onCreateOptionsMenu(menu)
-        if (mEntryEditViewModel.entryLoaded) {
-            menuInflater.inflate(R.menu.entry_edit, menu)
-        }
-        return true
-    }
-
-    override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu?.findItem(R.id.menu_add_field)?.apply {
-            isEnabled = mEntryEditViewModel.allowCustomFields
-            isVisible = isEnabled
-        }
-        menu?.findItem(R.id.menu_add_attachment)?.apply {
-            isEnabled = !mEntryEditViewModel.isTemplate
-            isVisible = isEnabled
-        }
-        menu?.findItem(R.id.menu_add_otp)?.apply {
-            isEnabled = mEntryEditViewModel.allowOTP && !mEntryEditViewModel.isTemplate
-            isVisible = isEnabled
-        }
-        return super.onPrepareOptionsMenu(menu)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
-            R.id.menu_add_field -> {
-                addNewCustomField()
-                return true
-            }
-            R.id.menu_add_attachment -> {
-                addNewAttachment()
-                return true
-            }
-            R.id.menu_add_otp -> {
-                setupOtp()
-                return true
-            }
             android.R.id.home -> {
                 onDatabaseBackPressed()
             }

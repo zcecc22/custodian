@@ -119,6 +119,12 @@ open class TextEditFieldView @JvmOverloads constructor(
             valueView.setCharArray(value)
         }
 
+    var error: CharSequence?
+        get() = labelView.error
+        set(value) {
+            labelView.error = value
+        }
+
     override var default: CharArray = CharArray(0)
 
     fun setMaxChars(numberChars: Int) {

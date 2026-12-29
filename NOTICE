@@ -10,7 +10,8 @@ later. Each source file keeps its own copyright notice.
 Changes: forked and renamed in 2026; features removed (Magikeyboard, tutorial, hardware key
 challenge-response, passphrase generator, password strength rating, colour pickers, image zoom, second
 icon set, settings import and export, cosmetic settings, translations, donation prompts,
-KeePass 1 files); Android 12 as the minimum; the bundled C code for AES and Argon2 replaced by the Android platform and Bouncy Castle;
+KeePass 1 files, the list of recent files, the editing of templates, tags, extra fields and expiry
+dates, adding attachments, most settings); one database instead of many; a passkey shown as one row; Android 12 as the minimum; the bundled C code for AES and Argon2 replaced by the Android platform and Bouncy Castle;
 Joda-Time, Room, commons-io, androidx.biometric and other libraries replaced by the platform; one
 Selenized Dark theme. The git history records every change.
 

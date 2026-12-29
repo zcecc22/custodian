@@ -103,8 +103,6 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         excludeAmbiguousCompound = view.findViewById(R.id.excludeAmbiguous_filter)
 
         context?.let { context ->
-            passwordCopyView?.visibility = if(PreferencesUtil.allowCopyProtectedFields(context))
-                View.VISIBLE else View.GONE
             passwordCopyView?.setOnClickListener {
                 context.timeoutCopyToClipboard(
                     label = getString(R.string.password),

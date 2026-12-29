@@ -28,21 +28,16 @@ import androidx.core.database.getStringOrNull
 
 class FileDatabaseHistoryDao(private val helper: SQLiteOpenHelper) {
 
-    /** The most recently updated first */
-    fun getAll(): List<FileDatabaseHistoryEntity> {
-        return query(null, "$UPDATED DESC")
-    }
-
     fun getByDatabaseUri(databaseUri: String): FileDatabaseHistoryEntity? {
-        return query(databaseUri, null).firstOrNull()
+        return query(databaseUri).firstOrNull()
     }
 
-    private fun query(databaseUri: String?, orderBy: String?): List<FileDatabaseHistoryEntity> {
+    private fun query(databaseUri: String): List<FileDatabaseHistoryEntity> {
         return helper.readableDatabase.query(
             TABLE,
             arrayOf(DATABASE_URI, DATABASE_ALIAS, KEYFILE_URI, READ_ONLY, USER_VERIFICATION, UPDATED),
-            databaseUri?.let { "$DATABASE_URI = ?" }, databaseUri?.let { arrayOf(it) },
-            null, null, orderBy
+            "$DATABASE_URI = ?", arrayOf(databaseUri),
+            null, null, null
         ).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.toEntity()) }
         }
@@ -72,10 +67,8 @@ class FileDatabaseHistoryDao(private val helper: SQLiteOpenHelper) {
         )
     }
 
-    /** @return the number of deleted rows */
-    fun delete(fileDatabaseHistory: FileDatabaseHistoryEntity): Int {
-        return helper.writableDatabase
-            .delete(TABLE, "$DATABASE_URI = ?", arrayOf(fileDatabaseHistory.databaseUri))
+    fun deleteAllExcept(databaseUri: String) {
+        helper.writableDatabase.delete(TABLE, "$DATABASE_URI <> ?", arrayOf(databaseUri))
     }
 
     fun deleteKeyFileByDatabaseUri(databaseUri: String) {
@@ -83,15 +76,6 @@ class FileDatabaseHistoryDao(private val helper: SQLiteOpenHelper) {
             TABLE, ContentValues().apply { putNull(KEYFILE_URI) },
             "$DATABASE_URI = ?", arrayOf(databaseUri)
         )
-    }
-
-    fun deleteAllKeyFiles() {
-        helper.writableDatabase
-            .update(TABLE, ContentValues().apply { putNull(KEYFILE_URI) }, null, null)
-    }
-
-    fun deleteAll() {
-        helper.writableDatabase.delete(TABLE, null, null)
     }
 
     companion object {

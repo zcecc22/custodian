@@ -35,7 +35,6 @@ import xyz.frentzel.custodian.credentialprovider.UserVerificationHelper.Companio
 import xyz.frentzel.custodian.credentialprovider.UserVerificationHelper.Companion.retrieveUserVerificationRequirement
 import xyz.frentzel.custodian.credentialprovider.passkey.data.UserVerificationRequirement
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.settings.PreferencesUtil.isUserVerificationForcedWhenPreferred
 import xyz.frentzel.custodian.view.toastError
 import xyz.frentzel.custodian.viewmodels.UserVerificationViewModel
 import kotlinx.coroutines.launch
@@ -81,13 +80,11 @@ abstract class AuthenticationLauncherActivity: DatabaseLockActivity() {
 
     override fun onUnknownDatabaseRetrieved(database: ContextualDatabase?) {
         super.onUnknownDatabaseRetrieved(database)
-        // To manage https://github.com/Kunzisoft/KeePassDX/issues/2283
-        val userVerificationForcedWhenPreferred = isUserVerificationForcedWhenPreferred(this)
         val userVerificationRequirement = intent.retrieveUserVerificationRequirement()
+        // "Preferred" is treated as required, https://github.com/Kunzisoft/KeePassDX/issues/2283
         val userVerificationNeeded = (userVerificationRequirement == UserVerificationRequirement.REQUIRED
-                || (userVerificationForcedWhenPreferred
-                && userVerificationRequirement == UserVerificationRequirement.PREFERRED)
-                ) && intent.getUserVerifiedWithAuth().not()
+                || userVerificationRequirement == UserVerificationRequirement.PREFERRED)
+                && intent.getUserVerifiedWithAuth().not()
         if (mTypeMode.useUserVerification && userVerificationNeeded) {
             // If user verification is needed, it means that the database is open
             // otherwise, it would be verified with auth

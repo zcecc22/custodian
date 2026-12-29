@@ -302,6 +302,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         } else if (kdfIsNotAes
             || containsHeaderCustomData
             || containsNodeCustomData
+            // A KDBX 4 file stays one: Vault, for one, reads nothing older
+            || kdbxVersion >= FILE_VERSION_40
         ) {
             FILE_VERSION_40
         } else {
@@ -313,61 +315,6 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         CompressionAlgorithm.NONE,
         CompressionAlgorithm.GZIP
     )
-
-    fun changeBinaryCompression(
-        oldCompression: CompressionAlgorithm,
-        newCompression: CompressionAlgorithm,
-    ) {
-        when (oldCompression) {
-            CompressionAlgorithm.NONE -> {
-                when (newCompression) {
-                    CompressionAlgorithm.NONE -> {
-                    }
-                    CompressionAlgorithm.GZIP -> {
-                        // Only in databaseV3.1, in databaseV4 the header is zipped during the save
-                        if (kdbxVersion < FILE_VERSION_40) {
-                            compressAllBinaries()
-                        }
-                    }
-                }
-            }
-            CompressionAlgorithm.GZIP -> {
-                // In databaseV4 the header is zipped during the save, so not necessary here
-                if (kdbxVersion < FILE_VERSION_40) {
-                    when (newCompression) {
-                        CompressionAlgorithm.NONE -> {
-                            decompressAllBinaries()
-                        }
-                        CompressionAlgorithm.GZIP -> {
-                        }
-                    }
-                } else {
-                    decompressAllBinaries()
-                }
-            }
-        }
-    }
-
-    private fun compressAllBinaries() {
-        attachmentPool.doForEachBinary { _, binary ->
-            try {
-                // To compress, create a new binary with file
-                binary.compress(binaryCache)
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to compress $binary", e)
-            }
-        }
-    }
-
-    private fun decompressAllBinaries() {
-        attachmentPool.doForEachBinary { _, binary ->
-            try {
-                binary.decompress(binaryCache)
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to decompress $binary", e)
-            }
-        }
-    }
 
     override val passwordEncoding: Charset
         get() = Charsets.UTF_8
@@ -792,18 +739,6 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         super.removeEntryFrom(entryToRemove, parent)
         // Do not remove tags from pool, it's only in temp memory
         mFieldReferenceEngine.clear()
-    }
-
-    @Synchronized
-    fun getTagPoolWithoutHistory(): Tags {
-        val activeTags = Tags()
-        getGroupIndexes().forEach { group ->
-            activeTags.put(group.tags)
-        }
-        getEntryIndexes().forEach { entry ->
-            activeTags.put(entry.tags)
-        }
-        return activeTags
     }
 
     fun buildNewBinaryAttachment(

@@ -21,19 +21,12 @@ package xyz.frentzel.custodian.activities.legacy
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
+import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.appcompat.app.AppCompatActivity
-import androidx.preference.PreferenceManager
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.settings.NestedAppSettingsFragment.Companion.DATABASE_PREFERENCE_CHANGED
-import xyz.frentzel.custodian.settings.PreferencesUtil
-import xyz.frentzel.custodian.utils.AppUtil
 
 /**
  * Sets FLAG_SECURE to prevent screenshots and to hide the content in the recent apps
@@ -82,30 +75,22 @@ abstract class SecureActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        PreferenceManager.getDefaultSharedPreferences(this)
-            .registerOnSharedPreferenceChangeListener(onScreenshotModePrefListener)
-    }
-    private val onScreenshotModePrefListener = OnSharedPreferenceChangeListener { _, key ->
-        if (key != getString(R.string.enable_screenshot_mode_key)) return@OnSharedPreferenceChangeListener
-
-        setScreenshotMode(PreferencesUtil.isScreenshotModeEnabled(this))
-    }
-
-    private fun setScreenshotMode(isEnabled: Boolean) {
-        findViewById<View>(R.id.screenshot_mode_banner)?.visibility = if (isEnabled) VISIBLE else GONE
-        AppUtil.setScreenshotMode(window, isEnabled)
+        window.setFlags(FLAG_SECURE, FLAG_SECURE)
     }
 
     override fun onResume() {
         super.onResume()
 
-        if (DATABASE_PREFERENCE_CHANGED) {
-            DATABASE_PREFERENCE_CHANGED = false
+        if (databaseSettingChanged) {
+            databaseSettingChanged = false
             Log.d(this.javaClass.name, "Preference change detected, restarting activity")
             if (reloadAllowed())
                 window.decorView.post { reloadActivity() }
         }
-        setScreenshotMode(PreferencesUtil.isScreenshotModeEnabled(this))
+    }
+
+    companion object {
+        /** A change in the settings that the open lists have to show */
+        var databaseSettingChanged = false
     }
 }

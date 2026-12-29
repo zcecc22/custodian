@@ -1,7 +1,6 @@
 package xyz.frentzel.custodian.viewmodels
 
 import android.app.Application
-import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.AndroidViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,8 +11,6 @@ class SettingsViewModel(application: Application): AndroidViewModel(application)
     private val mSettingsState = MutableStateFlow<SettingsState>(SettingsState.Wait)
     val settingsState: StateFlow<SettingsState> = mSettingsState.asStateFlow()
 
-
-    var dialogFragment: DialogFragment? = null
 
     fun showError(error: Throwable?) {
         mSettingsState.value = SettingsState.ShowError(error)

@@ -60,7 +60,6 @@ import xyz.frentzel.custodian.database.exception.FileNotFoundDatabaseException
 import xyz.frentzel.custodian.model.CipherDecryptDatabase
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.model.CredentialStorage
-import xyz.frentzel.custodian.model.DatabaseFile
 import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_LOAD_TASK
@@ -69,11 +68,9 @@ import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.MAIN_CREDENTIAL_KEY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.READ_ONLY_KEY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.USER_VERIFICATION_KEY
-import xyz.frentzel.custodian.settings.AppearanceSettingsActivity
 import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.utils.MenuUtil
-import xyz.frentzel.custodian.utils.UriUtil.getUri
 import xyz.frentzel.custodian.utils.getParcelableCompat
 import xyz.frentzel.custodian.utils.getParcelableExtraCompat
 import xyz.frentzel.custodian.view.MainCredentialView
@@ -81,7 +78,6 @@ import xyz.frentzel.custodian.view.asError
 import xyz.frentzel.custodian.viewmodels.DeviceUnlockViewModel
 import xyz.frentzel.custodian.viewmodels.MainCredentialViewModel
 import kotlinx.coroutines.launch
-import java.io.FileNotFoundException
 import java.nio.ByteBuffer
 import java.nio.CharBuffer
 
@@ -91,7 +87,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
     // Views
     private var toolbar: Toolbar? = null
     private var filenameView: TextView? = null
-    private var logotypeButton: View? = null
     private var deviceUnlockButton: View? = null
     private lateinit var mainCredentialView: MainCredentialView
     private var confirmButtonView: Button? = null
@@ -122,11 +117,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
         toolbar = findViewById(R.id.toolbar)
         toolbar?.title = getString(R.string.app_name)
         setSupportActionBar(toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.setDisplayShowHomeEnabled(true)
 
         filenameView = findViewById(R.id.filename)
-        logotypeButton = findViewById(R.id.activity_password_logotype)
         deviceUnlockButton = findViewById(R.id.fragment_device_unlock_container_view)
         mainCredentialView = findViewById(R.id.activity_password_credentials)
         confirmButtonView = findViewById(R.id.activity_password_open_button)
@@ -135,13 +127,18 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         mainCredentialView.keyFileSelectionView.setOpenFileClickListener(this, openFileResultLauncher)
 
-        // If is a view intent
-        getUriFromIntent(intent)
-
-        // Show appearance
-        logotypeButton?.setOnClickListener {
-            startActivity(Intent(this, AppearanceSettingsActivity::class.java))
+        findViewById<View>(R.id.activity_password_try_again_button).setOnClickListener {
+            loadDatabaseFile()
         }
+        findViewById<View>(R.id.activity_password_choose_file_button).apply {
+            // Autofill and passkeys wait for an answer from this database
+            isVisible = mSpecialMode == SpecialMode.DEFAULT
+            setOnClickListener {
+                FileDatabaseSelectActivity.launchToChooseAnother(this@MainCredentialActivity)
+            }
+        }
+
+        getUriFromIntent(intent)
 
         // Listen password checkbox to init advanced unlock and confirmation button
         mainCredentialView.onConditionToStoreCredentialChanged = { _, verified ->
@@ -301,9 +298,12 @@ class MainCredentialActivity : DatabaseModeActivity() {
             }
         }
 
-        mMainCredentialViewModel.refreshPreferences()
         mMainCredentialViewModel.onConditionChanged(mainCredentialView.isFill())
 
+        loadDatabaseFile()
+    }
+
+    private fun loadDatabaseFile() {
         mMainCredentialViewModel.loadDatabaseFile(
             mainCredential = mainCredentialView.getMainCredential(),
             specialMode = mSpecialMode,
@@ -344,8 +344,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
                             }
                         }
                         is FileNotFoundDatabaseException -> {
-                            // Remove this default database inaccessible
-                            mMainCredentialViewModel.removeDefaultDatabase()
+                            // Say so, and keep the choice: it can be a short outage
+                            loadDatabaseFile()
                         }
                     }
                 }
@@ -354,20 +354,27 @@ class MainCredentialActivity : DatabaseModeActivity() {
         result.clear()
     }
 
-    private fun getUriFromIntent(intent: Intent?) {
-        // If is a view intent
-        val action = intent?.action
-        if (action == VIEW_INTENT) {
-            fillCredentials(
-                intent.data,
-                intent.getUri(KEY_KEYFILE)
-            )
-        } else {
-            fillCredentials(
-                intent?.getParcelableExtraCompat(KEY_FILENAME),
-                intent?.getParcelableExtraCompat(KEY_KEYFILE)
-            )
+    /** Back from a file that was chosen but not unlocked: the choice before it still counts */
+    override fun onDatabaseBackPressed() {
+        val databaseUri = PreferencesUtil.getDatabaseUri(this)
+        when {
+            mSpecialMode != SpecialMode.DEFAULT
+                    || databaseUri == mMainCredentialViewModel.databaseFileUri ->
+                super.onDatabaseBackPressed()
+            databaseUri != null ->
+                launch(this, databaseFile = databaseUri, keyFile = null, newTask = true)
+            else -> {
+                FileDatabaseSelectActivity.launch(this)
+                finish()
+            }
         }
+    }
+
+    private fun getUriFromIntent(intent: Intent?) {
+        fillCredentials(
+            intent?.getParcelableExtraCompat(KEY_FILENAME),
+            intent?.getParcelableExtraCompat(KEY_KEYFILE)
+        )
         try {
             intent?.removeExtra(KEY_KEYFILE)
         } catch (_: Exception) {}
@@ -500,18 +507,13 @@ class MainCredentialActivity : DatabaseModeActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
 
         when (item.itemId) {
-            android.R.id.home -> finish()
             R.id.menu_open_file_read_mode_key -> {
                 mMainCredentialViewModel.toggleReadOnly()
                 changeDatabaseReadModeIcon(item)
                 // Save the read-only state to database
                 mMainCredentialViewModel.databaseFileUri?.let { databaseUri ->
-                    FileDatabaseHistoryAction.getInstance(applicationContext).addOrUpdateDatabaseFile(
-                        DatabaseFile(
-                            databaseUri = databaseUri,
-                            readOnly = mMainCredentialViewModel.readOnly
-                        )
-                    )
+                    FileDatabaseHistoryAction.getInstance(applicationContext)
+                        .setOpeningMode(databaseUri, readOnly = mMainCredentialViewModel.readOnly)
                 }
             }
             R.id.menu_open_file_user_verification_mode_key -> {
@@ -519,12 +521,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
                 changeUserVerificationModeIcon(item)
                 // Save the user verification state to database
                 mMainCredentialViewModel.databaseFileUri?.let { databaseUri ->
-                    FileDatabaseHistoryAction.getInstance(applicationContext).addOrUpdateDatabaseFile(
-                        DatabaseFile(
-                            databaseUri = databaseUri,
-                            userVerification = mMainCredentialViewModel.userVerificationMode
-                        )
-                    )
+                    FileDatabaseHistoryAction.getInstance(applicationContext)
+                        .setOpeningMode(databaseUri, userVerification = mMainCredentialViewModel.userVerificationMode)
                 }
             }
             else -> MenuUtil.onDefaultMenuOptionsItemSelected(this, item)
@@ -546,7 +544,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         private const val KEY_FILENAME = "fileName"
         private const val KEY_KEYFILE = "keyFile"
-        private const val VIEW_INTENT = "android.intent.action.VIEW"
 
 
 
@@ -569,13 +566,15 @@ class MainCredentialActivity : DatabaseModeActivity() {
          * -------------------------
          */
 
-        @Throws(FileNotFoundException::class)
         fun launch(
             activity: Activity,
             databaseFile: Uri,
             keyFile: Uri?,
+            newTask: Boolean = false
         ) {
             buildAndLaunchIntent(activity, databaseFile, keyFile) { intent ->
+                if (newTask)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 activity.startActivity(intent)
             }
         }
@@ -586,7 +585,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
          * -------------------------
          */
 
-        @Throws(FileNotFoundException::class)
         fun launchForSearchResult(
             activity: Activity,
             databaseFile: Uri,
@@ -608,7 +606,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
          * -------------------------
          */
 
-        @Throws(FileNotFoundException::class)
         fun launchForSelection(
             activity: Activity,
             databaseFile: Uri,
@@ -634,7 +631,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
          * -------------------------
          */
 
-        @Throws(FileNotFoundException::class)
         fun launchForRegistration(
             activity: Activity,
             databaseFile: Uri,

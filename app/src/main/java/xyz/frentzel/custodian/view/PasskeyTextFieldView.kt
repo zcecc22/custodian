@@ -28,6 +28,7 @@ import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import xyz.frentzel.custodian.R
+import xyz.frentzel.custodian.model.Passkey
 
 
 class PasskeyTextFieldView @JvmOverloads constructor(
@@ -142,6 +143,15 @@ class PasskeyTextFieldView @JvmOverloads constructor(
 
     override var default: CharArray = CharArray(0)
     override var isFieldVisible: Boolean = true
+
+    /**
+     * Show the site and username only. A passkey that can't be read, because one of its fields
+     * is missing, is null.
+     */
+    fun setPasskey(passkey: Passkey?) {
+        relyingParty = passkey?.relyingParty ?: context.getString(R.string.passkey_incomplete)
+        username = passkey?.username ?: ""
+    }
 
     var relyingParty: String
         get() {

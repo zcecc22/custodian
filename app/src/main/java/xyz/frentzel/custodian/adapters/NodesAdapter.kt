@@ -29,13 +29,11 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.view.ViewCompat
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SortedList
 import androidx.recyclerview.widget.SortedListAdapterCallback
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.database.element.SortNodeEnum
-import xyz.frentzel.custodian.database.element.Tag
 import xyz.frentzel.custodian.database.element.node.NodeId
 import xyz.frentzel.custodian.database.element.node.NodeType
 import xyz.frentzel.custodian.icons.IconDrawableFactory
@@ -177,7 +175,6 @@ class NodesAdapter(
                     && oldItem.title == newItem.title
                     && oldItem.icon == newItem.icon
                     && oldItem.isCurrentlyExpires == newItem.isCurrentlyExpires
-                    && oldItem.tags == newItem.tags
                     && oldItem.path == newItem.path
         }
 
@@ -271,30 +268,6 @@ class NodesAdapter(
             text = node.title
             strikeOut(node.isCurrentlyExpires)
             underline(node.isReferenced)
-        }
-        // Tags
-        holder.tags.apply {
-            val tags = node.tags
-            val tagsAdapter = TagsAdapter(this.context, TagsAdapter.TagViewType.SMALL)
-            layoutManager = LinearLayoutManager(
-                context,
-                LinearLayoutManager.HORIZONTAL,
-                false
-            )
-            adapter = tagsAdapter
-            tagsAdapter.setTags(tags)
-            tagsAdapter.toggleSelection(isSelected)
-            tagsAdapter.onItemClickListener = object : TagsAdapter.OnItemClickListener {
-                override fun onItemClick(item: Tag) {
-                    mNodeClickCallback?.onNodeClick(node)
-                }
-
-                override fun onItemLongClick(item: Tag): Boolean {
-                    mNodeClickCallback?.onNodeLongClick(node)
-                    return true
-                }
-            }
-            visibility = if (tags.isNotEmpty()) View.VISIBLE else View.GONE
         }
         // Add path
         node.path?.let { path ->
@@ -423,7 +396,6 @@ class NodesAdapter(
         var icon: ImageView = itemView.findViewById(R.id.node_icon)
         var text: TextView = itemView.findViewById(R.id.node_text)
         var subText: TextView? = itemView.findViewById(R.id.node_subtext)
-        var tags: RecyclerView = itemView.findViewById(R.id.node_tags_list_view)
         var path: TextView? = itemView.findViewById(R.id.node_path)
         var otpDisplay: OtpDisplayView? = itemView.findViewById(R.id.node_otp_display)
         var numberChildren: TextView? = itemView.findViewById(R.id.node_child_numbers)

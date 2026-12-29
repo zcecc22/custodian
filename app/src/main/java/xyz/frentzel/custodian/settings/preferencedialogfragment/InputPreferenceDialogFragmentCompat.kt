@@ -52,10 +52,6 @@ abstract class InputPreferenceDialogFragmentCompat : PreferenceDialogFragmentCom
         inputText = getString(inputTextId)
     }
 
-    fun showInputText(show: Boolean) {
-        inputTextView?.visibility = if (show) View.VISIBLE else View.GONE
-    }
-
     fun setInputTextError(error: CharSequence) {
         this.inputTextView?.error = error
     }

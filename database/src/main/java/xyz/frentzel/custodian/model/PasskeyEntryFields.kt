@@ -1,15 +1,16 @@
 package xyz.frentzel.custodian.model
 
 import xyz.frentzel.custodian.database.element.Field
-import xyz.frentzel.custodian.database.element.containsWhen
-import xyz.frentzel.custodian.database.element.removeFirstWhen
+import xyz.frentzel.custodian.database.element.Tag
+import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.database.element.security.ProtectedString.Companion.toBooleanCompat
 import xyz.frentzel.custodian.database.element.security.ProtectedString.Companion.toFieldValue
 
 object PasskeyEntryFields {
 
-    // field names from KeypassXC are used
+    // field names from KeypassXC are used, all with this prefix
+    private const val FIELD_PREFIX = "KPEX_PASSKEY_"
     const val FIELD_USERNAME = "KPEX_PASSKEY_USERNAME"
 
     const val FIELD_PRIVATE_KEY = "KPEX_PASSKEY_PRIVATE_KEY_PEM"
@@ -56,13 +57,23 @@ object PasskeyEntryFields {
     }
 
     fun EntryInfo.containsPasskey(): Boolean {
-        return this.tags.contains(PASSKEY_TAG)
-                || this.containsCustomField(FIELD_USERNAME)
-                || this.containsCustomField(FIELD_PRIVATE_KEY)
-                || this.containsCustomField(FIELD_CREDENTIAL_ID)
-                || this.containsCustomField(FIELD_USER_HANDLE)
-                || this.containsCustomField(FIELD_RELYING_PARTY)
-                || this.containsCustomField(FIELD_PRF)
+        return customFields.any { it.isPasskeyData() }
+    }
+
+    /**
+     * As [containsPasskey], or the generated field that stands for the passkey
+     */
+    fun EntryInfo.containsPasskeyField(): Boolean {
+        return customFields.any { it.isPasskey() }
+    }
+
+    /**
+     * Remove the passkey from an entry: its fields, its tag and the object they were read into
+     */
+    fun EntryInfo.removePasskey() {
+        customFields.removeAll { it.isPasskey() }
+        tags = Tags(tags).apply { remove(Tag(PASSKEY_TAG)) }
+        passkey = null
     }
 
     /**
@@ -74,6 +85,9 @@ object PasskeyEntryFields {
         if (passkey != null) {
             if (containsPasskey())
                 overwrite = true
+            // Nothing of a replaced passkey may stay, such as a PRF secret the new one doesn't have
+            customFields.removeAll { it.isPasskey() }
+            this.passkey = passkey
             if (addTag)
                 tags.put(PASSKEY_TAG)
             if (this.username.isEmpty())
@@ -143,26 +157,10 @@ object PasskeyEntryFields {
      * Remove parameters fields use to generate auto fields
      */
     fun generateAutoFields(fieldsToParse: List<Field>): MutableList<Field> {
-        val newCustomFields: MutableList<Field> = fieldsToParse.toMutableList()
         // Remove parameter fields
-        newCustomFields.removeFirstWhen(FIELD_USERNAME)
-        newCustomFields.removeFirstWhen(FIELD_PRIVATE_KEY)
-        newCustomFields.removeFirstWhen(FIELD_CREDENTIAL_ID)
-        newCustomFields.removeFirstWhen(FIELD_USER_HANDLE)
-        newCustomFields.removeFirstWhen(FIELD_RELYING_PARTY)
-        newCustomFields.removeFirstWhen(FIELD_FLAG_BE)
-        newCustomFields.removeFirstWhen(FIELD_FLAG_BS)
-        newCustomFields.removeFirstWhen(FIELD_PRF)
+        val newCustomFields = fieldsToParse.filterNot { it.isPasskeyData() }.toMutableList()
         // Empty auto generated Passkey field
-        if (fieldsToParse.containsWhen(FIELD_USERNAME)
-            || fieldsToParse.containsWhen(FIELD_PRIVATE_KEY)
-            || fieldsToParse.containsWhen(FIELD_CREDENTIAL_ID)
-            || fieldsToParse.containsWhen(FIELD_USER_HANDLE)
-            || fieldsToParse.containsWhen(FIELD_RELYING_PARTY)
-            || fieldsToParse.containsWhen(FIELD_FLAG_BE)
-            || fieldsToParse.containsWhen(FIELD_FLAG_BS)
-            || fieldsToParse.containsWhen(FIELD_PRF)
-        )
+        if (fieldsToParse.any { it.isPasskeyData() })
             newCustomFields.add(
                 Field(
                     name = PASSKEY_FIELD,
@@ -173,19 +171,17 @@ object PasskeyEntryFields {
     }
 
     /**
-     * Detect if the current field is a Passkey
+     * Detect if the current field is stored passkey data, also a kind that a later KeePassXC adds
+     */
+    fun Field.isPasskeyData(): Boolean {
+        return name.startsWith(FIELD_PREFIX)
+    }
+
+    /**
+     * Detect if the current field is stored passkey data or the generated field that stands for it
      */
     fun Field.isPasskey(): Boolean {
-        return when(name) {
-            PASSKEY_FIELD -> true
-            FIELD_USERNAME -> true
-            FIELD_PRIVATE_KEY -> true
-            FIELD_CREDENTIAL_ID -> true
-            FIELD_USER_HANDLE -> true
-            FIELD_RELYING_PARTY -> true
-            FIELD_PRF -> true
-            else -> false
-        }
+        return isPasskeyData() || name == PASSKEY_FIELD
     }
 
     /**

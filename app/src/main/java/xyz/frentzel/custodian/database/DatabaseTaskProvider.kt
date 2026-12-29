@@ -39,9 +39,7 @@ import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.database.crypto.EncryptionAlgorithm
 import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine
 import xyz.frentzel.custodian.database.element.EntryId
-import xyz.frentzel.custodian.database.element.Group
 import xyz.frentzel.custodian.database.element.GroupId
-import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
 import xyz.frentzel.custodian.database.element.node.Nodes
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.model.EntryInfo
@@ -59,26 +57,17 @@ import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_MERGE_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_MOVE_NODES_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_RELOAD_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_REMOVE_UNLINKED_DATA_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_RESTORE_ENTRY_HISTORY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_SAVE
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_TOUCH_ENTRY_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_TOUCH_GROUP_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_COMPRESSION_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_DEFAULT_USERNAME_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_DESCRIPTION_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENCRYPTION_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_GROUP_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ITERATIONS_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_MAX_HISTORY_ITEMS_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_MAX_HISTORY_SIZE_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_MEMORY_USAGE_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_NAME_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_PARALLELISM_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_RECYCLE_BIN_TASK
-import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_TEMPLATES_GROUP_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.BENCHMARK_TIME_KEY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ENTRIES_ID_KEY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.GROUPS_ID_KEY
@@ -471,114 +460,6 @@ class DatabaseTaskProvider(
             putInt(DatabaseTaskNotificationService.ENTRY_HISTORY_POSITION_KEY, entryHistoryPosition)
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
         }, ACTION_DATABASE_DELETE_ENTRY_HISTORY)
-    }
-
-    /*
-      -----------------
-        Main Settings
-      -----------------
-    */
-
-    fun startDatabaseSaveName(
-        oldName: String,
-        newName: String,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putString(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldName)
-            putString(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newName)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_NAME_TASK)
-    }
-
-    fun startDatabaseSaveDescription(
-        oldDescription: String,
-        newDescription: String,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putString(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldDescription)
-            putString(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newDescription)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_DESCRIPTION_TASK)
-    }
-
-    fun startDatabaseSaveDefaultUsername(
-        oldDefaultUsername: String,
-        newDefaultUsername: String,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putString(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldDefaultUsername)
-            putString(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newDefaultUsername)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_DEFAULT_USERNAME_TASK)
-    }
-
-    fun startDatabaseSaveCompression(
-        oldCompression: CompressionAlgorithm,
-        newCompression: CompressionAlgorithm,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putSerializable(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldCompression)
-            putSerializable(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newCompression)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_COMPRESSION_TASK)
-    }
-
-    fun startDatabaseRemoveUnlinkedData(save: Boolean) {
-        start(Bundle().apply {
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_REMOVE_UNLINKED_DATA_TASK)
-    }
-
-    fun startDatabaseSaveRecycleBin(
-        oldRecycleBin: Group?,
-        newRecycleBin: Group?,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putParcelable(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldRecycleBin)
-            putParcelable(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newRecycleBin)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_RECYCLE_BIN_TASK)
-    }
-
-    fun startDatabaseSaveTemplatesGroup(
-        oldTemplatesGroup: Group?,
-        newTemplatesGroup: Group?,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putParcelable(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldTemplatesGroup)
-            putParcelable(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newTemplatesGroup)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_TEMPLATES_GROUP_TASK)
-    }
-
-    fun startDatabaseSaveMaxHistoryItems(
-        oldMaxHistoryItems: Int,
-        newMaxHistoryItems: Int,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putInt(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldMaxHistoryItems)
-            putInt(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newMaxHistoryItems)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_MAX_HISTORY_ITEMS_TASK)
-    }
-
-    fun startDatabaseSaveMaxHistorySize(
-        oldMaxHistorySize: Long,
-        newMaxHistorySize: Long,
-        save: Boolean
-    ) {
-        start(Bundle().apply {
-            putLong(DatabaseTaskNotificationService.OLD_ELEMENT_KEY, oldMaxHistorySize)
-            putLong(DatabaseTaskNotificationService.NEW_ELEMENT_KEY, newMaxHistorySize)
-            putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
-        }, ACTION_DATABASE_UPDATE_MAX_HISTORY_SIZE_TASK)
     }
 
     /*

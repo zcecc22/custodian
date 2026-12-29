@@ -20,8 +20,6 @@
 package xyz.frentzel.custodian.biometric
 
 import android.content.Intent
-import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
-import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -172,8 +170,7 @@ class DeviceUnlockFragment: Fragment() {
                 mAuthenticationPrompt?.show(
                     title = getString(cryptoPrompt.titleId),
                     description = cryptoPrompt.descriptionId?.let { getString(it) },
-                    authenticators = if (isDeviceCredentialBiometricOperation(context))
-                        DEVICE_CREDENTIAL else BIOMETRIC_STRONG,
+                    authenticators = DeviceUnlockManager.AUTHENTICATORS,
                     cipher = cryptoPrompt.cipher
                 )
             } catch (e: Exception) {
@@ -191,7 +188,11 @@ class DeviceUnlockFragment: Fragment() {
     private fun openBiometricSetting() {
         mDeviceUnlockView?.setDeviceUnlockButtonViewClickListener {
             try {
-                context?.startActivity(Intent(Settings.ACTION_BIOMETRIC_ENROLL))
+                context?.startActivity(Intent(Settings.ACTION_BIOMETRIC_ENROLL)
+                        .putExtra(
+                            Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,
+                            DeviceUnlockManager.AUTHENTICATORS
+                        ))
             } catch (_: Exception) {
                 context?.startActivity(Intent(Settings.ACTION_SETTINGS))
             }

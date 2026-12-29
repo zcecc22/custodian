@@ -24,84 +24,40 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
-import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.widget.Toolbar
-import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.fragment.app.Fragment
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.commit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import kotlinx.coroutines.launch
 import xyz.frentzel.custodian.R
+import xyz.frentzel.custodian.activities.FileDatabaseSelectActivity
 import xyz.frentzel.custodian.activities.legacy.DatabaseLockActivity
 import xyz.frentzel.custodian.timeout.TimeoutHelper
+import xyz.frentzel.custodian.utils.LOCK_ACTION
+import xyz.frentzel.custodian.utils.sendInternalBroadcast
 import xyz.frentzel.custodian.view.showError
 import xyz.frentzel.custodian.viewmodels.SetMainCredentialViewModel
 import xyz.frentzel.custodian.viewmodels.SettingsViewModel
-import kotlinx.coroutines.launch
 
-open class SettingsActivity
-    : DatabaseLockActivity(),
-        MainPreferenceFragment.Callback {
+class SettingsActivity : DatabaseLockActivity() {
 
     private val mSettingsViewModel: SettingsViewModel by viewModels()
     private val mSetMainCredentialViewModel: SetMainCredentialViewModel by viewModels()
 
-    private var coordinatorLayout: CoordinatorLayout? = null
-    private var toolbar: Toolbar? = null
-    private var lockView: FloatingActionButton? = null
-    private var footer: TextView? = null
+    private var coordinatorLayout: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(R.layout.activity_toolbar)
-
         coordinatorLayout = findViewById(R.id.toolbar_coordinator)
-        toolbar = findViewById(R.id.toolbar)
-        lockView = findViewById(R.id.lock_button)
-        footer = findViewById(R.id.screenshot_mode_banner)
-
-        // To apply navigation bar with background color
-        /* TODO Settings nav bar
-        setTransparentNavigationBar {
-            coordinatorLayout?.applyWindowInsets(EnumSet.of(
-                WindowInsetPosition.TOP_MARGINS,
-                WindowInsetPosition.BOTTOM_MARGINS,
-                WindowInsetPosition.START_MARGINS,
-                WindowInsetPosition.END_MARGINS,
-            ))
-        }*/
-
-        if (savedInstanceState?.getString(TITLE_KEY).isNullOrEmpty())
-            toolbar?.setTitle(R.string.settings)
-        else
-            toolbar?.title = savedInstanceState.getString(TITLE_KEY)
-        setSupportActionBar(toolbar)
+        setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
-        lockView?.setOnClickListener {
-            lockAndExit()
-        }
-
         if (savedInstanceState == null) {
-            lockView?.visibility = View.GONE
-            supportFragmentManager.beginTransaction()
-                    .add(R.id.fragment_container, retrieveMainFragment())
-                    .commit()
-        } else {
-            if (savedInstanceState.getBoolean(SHOW_LOCK)) lockView?.show() else lockView?.hide()
-        }
-
-
-        // To reload the current screen
-        if (intent.extras?.containsKey(FRAGMENT_ARG) == true) {
-            intent.extras?.getString(FRAGMENT_ARG)?.let { fragmentScreenName ->
-                onNestedPreferenceSelected(NestedSettingsFragment.Screen.valueOf(fragmentScreenName), true)
-            }
-            // Eat state
-            intent.removeExtra(FRAGMENT_ARG)
+            supportFragmentManager.commit { add(R.id.fragment_container, SettingsFragment()) }
         }
 
         lifecycleScope.launch {
@@ -113,12 +69,9 @@ open class SettingsActivity
                 }
                 launch {
                     mSettingsViewModel.settingsState.collect { settingsState ->
-                        when (settingsState) {
-                            is SettingsViewModel.SettingsState.Wait -> {}
-                            is SettingsViewModel.SettingsState.ShowError -> {
-                                coordinatorLayout?.showError(settingsState.error)
-                                mSettingsViewModel.errorShown()
-                            }
+                        if (settingsState is SettingsViewModel.SettingsState.ShowError) {
+                            coordinatorLayout?.showError(settingsState.error)
+                            mSettingsViewModel.errorShown()
                         }
                     }
                 }
@@ -126,94 +79,55 @@ open class SettingsActivity
         }
     }
 
-    /**
-     * Retrieve the main fragment to show in first
-     * @return The main fragment
-     */
-    protected open fun retrieveMainFragment(): Fragment = MainPreferenceFragment()
-
     override fun viewToInvalidateTimeout(): View? = coordinatorLayout
 
     override fun errorCoordinatorView(): View? = coordinatorLayout
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            android.R.id.home -> onDatabaseBackPressed()
+        if (item.itemId == android.R.id.home) {
+            onDatabaseBackPressed()
+            return true
         }
-
         return super.onOptionsItemSelected(item)
     }
 
-    private fun hideOrShowLockButton(key: NestedSettingsFragment.Screen) {
-        when (key) {
-            NestedSettingsFragment.Screen.DATABASE,
-            NestedSettingsFragment.Screen.DATABASE_MASTER_KEY,
-            NestedSettingsFragment.Screen.DATABASE_SECURITY -> {
-                lockView?.show()
-            }
-            else -> {
-                lockView?.hide()
-            }
-        }
-    }
-
     override fun onDatabaseBackPressed() {
-        // this if statement is necessary to navigate through nested and main fragments
         if (supportFragmentManager.backStackEntryCount == 0) {
             super.onDatabaseBackPressed()
         } else {
             supportFragmentManager.popBackStack()
         }
-        toolbar?.setTitle(R.string.settings)
-        hideOrShowLockButton(NestedSettingsFragment.Screen.APPLICATION)
     }
 
-    private fun replaceFragment(key: NestedSettingsFragment.Screen, reload: Boolean) {
-        supportFragmentManager.beginTransaction().apply {
-            if (reload) {
-                setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out,
-                        R.anim.slide_in_left, R.anim.slide_out_right)
-            } else {
-                setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_left,
-                        R.anim.slide_in_left, R.anim.slide_out_right)
-            }
-            replace(R.id.fragment_container, NestedSettingsFragment.newInstance(key), TAG_NESTED)
-            addToBackStack(TAG_NESTED)
-            commit()
+    fun showEncryption() {
+        supportFragmentManager.commit {
+            setCustomAnimations(R.anim.slide_in_right, R.anim.slide_out_left,
+                R.anim.slide_in_left, R.anim.slide_out_right)
+            replace(R.id.fragment_container, EncryptionSettingsFragment())
+            addToBackStack(null)
         }
-
-        setTitle(key)
-        hideOrShowLockButton(key)
     }
 
-    protected fun setTitle(key: NestedSettingsFragment.Screen) {
-        toolbar?.title = NestedSettingsFragment.retrieveTitle(resources, key)
-    }
-
-    override fun onNestedPreferenceSelected(key: NestedSettingsFragment.Screen, reload: Boolean) {
-        if (mTimeoutEnable)
-            checkTimeAndLockIfTimeoutOrResetTimeout {
-                replaceFragment(key, reload)
+    /** The open database is locked first. It stays the database of the app until another is unlocked. */
+    fun chooseDatabaseFile() {
+        if (mDatabase?.loaded != true) {
+            FileDatabaseSelectActivity.launchToChooseAnother(this)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setMessage(
+                if (mDatabase?.dataModifiedSinceLastLoading == true) R.string.discard_changes
+                else R.string.database_file_change_lock
+            )
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.lock) { _, _ ->
+                sendInternalBroadcast(LOCK_ACTION)
+                FileDatabaseSelectActivity.launchToChooseAnother(this)
             }
-        else
-            replaceFragment(key, reload)
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-
-        outState.putBoolean(SHOW_LOCK, lockView?.visibility == View.VISIBLE)
-        outState.putString(TITLE_KEY, toolbar?.title?.toString())
+            .show()
     }
 
     companion object {
-
-        private val TAG = SettingsActivity::class.java.name
-
-        private const val SHOW_LOCK = "SHOW_LOCK"
-        private const val TITLE_KEY = "TITLE_KEY"
-        private const val TAG_NESTED = "TAG_NESTED"
-        private const val FRAGMENT_ARG = "FRAGMENT_ARG"
 
         fun launch(activity: Activity, timeoutEnable: Boolean) {
             val intent = Intent(activity, SettingsActivity::class.java)

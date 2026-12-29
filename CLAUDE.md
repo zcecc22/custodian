@@ -47,14 +47,21 @@ file. `NOTICE`, the README and About credit KeePassDX and KeePassDroid and say t
 Those marked * are enforced by `tools/check-invariants.sh`.
 - Less is more (the user's rule). Don't add a setting where a default will do, or bring back what was removed:
   Magikeyboard, tutorial, hardware keys, passphrases, strength meter, colours, image zoom, second icon set, settings
-  import/export, themes, translations, KeePass 1 (`.kdb`) files. Ask first.
+  import/export, themes, translations, KeePass 1 (`.kdb`) files, the recent files list, the template, tag, expiry and extra
+  field editors, adding attachments, the settings that were cut. Ask first.
+- One database: `PreferencesUtil.getDatabaseUri()`. `FileDatabaseHistoryAction.setDatabase()` changes it, only after an
+  unlock or a creation, and drops what was kept about the old one. An unreachable file never loses its place.
+  `OneDatabaseTest` covers it.
+- One entry form (`EntryEditView`): title, username, password, one-time code, passkey row, URL, notes. A passkey is read-only
+  and can only be deleted. `KPEX_*` names and values are never shown (`EntryViewsTest`). Everything the form doesn't show
+  stays in the `EntryInfo` as read, and is saved like that (`EditorFields.kt`).
 - Libraries: the platform first, then AndroidX, Material and Bouncy Castle. Stable versions only*. Google and
   Maven Central only, no JitPack*. No native code*. Ask before adding one.
 - No network permission*, also not through a library (`PermissionsTest`). No Android backup*.
 - Colour values only in `res/values/colors.xml`*. Layouts and code use theme roles. `ContrastTest` holds text to 4.5:1.
 - Android 12 is the minimum, so no branches for older versions.
 - A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
-  Extend it before touching `database/` or `crypto/`.
+  Extend it before touching `database/` or `crypto/`. A file opened as KDBX 4 is saved as KDBX 4, as Vault needs that.
 - Argon2 allocates on the Java heap: `getKdfLimits()` checks the memory first, so that a big setting is an error message
   and not a crash.
 
@@ -74,7 +81,7 @@ Only `Generator` was changed, to "Custodian".
 - `database/`: the KDBX formats, entries, groups, templates, one-time passwords.
 - `app/`: the interface (XML views, Material 3). `activities/legacy/` has the base activities, `credentialprovider/` autofill
   and passkeys, `services/` the notification services that hold the open database, `app/database/` the
-  small SQLite file with recent databases and encrypted unlock data.
+  small SQLite file about the one database and its encrypted unlock data.
 - `app/src/main/java/mozilla/`: Mozilla's public suffix code, unchanged. It keeps autofill from treating `a.co.uk`
   and `b.co.uk` as one site.
 

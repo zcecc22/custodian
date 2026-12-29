@@ -61,7 +61,6 @@ import xyz.frentzel.custodian.database.DatabaseTaskProvider
 import xyz.frentzel.custodian.database.exception.RegisterInReadOnlyDatabaseException
 import xyz.frentzel.custodian.database.helper.SearchHelper
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.settings.PreferencesUtil.isPasskeyAutoSelectEnable
 import xyz.frentzel.custodian.utils.AppUtil.buildSearchInfo
 import xyz.frentzel.custodian.view.toastError
 import kotlinx.coroutines.CoroutineScope
@@ -81,7 +80,6 @@ class PasskeyProviderService : CredentialProviderService() {
     private var mDatabaseTaskProvider: DatabaseTaskProvider? = null
     private var mDatabase: ContextualDatabase? = null
     private lateinit var defaultIcon: Icon
-    private var isAutoSelectAllowed: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -98,8 +96,6 @@ class PasskeyProviderService : CredentialProviderService() {
         ).apply {
             setTintBlendMode(BlendMode.DST)
         }
-
-        isAutoSelectAllowed = isPasskeyAutoSelectEnable(this)
     }
 
     override fun onDestroy() {
@@ -259,7 +255,7 @@ class PasskeyProviderService : CredentialProviderService() {
                                     pendingIntent = usagePendingIntent,
                                     beginGetPasswordOption = option,
                                     displayName = passwordEntry.getVisualTitle(),
-                                    isAutoSelectAllowed = isAutoSelectAllowed
+                                    isAutoSelectAllowed = true
                                 )
                             )
                         }
@@ -284,7 +280,7 @@ class PasskeyProviderService : CredentialProviderService() {
                                 pendingIntent = pendingIntent,
                                 beginGetPasswordOption = option,
                                 lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = isAutoSelectAllowed
+                                isAutoSelectAllowed = true
                             )
                         )
                     }
@@ -308,7 +304,7 @@ class PasskeyProviderService : CredentialProviderService() {
                                 pendingIntent = pendingIntent,
                                 beginGetPasswordOption = option,
                                 lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = isAutoSelectAllowed
+                                isAutoSelectAllowed = true
                             )
                         )
                     }
@@ -463,7 +459,7 @@ class PasskeyProviderService : CredentialProviderService() {
                                 pendingIntent = usagePendingIntent,
                                 beginGetPublicKeyCredentialOption = option,
                                 displayName = passkeyEntry.getVisualTitle(),
-                                isAutoSelectAllowed = isAutoSelectAllowed
+                                isAutoSelectAllowed = true
                             )
                         )
                     }
@@ -490,7 +486,7 @@ class PasskeyProviderService : CredentialProviderService() {
                                 pendingIntent = pendingIntent,
                                 beginGetPublicKeyCredentialOption = option,
                                 lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = isAutoSelectAllowed
+                                isAutoSelectAllowed = true
                             )
                         )
                     }
@@ -523,7 +519,7 @@ class PasskeyProviderService : CredentialProviderService() {
                             pendingIntent = pendingIntent,
                             beginGetPublicKeyCredentialOption = option,
                             lastUsedTime = Instant.now(),
-                            isAutoSelectAllowed = isAutoSelectAllowed
+                            isAutoSelectAllowed = true
                         )
                     )
                 }

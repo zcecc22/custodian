@@ -51,7 +51,6 @@ import xyz.frentzel.custodian.model.AppOrigin
 import xyz.frentzel.custodian.model.PasswordInfo
 import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -67,12 +66,6 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
 
     // To check usage
     private var mAppOrigin: AppOrigin? = null
-
-    private var mLockDatabaseAfterSelection: Boolean = false
-
-    fun initialize() {
-        mLockDatabaseAfterSelection = PreferencesUtil.isPasskeyCloseDatabaseEnable(getApplication())
-    }
 
     override fun launchActionIfNeeded(
         intent: Intent,
@@ -196,7 +189,7 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
                 GetCredentialResponse(passwordCredential)
             )
             withContext(Dispatchers.Main) {
-                setResult(result, lockDatabase = mLockDatabaseAfterSelection)
+                setResult(result, lockDatabase = true)
             }
         }
     }

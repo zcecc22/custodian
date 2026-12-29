@@ -40,9 +40,7 @@ import xyz.frentzel.custodian.database.action.CreateDatabaseRunnable
 import xyz.frentzel.custodian.database.action.LoadDatabaseRunnable
 import xyz.frentzel.custodian.database.action.MergeDatabaseRunnable
 import xyz.frentzel.custodian.database.action.ReloadDatabaseRunnable
-import xyz.frentzel.custodian.database.action.RemoveUnlinkedDataDatabaseRunnable
 import xyz.frentzel.custodian.database.action.SaveDatabaseRunnable
-import xyz.frentzel.custodian.database.action.UpdateCompressionBinariesDatabaseRunnable
 import xyz.frentzel.custodian.database.action.UpdateKeyDerivationDatabaseRunnable
 import xyz.frentzel.custodian.database.action.history.DeleteEntryHistoryDatabaseRunnable
 import xyz.frentzel.custodian.database.action.history.RestoreEntryHistoryDatabaseRunnable
@@ -61,7 +59,6 @@ import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine
 import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine.Companion.DEFAULT_BENCHMARK_TIME
 import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.database.element.GroupId
-import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.GroupInfo
@@ -324,15 +321,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_DELETE_NODES_TASK -> buildDatabaseDeleteNodesActionTask(intent, database)
             ACTION_DATABASE_RESTORE_ENTRY_HISTORY -> buildDatabaseRestoreEntryHistoryActionTask(intent, database)
             ACTION_DATABASE_DELETE_ENTRY_HISTORY -> buildDatabaseDeleteEntryHistoryActionTask(intent, database)
-            ACTION_DATABASE_UPDATE_COMPRESSION_TASK -> buildDatabaseUpdateCompressionActionTask(intent, database)
-            ACTION_DATABASE_REMOVE_UNLINKED_DATA_TASK -> buildDatabaseRemoveUnlinkedDataActionTask(intent, database)
-            ACTION_DATABASE_UPDATE_NAME_TASK,
-            ACTION_DATABASE_UPDATE_DESCRIPTION_TASK,
-            ACTION_DATABASE_UPDATE_DEFAULT_USERNAME_TASK,
-            ACTION_DATABASE_UPDATE_RECYCLE_BIN_TASK,
-            ACTION_DATABASE_UPDATE_TEMPLATES_GROUP_TASK,
-            ACTION_DATABASE_UPDATE_MAX_HISTORY_ITEMS_TASK,
-            ACTION_DATABASE_UPDATE_MAX_HISTORY_SIZE_TASK,
             ACTION_DATABASE_UPDATE_ENCRYPTION_TASK,
             ACTION_DATABASE_UPDATE_MEMORY_USAGE_TASK,
             ACTION_DATABASE_UPDATE_PARALLELISM_TASK,
@@ -679,18 +667,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 afterSaveDatabase = { result ->
                     eraseCredentials(databaseUri)
                     if (result.isSuccess) {
-                        // Add database to recent files
-                        if (PreferencesUtil.rememberDatabaseLocations(applicationContext)) {
-                            FileDatabaseHistoryAction.getInstance(applicationContext)
-                                .addOrUpdateDatabaseUri(
-                                    databaseUri,
-                                    if (PreferencesUtil.rememberKeyFileLocations(
-                                            applicationContext
-                                        )
-                                    )
-                                        mainCredential.keyFileUri else null,
-                                )
-                        }
+                        FileDatabaseHistoryAction.getInstance(applicationContext)
+                            .setDatabase(databaseUri, mainCredential.keyFileUri)
                         // Register the current time to init the lock timer
                         PreferencesUtil.saveCurrentTime(applicationContext)
                     } else {
@@ -739,15 +717,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ).apply {
                 afterLoadDatabase = { result ->
                     if (result.isSuccess) {
-                        // Save keyFile in app database
-                        if (PreferencesUtil.rememberDatabaseLocations(applicationContext)) {
-                            FileDatabaseHistoryAction.getInstance(applicationContext)
-                                .addOrUpdateDatabaseUri(
-                                    databaseUri,
-                                    if (PreferencesUtil.rememberKeyFileLocations(applicationContext))
-                                        mainCredential.keyFileUri else null,
-                                )
-                        }
+                        FileDatabaseHistoryAction.getInstance(applicationContext)
+                            .setDatabase(databaseUri, mainCredential.keyFileUri)
 
                         // Register the biometric
                         cipherEncryptDatabase?.let { cipherDatabase ->
@@ -1123,54 +1094,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         }
     }
 
-    private fun buildDatabaseUpdateCompressionActionTask(
-        intent: Intent,
-        database: ContextualDatabase,
-    ): ActionRunnable? {
-        return if (intent.hasExtra(OLD_ELEMENT_KEY)
-            && intent.hasExtra(NEW_ELEMENT_KEY)
-            && intent.hasExtra(SAVE_DATABASE_KEY)
-        ) {
-            val oldElement: CompressionAlgorithm? = intent.getParcelableExtraCompat(OLD_ELEMENT_KEY)
-            val newElement: CompressionAlgorithm? = intent.getParcelableExtraCompat(NEW_ELEMENT_KEY)
-            if (oldElement == null || newElement == null) return null
-            val saveDatabase = intent.getBooleanExtra(SAVE_DATABASE_KEY, false)
-            UpdateCompressionBinariesDatabaseRunnable(
-                context = this,
-                database = database,
-                oldCompressionAlgorithm = oldElement,
-                newCompressionAlgorithm = newElement,
-                save = !database.isReadOnly && saveDatabase
-            ).apply {
-                afterSaveDatabase = { result ->
-                    result.data = intent.extras
-                }
-            }
-        } else {
-            null
-        }
-    }
-
-    private fun buildDatabaseRemoveUnlinkedDataActionTask(
-        intent: Intent,
-        database: ContextualDatabase,
-    ): ActionRunnable? {
-        return if (intent.hasExtra(SAVE_DATABASE_KEY)) {
-            val saveDatabase = intent.getBooleanExtra(SAVE_DATABASE_KEY, false)
-            RemoveUnlinkedDataDatabaseRunnable(
-                context = this,
-                database = database,
-                save = !database.isReadOnly && saveDatabase
-            ).apply {
-                afterSaveDatabase = { result ->
-                    result.data = intent.extras
-                }
-            }
-        } else {
-            null
-        }
-    }
-
     private fun buildDatabaseUpdateElementActionTask(
         intent: Intent,
         database: ContextualDatabase,
@@ -1276,15 +1199,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_DELETE_NODES_TASK = "ACTION_DATABASE_DELETE_NODES_TASK"
         const val ACTION_DATABASE_RESTORE_ENTRY_HISTORY = "ACTION_DATABASE_RESTORE_ENTRY_HISTORY"
         const val ACTION_DATABASE_DELETE_ENTRY_HISTORY = "ACTION_DATABASE_DELETE_ENTRY_HISTORY"
-        const val ACTION_DATABASE_UPDATE_NAME_TASK = "ACTION_DATABASE_UPDATE_NAME_TASK"
-        const val ACTION_DATABASE_UPDATE_DESCRIPTION_TASK = "ACTION_DATABASE_UPDATE_DESCRIPTION_TASK"
-        const val ACTION_DATABASE_UPDATE_DEFAULT_USERNAME_TASK = "ACTION_DATABASE_UPDATE_DEFAULT_USERNAME_TASK"
-        const val ACTION_DATABASE_UPDATE_COMPRESSION_TASK = "ACTION_DATABASE_UPDATE_COMPRESSION_TASK"
-        const val ACTION_DATABASE_REMOVE_UNLINKED_DATA_TASK = "ACTION_DATABASE_REMOVE_UNLINKED_DATA_TASK"
-        const val ACTION_DATABASE_UPDATE_RECYCLE_BIN_TASK = "ACTION_DATABASE_UPDATE_RECYCLE_BIN_TASK"
-        const val ACTION_DATABASE_UPDATE_TEMPLATES_GROUP_TASK = "ACTION_DATABASE_UPDATE_TEMPLATES_GROUP_TASK"
-        const val ACTION_DATABASE_UPDATE_MAX_HISTORY_ITEMS_TASK = "ACTION_DATABASE_UPDATE_MAX_HISTORY_ITEMS_TASK"
-        const val ACTION_DATABASE_UPDATE_MAX_HISTORY_SIZE_TASK ="ACTION_DATABASE_UPDATE_MAX_HISTORY_SIZE_TASK"
         const val ACTION_DATABASE_UPDATE_ENCRYPTION_TASK = "ACTION_DATABASE_UPDATE_ENCRYPTION_TASK"
         const val ACTION_DATABASE_UPDATE_MEMORY_USAGE_TASK ="ACTION_DATABASE_UPDATE_MEMORY_USAGE_TASK"
         const val ACTION_DATABASE_UPDATE_PARALLELISM_TASK ="ACTION_DATABASE_UPDATE_PARALLELISM_TASK"
@@ -1337,28 +1251,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
 
         fun Bundle.getNewEntry(database: ContextualDatabase): EntryInfo? {
             return getNewEntries(database)?.get(0)
-        }
-
-        fun Bundle.getStringElements(
-            onElementsRetrieve: (oldElement: String, newElement: String) -> Unit
-        ) {
-            if (containsKey(OLD_ELEMENT_KEY)
-                && containsKey(NEW_ELEMENT_KEY)) {
-                val oldElement = getString(OLD_ELEMENT_KEY)!!
-                val newElement = getString(NEW_ELEMENT_KEY)!!
-                onElementsRetrieve.invoke(oldElement, newElement)
-            }
-        }
-
-        fun Bundle.getIntElements(
-            onElementsRetrieve: (oldElement: Int, newElement: Int) -> Unit
-        ) {
-            if (containsKey(OLD_ELEMENT_KEY)
-                && containsKey(NEW_ELEMENT_KEY)) {
-                val oldElement = getInt(OLD_ELEMENT_KEY)
-                val newElement = getInt(NEW_ELEMENT_KEY)
-                onElementsRetrieve.invoke(oldElement, newElement)
-            }
         }
 
         fun Bundle.getLongElements(

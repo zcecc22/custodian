@@ -20,21 +20,24 @@ It is a fork of [KeePassDX](https://github.com/Kunzisoft/KeePassDX) with fewer f
 one dark theme. It isn't affiliated with KeePassDX ([credits](#credits)).
 
 <p>
-  <img src="docs/screenshots/files.png" width="200" alt="The start screen: create a new database or open an existing one">
+  <img src="docs/screenshots/files.png" width="200" alt="The first start: open a database or create one">
+  <img src="docs/screenshots/editor.png" width="200" alt="The entry editor, with the passkey as one row">
   <img src="docs/screenshots/generator.png" width="200" alt="The password generator, with the strength in bits">
   <img src="docs/screenshots/settings.png" width="200" alt="The settings">
 </p>
 
 ## What it does
 
+- Works with one database, which it opens at every start.
 - Opens and saves `.kdbx` 3.1 and 4 files (AES, ChaCha20, Twofish; AES-KDF, Argon2d, Argon2id), with a
   password, a key file or both. Old `.kdb` files must be converted first, for example with KeePassXC.
 - Fills in logins in other apps and browsers, also from the suggestion strip of your keyboard.
-- Creates passkeys and signs in with them, on Android 14 or later.
-- Shows one-time codes (TOTP and HOTP) and takes `otpauth://` links.
-- Opens the database with your fingerprint, face or screen lock, if you turn that on.
+- Creates passkeys and signs in with them, on Android 14 or later. An entry shows its passkey as one row.
+- Shows one-time codes and takes a secret or an `otpauth://` link.
+- Opens the database with your fingerprint, face or phone PIN, if you turn that on.
 - Generates random passwords and shows their strength in bits.
-- Keeps groups, templates, attachments, custom icons, tags and the history of each entry.
+- Has one short form for every entry, and groups. What other apps add (attachments, more fields, tags, icons,
+  expiry dates, the history) stays in the file.
 
 [docs/HELP.md](docs/HELP.md) explains how to set these up.
 
@@ -57,7 +60,8 @@ it hasn't been audited.
 
 | | |
 |---|---|
-| **Removed** | Magikeyboard, the tutorial, hardware keys, the passphrase generator, the strength rating, entry colours (kept in the file, not shown), image zoom, the second icon set, settings import and export, cosmetic settings, translations, donation prompts, KeePass 1 (`.kdb`) files |
+| **Removed** | Magikeyboard, the tutorial, hardware keys, the passphrase generator, the strength rating, entry colours (kept in the file, not shown), image zoom, the second icon set, settings import and export, cosmetic settings, translations, donation prompts, KeePass 1 (`.kdb`) files, the list of recent files, editing templates, tags, extra fields and expiry dates, adding attachments, most settings |
+| **Copying passwords** | always allowed; the clipboard is still cleared after a time |
 | **Theme** | one: Selenized Dark |
 | **Android** | 12 or later |
 | **Cryptography** | the platform's AES, and Bouncy Castle for Argon2, ChaCha20 and Twofish, instead of bundled C code |

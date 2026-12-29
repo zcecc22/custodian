@@ -95,7 +95,6 @@ import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_GROUP_TASK
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.getNewEntry
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.settings.SettingsActivity
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.timeout.TimeoutHelper
@@ -381,8 +380,6 @@ class GroupActivity : DatabaseLockActivity() {
                 false
             }
         }
-
-        mGroupViewModel.assignPreferences()
         // Retrieve group if defined at launch
         manageIntent(intent)
 
@@ -494,9 +491,6 @@ class GroupActivity : DatabaseLockActivity() {
                                                     TypeMode.AUTOFILL -> {
                                                         if (!database.isReadOnly
                                                             && entry.allowedToSaveSearchInfo(searchInfo)
-                                                            && PreferencesUtil.isAutofillSaveSearchInfoEnable(
-                                                                this@GroupActivity
-                                                            )
                                                         ) {
                                                             updateEntryWithRegisterInfo(
                                                                 database = database,
@@ -943,8 +937,11 @@ class GroupActivity : DatabaseLockActivity() {
         entry: EntryInfo,
         registerInfo: RegisterInfo
     ) {
-        database.saveRegisterInfoIn(entry, registerInfo)
-        updateEntry(entry)
+        // The displayed entry has generated fields and resolved references, which must not be saved
+        database.getEntryInfoById(entry.nodeId, raw = true)?.let { rawEntry ->
+            database.saveRegisterInfoIn(rawEntry, registerInfo)
+            updateEntry(rawEntry)
+        }
     }
 
     private fun editEntry(database: ContextualDatabase?, entryId: EntryId?) {
@@ -1128,11 +1125,7 @@ class GroupActivity : DatabaseLockActivity() {
                 mSearchViewModel.clearSearch()
                 intent.removeModes()
                 intent.removeInfo()
-                if (PreferencesUtil.isLockDatabaseWhenBackButtonOnRootClicked(this)) {
-                    lockAndExit()
-                } else {
-                    backToTheAppCaller()
-                }
+                backToTheAppCaller()
             }
             else -> {
                 super.onRegularBackPressed()

@@ -5,7 +5,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import xyz.frentzel.custodian.app.App
 import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
 import xyz.frentzel.custodian.credentialprovider.SpecialMode
 import xyz.frentzel.custodian.credentialprovider.TypeMode
@@ -13,8 +12,6 @@ import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.settings.PreferencesUtil
-import xyz.frentzel.custodian.utils.parseUri
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -23,7 +20,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * ViewModel for managing a main credential with a single database file.
@@ -33,10 +29,8 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
     var databaseFileUri: Uri? = null
         private set
 
-    private var mRememberKeyFile: Boolean = false
     private var mIsReadOnlyEnabledByDefault: Boolean = false
     private var mUserVerificationModeEnabledByDefault: Boolean = false
-    private var mEmptyPasswordAllowed: Boolean = false
 
     var readOnly: Boolean = false
         private set
@@ -46,8 +40,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
     var userVerificationMode: Boolean = false
         private set
     private var mForceUserVerificationMode: Boolean = false
-
-    private var mIsDefaultDatabase: Boolean = false
 
     private var mFileDatabaseHistoryAction: FileDatabaseHistoryAction? = null
 
@@ -59,27 +51,20 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
 
     init {
         mFileDatabaseHistoryAction = FileDatabaseHistoryAction.getInstance(application.applicationContext)
-        refreshPreferences()
-    }
-
-    fun refreshPreferences() {
-        mRememberKeyFile = PreferencesUtil.rememberKeyFileLocations(getApplication())
         mIsReadOnlyEnabledByDefault = PreferencesUtil.isReadOnlyEnabledByDefault(getApplication())
         mUserVerificationModeEnabledByDefault = PreferencesUtil.isUserVerificationModeEnabledByDefault(getApplication())
-        mEmptyPasswordAllowed = PreferencesUtil.emptyPasswordAllowed(getApplication())
     }
 
     fun onConditionChanged(mainCredentialIsFilled: Boolean) {
         _databaseFileUIState.update {
             it.copy(
-                confirmButtonEnabled = if (mEmptyPasswordAllowed) true else mainCredentialIsFilled
+                confirmButtonEnabled = mainCredentialIsFilled
             )
         }
     }
 
     fun assignDatabaseUri(databaseUri: Uri?) {
         databaseFileUri = databaseUri
-        checkIfIsDefaultDatabase()
     }
 
     /**
@@ -93,33 +78,31 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         databaseFileUri?.let { databaseUri ->
             mFileDatabaseHistoryAction?.getDatabaseFile(databaseUri) { databaseFile ->
                 // Force read only if the file does not exist
-                val databaseFileExists = databaseFile?.databaseFileExists ?: false
+                val databaseFileExists = databaseFile.exists
                 mForceReadOnly = !databaseFileExists
                 mForceWrite = specialMode == SpecialMode.REGISTRATION
 
                 // Restore read-only state
                 readOnly = if (mForceReadOnly) true
                     else if (mForceWrite) false
-                    else databaseFile?.readOnly ?: mIsReadOnlyEnabledByDefault
+                    else databaseFile.readOnly ?: mIsReadOnlyEnabledByDefault
 
                 // Force User Verification if typeMode need it
                 mForceUserVerificationMode = typeMode.useUserVerification
 
                 // Restore User Verification state
                 userVerificationMode = if (mForceUserVerificationMode) true
-                    else databaseFile?.userVerification ?: mUserVerificationModeEnabledByDefault
+                    else databaseFile.userVerification ?: mUserVerificationModeEnabledByDefault
 
                 // Define KeyFile only if needed
                 val databaseKeyFileUri = mainCredential.keyFileUri
                 val keyFileUri =
-                    if (mRememberKeyFile
-                        && (databaseKeyFileUri == null || databaseKeyFileUri.toString().isEmpty())
-                    ) {
-                        databaseFile?.keyFileUri
+                    if (databaseKeyFileUri == null || databaseKeyFileUri.toString().isEmpty()) {
+                        databaseFile.keyFileUri
                     } else null
 
                 // Define title
-                val fileName = databaseFile?.databaseAlias ?: ""
+                val fileName = databaseFile.name
 
                 _databaseFileUIState.update {
                     it.copy(
@@ -166,11 +149,7 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
         cipherEncryptDatabase: CipherEncryptDatabase? = null,
     ) {
         viewModelScope.launch {
-            if (PreferencesUtil.deletePasswordAfterConnexionAttempt(getApplication())) {
-                _databaseFileEvent.emit(DatabaseFileEvent.ClearCredentialsView(
-                    clearKeyFile = !mRememberKeyFile
-                ))
-            }
+            _databaseFileEvent.emit(DatabaseFileEvent.ClearCredentialsView(clearKeyFile = false))
             if (readOnly && specialMode == SpecialMode.REGISTRATION) {
                 Log.e(TAG, "Unable to save a read-only database")
                 _databaseFileEvent.emit(
@@ -189,36 +168,6 @@ class MainCredentialViewModel(application: Application) : AndroidViewModel(appli
                             allowUserVerification = userVerificationMode,
                             cipherEncryptDatabase = cipherEncryptDatabase
                         )
-                    )
-                }
-            }
-        }
-    }
-
-    /**
-     * Checks if the given database URI corresponds to the default database.
-     */
-    fun checkIfIsDefaultDatabase() {
-        viewModelScope.launch {
-            databaseFileUri?.let { databaseUri ->
-                mIsDefaultDatabase = withContext(Dispatchers.IO) {
-                    PreferencesUtil.getDefaultDatabasePath(getApplication<App>().applicationContext)
-                        ?.parseUri() == databaseUri
-                }
-            } ?: run { mIsDefaultDatabase = false }
-        }
-    }
-
-    /**
-     * Removes the default database path from preferences.
-     */
-    fun removeDefaultDatabase() {
-        viewModelScope.launch {
-            if (mIsDefaultDatabase) {
-                withContext(Dispatchers.IO) {
-                    PreferencesUtil.saveDefaultDatabasePath(
-                        getApplication<App>().applicationContext,
-                        null,
                     )
                 }
             }

@@ -53,7 +53,7 @@ import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.model.AppOrigin
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_UPDATE_ENTRY_TASK
-import xyz.frentzel.custodian.settings.PasskeysSettingsActivity
+import xyz.frentzel.custodian.settings.SettingsActivity
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.utils.AppUtil.isInstalledBrowser
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
@@ -259,7 +259,7 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
             }
             if (isBrowserApp) {
                 setNeutralButton(R.string.passkeys_missing_signature_open_privileged_apps) { _, _ ->
-                    startActivity(Intent(this@PasskeyLauncherActivity, PasskeysSettingsActivity::class.java))
+                    startActivity(Intent(this@PasskeyLauncherActivity, SettingsActivity::class.java))
                     passkeyLauncherViewModel.cancelResult()
                 }
             }

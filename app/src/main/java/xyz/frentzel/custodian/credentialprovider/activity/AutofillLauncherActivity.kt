@@ -47,7 +47,6 @@ import xyz.frentzel.custodian.credentialprovider.autofill.AutofillHelper.retriev
 import xyz.frentzel.custodian.credentialprovider.viewmodel.AutofillLauncherViewModel
 import xyz.frentzel.custodian.credentialprovider.viewmodel.CredentialLauncherViewModel
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
 import xyz.frentzel.custodian.view.showAppPrivilegedDialog
@@ -82,7 +81,6 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
             intent.addAutofillComponent(retrieveAutofillComponent())
         }
         super.onCreate(savedInstanceState)
-        autofillLauncherViewModel.initialize()
         lifecycleScope.launch {
             // Initialize the parameters
             autofillLauncherViewModel.uiState.collect { uiState ->
@@ -228,28 +226,5 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
             }
         }
 
-        fun getPendingIntentForRegistration(
-            context: Context,
-            registerInfo: RegisterInfo
-        ): PendingIntent? {
-            try {
-                // Bypass intent issue
-                val tempBundle = Bundle().apply {
-                    addSpecialMode(SpecialMode.REGISTRATION)
-                    addRegisterInfo(registerInfo)
-                }
-                return PendingIntent.getActivity(
-                    context,
-                    randomRequestCode(),
-                    Intent(context, AutofillLauncherActivity::class.java).apply {
-                        putExtra(KEY_PENDING_INTENT_BUNDLE, tempBundle)
-                    },
-                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-                )
-            } catch (e: RuntimeException) {
-                Log.e(TAG, "Unable to create pending intent for registration", e)
-                return null
-            }
-        }
     }
 }

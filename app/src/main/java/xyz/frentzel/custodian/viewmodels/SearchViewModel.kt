@@ -24,7 +24,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.node.DefaultNodeFilter
 import xyz.frentzel.custodian.database.element.node.EmptyNodeFilter
 import xyz.frentzel.custodian.database.element.node.NodeFilter
@@ -78,9 +77,6 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
     var isSearchActivated: Boolean = false
         private set
 
-    private var mAutoFocusSearch: Boolean = PreferencesUtil.automaticallyFocusSearch(getApplication())
-    private var mShowExpiredEntries: Boolean = PreferencesUtil.showExpiredEntries(getApplication())
-    private var mShowTemplates: Boolean = PreferencesUtil.showTemplates(getApplication())
     private var mNodeFilter: NodeFilter = EmptyNodeFilter()
 
     fun saveSearchParameters() {
@@ -104,8 +100,7 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
         this.mDatabase = database
         this.mNodeFilter = DefaultNodeFilter(
             database = mDatabase,
-            showExpired = mShowExpiredEntries,
-            showTemplates = mShowTemplates
+            showTemplates = false
         )
         loadSearch()
     }
@@ -136,14 +131,9 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
                     else mCurrentGroup?.title
                         ?: getApplication<Application>().getString(R.string.search)
                     val numberResults = SearchHelper.showNumberOfSearchResults(searchGroup.numberOfSearchResults())
-                    val selectableTags = database.tagPoolWithoutHistory
-                    val tagsAvailable = database.allowTags()
-                    val tagsEnabled = database.tagPoolWithoutHistory.isNotEmpty()
                     val otherFieldsAvailable = database.allowEntryCustomFields()
                     val applicationIdsAvailable = database.allowEntryCustomFields()
                     val searchableGroupAvailable = database.allowCustomSearchableGroup()
-                    val templatesAvailable = database.allowTemplatesGroup
-                    val enableTemplates = database.templatesGroup != null
                     val children = searchGroup.getSearchResults()
                     withContext(Dispatchers.Main) {
                         _searchUIState.update { state ->
@@ -154,14 +144,9 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
                                 searchParameters = searchParameters,
                                 title = title,
                                 numberResults = numberResults,
-                                selectableTags = selectableTags,
-                                tagsAvailable = tagsAvailable,
-                                tagsEnabled = tagsEnabled,
                                 otherFieldsAvailable = otherFieldsAvailable,
                                 applicationIdsAvailable = applicationIdsAvailable,
                                 searchableGroupAvailable = searchableGroupAvailable,
-                                templatesAvailable = templatesAvailable,
-                                enableTemplates = enableTemplates
                             )
                         }
                     }
@@ -199,17 +184,6 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
                     autoSearch = true,
                     tempSearchInfo = false,
                     firstVisibleItem = mSearchState.firstVisibleItem,
-                    firstVisibleItemOffset = mSearchState.firstVisibleItemOffset
-                )
-                loadSearch()
-                activateSearch()
-            } else if (mAutoFocusSearch) {
-                // Expand the search view if defined in settings
-                mSearchState = SearchState(
-                    searchParameters = getDefaultSearchParameters(),
-                    autoSearch = false,
-                    tempSearchInfo = false,
-                    firstVisibleItem = mSearchState.firstVisibleItem ?: 0,
                     firstVisibleItemOffset = mSearchState.firstVisibleItemOffset
                 )
                 loadSearch()
@@ -280,14 +254,9 @@ class SearchViewModel(application: Application): AndroidViewModel(application) {
         val title: String = "",
         val numberResults: String = "0",
         val advanceSearchAllowed: Boolean = false,
-        val selectableTags: Tags = Tags(),
-        val tagsAvailable: Boolean = false,
-        val tagsEnabled: Boolean = false,
         val otherFieldsAvailable: Boolean = false,
         val applicationIdsAvailable: Boolean = false,
         val searchableGroupAvailable: Boolean = false,
-        val templatesAvailable: Boolean = false,
-        val enableTemplates: Boolean = false
     )
 
     companion object {

@@ -299,10 +299,6 @@ class Group : Node, GroupVersionedInterface<Group, Entry> {
       ------------
      */
 
-    var nodeIdKDBX: NodeId<UUID>
-        get() = groupKDBX?.nodeId ?: NodeIdUUID()
-        set(value) { groupKDBX?.nodeId = value }
-
     fun setNodeId(id: NodeIdUUID) {
         groupKDBX?.nodeId = id
     }

@@ -27,10 +27,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.database.element.Tag
 import xyz.frentzel.custodian.icons.IconDrawableFactory
 import xyz.frentzel.custodian.model.SortedGroupInfo
 import xyz.frentzel.custodian.view.strikeOut
@@ -113,29 +111,6 @@ class BreadcrumbAdapter(val context: Context)
         holder.groupNumbersView?.apply {
             text = node.numberOfChildEntries.toString()
         }
-
-        holder.tagsListView.apply {
-            val tags = node.tags
-            val tagsAdapter = TagsAdapter(context, TagsAdapter.TagViewType.SMALL)
-            layoutManager = LinearLayoutManager(
-                context,
-                LinearLayoutManager.HORIZONTAL,
-                false
-            )
-            adapter = tagsAdapter
-            tagsAdapter.setTags(tags)
-            tagsAdapter.onItemClickListener =
-                object : TagsAdapter.OnItemClickListener {
-                    override fun onItemClick(item: Tag) {
-                        onItemClickListener?.invoke(node)
-                    }
-                    override fun onItemLongClick(item: Tag): Boolean {
-                        onLongItemClickListener?.invoke(node)
-                        return true
-                    }
-                }
-            visibility = if (tags.isNotEmpty()) View.VISIBLE else View.GONE
-        }
     }
 
     override fun getItemCount(): Int {
@@ -146,6 +121,5 @@ class BreadcrumbAdapter(val context: Context)
         var groupIconView: ImageView? = itemView.findViewById(R.id.group_icon)
         var groupNumbersView: TextView? = itemView.findViewById(R.id.group_numbers)
         var groupNameView: TextView = itemView.findViewById(R.id.group_name)
-        var tagsListView: RecyclerView = itemView.findViewById(R.id.group_tags_list_view)
     }
 }

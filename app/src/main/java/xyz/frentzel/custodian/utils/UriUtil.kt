@@ -27,7 +27,6 @@ import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
 
 
 object UriUtil {
@@ -66,6 +65,7 @@ object UriUtil {
                         val takeFlags: Int = Intent.FLAG_GRANT_READ_URI_PERMISSION
                         releasePersistableUriPermission(uri, takeFlags)
                     }
+                    return
                 }
 
                 // Take missing permission
@@ -106,49 +106,6 @@ object UriUtil {
         uri?.let {
             persistUriPermission(this, it, release = true, readOnly = false)
         }
-    }
-
-    fun Context.releaseAllUnnecessaryPermissionUris() {
-        applicationContext?.let { appContext ->
-            val fileDatabaseHistoryAction = FileDatabaseHistoryAction.getInstance(appContext)
-            fileDatabaseHistoryAction.getDatabaseFileList { databaseFileList ->
-                val listToNotRemove = mutableListOf<Uri>()
-                databaseFileList.forEach {
-                    it.databaseUri?.let { databaseUri ->
-                        listToNotRemove.add(databaseUri)
-                    }
-                    it.keyFileUri?.let { keyFileUri ->
-                        listToNotRemove.add(keyFileUri)
-                    }
-                }
-                // Remove URI permission for not database files
-                val resolver = appContext.contentResolver
-                resolver.persistedUriPermissions.forEach { uriPermission ->
-                    val uri = uriPermission.uri
-                    if (!listToNotRemove.contains(uri))
-                        resolver.releaseUriPermission(uri)
-                }
-            }
-        }
-    }
-
-    fun Intent.getUri(key: String): Uri? {
-        try {
-            val clipData = this.clipData
-            if (clipData != null) {
-                if (clipData.description.label == key) {
-                    if (clipData.itemCount == 1) {
-                        val clipItem = clipData.getItemAt(0)
-                        if (clipItem != null) {
-                            return clipItem.uri
-                        }
-                    }
-                }
-            }
-        } catch (_: Exception) {
-            return this.getParcelableExtraCompat(key)
-        }
-        return null
     }
 
     fun Context.openUrl(url: String?) {

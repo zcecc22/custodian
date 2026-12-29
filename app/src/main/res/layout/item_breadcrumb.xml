@@ -60,13 +60,6 @@
                 android:maxLines="2"
                 android:ellipsize="end"
                 style="@style/CustodianStyle.Title.Group"/>
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/group_tags_list_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                android:orientation="horizontal"/>
         </LinearLayout>
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/group_separator"

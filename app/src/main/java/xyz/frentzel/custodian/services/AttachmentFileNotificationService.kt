@@ -33,7 +33,6 @@ import xyz.frentzel.custodian.database.DatabaseTaskProvider
 import xyz.frentzel.custodian.database.element.Attachment
 import xyz.frentzel.custodian.model.AttachmentState
 import xyz.frentzel.custodian.model.EntryAttachmentState
-import xyz.frentzel.custodian.model.StreamDirection
 import xyz.frentzel.custodian.tasks.BinaryDatabaseManager
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
 import xyz.frentzel.custodian.utils.DocumentInfo.Companion.getDocumentInfo
@@ -135,25 +134,8 @@ class AttachmentFileNotificationService: LockNotificationService() {
         } else null
 
         when(intent?.action) {
-            ACTION_ATTACHMENT_FILE_START_UPLOAD -> {
-                actionStartUploadOrDownload(downloadFileUri,
-                    intent,
-                    StreamDirection.UPLOAD)
-            }
-            ACTION_ATTACHMENT_FILE_STOP_UPLOAD -> {
-                actionStopUpload()
-            }
             ACTION_ATTACHMENT_FILE_START_DOWNLOAD -> {
-                actionStartUploadOrDownload(downloadFileUri,
-                    intent,
-                    StreamDirection.DOWNLOAD)
-            }
-            ACTION_ATTACHMENT_REMOVE -> {
-                intent.getParcelableExtraCompat<Attachment>(ATTACHMENT_KEY)?.let { entryAttachment ->
-                    attachmentNotificationList.firstOrNull { it.entryAttachmentState.attachment == entryAttachment }?.let { elementToRemove ->
-                        attachmentNotificationList.remove(elementToRemove)
-                    }
-                }
+                startDownload(downloadFileUri, intent)
             }
             else -> {
                 if (downloadFileUri != null) {
@@ -214,16 +196,8 @@ class AttachmentFileNotificationService: LockNotificationService() {
                 ?: attachmentNotification.uri.path
 
         val builder = buildNewNotification().apply {
-            when (attachmentNotification.entryAttachmentState.streamDirection) {
-                StreamDirection.UPLOAD -> {
-                    setSmallIcon(R.drawable.ic_file_upload_white_24dp)
-                    setContentTitle(getString(R.string.upload_attachment, fileName))
-                }
-                StreamDirection.DOWNLOAD -> {
-                    setSmallIcon(R.drawable.ic_file_download_white_24dp)
-                    setContentTitle(getString(R.string.download_attachment, fileName))
-                }
-            }
+            setSmallIcon(R.drawable.ic_file_download_white_24dp)
+            setContentTitle(getString(R.string.download_attachment, fileName))
             setAutoCancel(false)
             when (attachmentNotification.entryAttachmentState.downloadState) {
                 AttachmentState.START -> {
@@ -244,14 +218,7 @@ class AttachmentFileNotificationService: LockNotificationService() {
                 }
                 AttachmentState.COMPLETE -> {
                     setContentText(getString(R.string.download_complete))
-                    when (attachmentNotification.entryAttachmentState.streamDirection) {
-                        StreamDirection.UPLOAD -> {
-
-                        }
-                        StreamDirection.DOWNLOAD -> {
-                            setContentIntent(pendingContentIntent)
-                        }
-                    }
+                    setContentIntent(pendingContentIntent)
                     setDeleteIntent(pendingDeleteIntent)
                     setOngoing(false)
                 }
@@ -326,10 +293,9 @@ class AttachmentFileNotificationService: LockNotificationService() {
         }
     }
 
-    private fun actionStartUploadOrDownload(
+    private fun startDownload(
         fileUri: Uri?,
-        intent: Intent,
-        streamDirection: StreamDirection
+        intent: Intent
     ) {
         if (fileUri != null
                 && intent.hasExtra(ATTACHMENT_KEY)) {
@@ -340,7 +306,6 @@ class AttachmentFileNotificationService: LockNotificationService() {
                             ?.notificationId ?: notificationId) + 1
                     val entryAttachmentState = EntryAttachmentState(
                         attachment = entryAttachment,
-                        streamDirection = streamDirection,
                         downloadState = AttachmentState.START
                     )
                     val attachmentNotification = AttachmentNotification(fileUri, nextNotificationId, entryAttachmentState)
@@ -359,21 +324,8 @@ class AttachmentFileNotificationService: LockNotificationService() {
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Unable to upload/download $fileUri", e)
+                Log.e(TAG, "Unable to save an attachment in $fileUri", e)
             }
-        }
-    }
-
-    private fun actionStopUpload() {
-        try {
-            // Stop each upload
-            attachmentNotificationList.filter {
-                it.entryAttachmentState.streamDirection == StreamDirection.UPLOAD
-            }.forEach {
-                it.attachmentFileAction?.cancel()
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Unable to stop upload", e)
         }
     }
 
@@ -409,33 +361,15 @@ class AttachmentFileNotificationService: LockNotificationService() {
                         try {
                                 downloadState = AttachmentState.IN_PROGRESS
 
-                                when (streamDirection) {
-                                    StreamDirection.UPLOAD -> {
-                                        BinaryDatabaseManager.uploadToDatabase(
-                                                database,
-                                                attachmentNotification.uri,
-                                                attachment.binaryData,
-                                                contentResolver,
-                                                { percent ->
-                                                    publishProgress(percent)
-                                                },
-                                                { // Cancellation
-                                                    downloadState == AttachmentState.CANCELED
-                                                }
-                                        )
+                                BinaryDatabaseManager.downloadFromDatabase(
+                                    database,
+                                    attachmentNotification.uri,
+                                    attachment.binaryData,
+                                    contentResolver,
+                                    { percent ->
+                                        publishProgress(percent)
                                     }
-                                    StreamDirection.DOWNLOAD -> {
-                                        BinaryDatabaseManager.downloadFromDatabase(
-                                                database,
-                                                attachmentNotification.uri,
-                                                attachment.binaryData,
-                                                contentResolver,
-                                                { percent ->
-                                                    publishProgress(percent)
-                                                }
-                                        )
-                                    }
-                                }
+                                )
                         } catch (e: Exception) {
                             e.printStackTrace()
                             downloadState = AttachmentState.ERROR
@@ -493,10 +427,7 @@ class AttachmentFileNotificationService: LockNotificationService() {
 
         private const val CHANNEL_ATTACHMENT_ID = "xyz.frentzel.custodian.notification.channel.attachment"
 
-        const val ACTION_ATTACHMENT_FILE_START_UPLOAD = "ACTION_ATTACHMENT_FILE_START_UPLOAD"
-        const val ACTION_ATTACHMENT_FILE_STOP_UPLOAD = "ACTION_ATTACHMENT_FILE_STOP_UPLOAD"
         const val ACTION_ATTACHMENT_FILE_START_DOWNLOAD = "ACTION_ATTACHMENT_FILE_START_DOWNLOAD"
-        const val ACTION_ATTACHMENT_REMOVE = "ACTION_ATTACHMENT_REMOVE"
 
         const val FILE_URI_KEY = "FILE_URI_KEY"
         const val ATTACHMENT_KEY = "ATTACHMENT_KEY"

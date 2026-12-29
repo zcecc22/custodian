@@ -58,7 +58,6 @@ import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_RELYING_PARTY
 import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_USERNAME
 import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_USER_HANDLE
 import xyz.frentzel.custodian.model.PasskeyEntryFields.PASSKEY_FIELD
-import xyz.frentzel.custodian.otp.OtpEntryFields.OTP_TOKEN_FIELD
 
 fun LocalizedException.getLocalizedMessage(resources: Resources): String? =
     when (this) {
@@ -94,21 +93,6 @@ fun CompressionAlgorithm.getLocalizedName(resources: Resources): String {
         CompressionAlgorithm.NONE -> resources.getString(R.string.compression_none)
         CompressionAlgorithm.GZIP -> resources.getString(R.string.compression_gzip)
     }
-}
-
-fun TemplateField.isStandardPasswordName(context: Context, name: String): Boolean {
-    return name.equals(LABEL_PASSWORD, true)
-            || name == getLocalizedName(context, LABEL_PASSWORD)
-}
-
-fun TemplateField.isOtpLabel(context: Context, name: String): Boolean {
-    return name.equals(OTP_TOKEN_FIELD, true)
-            || name == getLocalizedName(context, OTP_TOKEN_FIELD)
-}
-
-fun TemplateField.isPasskeyLabel(context: Context, name: String): Boolean {
-    return name.equals(PASSKEY_FIELD, true)
-            || name == getLocalizedName(context, PASSKEY_FIELD)
 }
 
 fun TemplateField.getLocalizedName(context: Context?, name: String): String {

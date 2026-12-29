@@ -46,7 +46,6 @@ import xyz.frentzel.custodian.database.element.node.Nodes
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.GroupInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
 import xyz.frentzel.custodian.database.exception.NoMemoryDatabaseException
@@ -70,7 +69,6 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     private var mLockReceiver: LockReceiver? = null
     private var mExitLock: Boolean = false
     protected var mDatabaseAllowUserVerification: Boolean = true
-    private var mAutoSaveEnable: Boolean = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -185,7 +183,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                     showDatabaseAction(
                         when (actionTask) {
                             DatabaseTaskNotificationService.ACTION_DATABASE_MERGE_TASK ->
-                                if (database.isReadOnly || !PreferencesUtil.isAutoSaveDatabaseEnabled(this))
+                                if (database.isReadOnly)
                                     R.string.temporary_merge_success
                                 else
                                     R.string.merge_success
@@ -222,11 +220,11 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     }
 
     fun mergeDatabase() {
-        mDatabaseViewModel.mergeDatabase(save = mAutoSaveEnable)
+        mDatabaseViewModel.mergeDatabase(save = true)
     }
 
     fun mergeDatabaseFrom(uri: Uri, mainCredential: MainCredential) {
-        mDatabaseViewModel.mergeDatabase(mAutoSaveEnable, uri, mainCredential)
+        mDatabaseViewModel.mergeDatabase(true, uri, mainCredential)
     }
 
     fun reloadDatabase() {
@@ -237,13 +235,13 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         parentId: GroupId,
         groupInfo: GroupInfo
     ) {
-        mDatabaseViewModel.createGroup(parentId, groupInfo, mAutoSaveEnable)
+        mDatabaseViewModel.createGroup(parentId, groupInfo, true)
     }
 
     fun updateGroup(
         groupInfo: GroupInfo
     ) {
-        mDatabaseViewModel.updateGroup(groupInfo, mAutoSaveEnable)
+        mDatabaseViewModel.updateGroup(groupInfo, true)
     }
 
     fun touchGroup(
@@ -256,13 +254,13 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         parentId: GroupId,
         entryInfo: EntryInfo
     ) {
-        mDatabaseViewModel.createEntry(parentId, entryInfo, mAutoSaveEnable)
+        mDatabaseViewModel.createEntry(parentId, entryInfo, true)
     }
 
     fun updateEntry(
         entryInfo: EntryInfo
     ) {
-        mDatabaseViewModel.updateEntry(entryInfo, mAutoSaveEnable)
+        mDatabaseViewModel.updateEntry(entryInfo, true)
     }
 
     fun touchEntry(
@@ -275,28 +273,28 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         mainEntryId: EntryId,
         entryHistoryPosition: Int
     ) {
-        mDatabaseViewModel.restoreEntryHistory(mainEntryId, entryHistoryPosition, mAutoSaveEnable)
+        mDatabaseViewModel.restoreEntryHistory(mainEntryId, entryHistoryPosition, true)
     }
 
     fun deleteEntryHistory(
         mainEntryId: EntryId,
         entryHistoryPosition: Int
     ) {
-        mDatabaseViewModel.deleteEntryHistory(mainEntryId, entryHistoryPosition, mAutoSaveEnable)
+        mDatabaseViewModel.deleteEntryHistory(mainEntryId, entryHistoryPosition, true)
     }
 
     fun copyNodes(
         newParentId: GroupId,
         nodesToCopy: Nodes
     ) {
-        mDatabaseViewModel.copyNodes(newParentId, nodesToCopy, mAutoSaveEnable)
+        mDatabaseViewModel.copyNodes(newParentId, nodesToCopy, true)
     }
 
     fun moveNodes(
         newParentId: GroupId,
         nodesToMove: Nodes
     ) {
-        mDatabaseViewModel.moveNodes(newParentId, nodesToMove, mAutoSaveEnable)
+        mDatabaseViewModel.moveNodes(newParentId, nodesToMove, true)
     }
 
     fun deleteNodes(nodes: Nodes, recycleBin: Boolean = false) {
@@ -311,7 +309,7 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
     }
 
     private fun deleteDatabaseNodes(nodes: Nodes) {
-        mDatabaseViewModel.deleteNodes(nodes, mAutoSaveEnable)
+        mDatabaseViewModel.deleteNodes(nodes, true)
     }
 
     private fun checkRegister() {
@@ -325,9 +323,6 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
 
     override fun onResume() {
         super.onResume()
-
-        // To refresh when back to normal workflow from selection workflow
-        mAutoSaveEnable = PreferencesUtil.isAutoSaveDatabaseEnabled(this)
 
         // Invalidate timeout by touch
         mDatabase?.let { database ->

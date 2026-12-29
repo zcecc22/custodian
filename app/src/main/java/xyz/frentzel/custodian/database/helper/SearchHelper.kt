@@ -24,7 +24,6 @@ import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.search.SearchParameters
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.settings.PreferencesUtil.searchSubDomains
 import xyz.frentzel.custodian.timeout.TimeoutHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,26 +59,19 @@ object SearchHelper {
     private fun getConcreteWebDomain(
         context: Context,
         webDomain: String?,
-        concreteWebDomain: (searchSubDomains: Boolean, concreteWebDomain: String?) -> Unit
+        concreteWebDomain: (concreteWebDomain: String?) -> Unit
     ) {
-        val searchSubDomains = searchSubDomains(context)
-        if (webDomain != null) {
-            // Warning, the web domain may contain an IP, if so, do not crop it
-            if (searchSubDomains
-                || Regex(SearchInfo.WEB_IP_REGEX).matches(webDomain)) {
-                concreteWebDomain.invoke(searchSubDomains, webDomain)
-            } else {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val publicSuffixList = PublicSuffixList(context)
-                    val publicSuffix = publicSuffixList
-                        .getPublicSuffixPlusOne(webDomain).await()
-                    withContext(Dispatchers.Main) {
-                        concreteWebDomain.invoke(false, publicSuffix)
-                    }
+        // Warning, the web domain may contain an IP, if so, do not crop it
+        if (webDomain == null || Regex(SearchInfo.WEB_IP_REGEX).matches(webDomain)) {
+            concreteWebDomain.invoke(webDomain)
+        } else {
+            CoroutineScope(Dispatchers.IO).launch {
+                val publicSuffix = PublicSuffixList(context)
+                    .getPublicSuffixPlusOne(webDomain).await()
+                withContext(Dispatchers.Main) {
+                    concreteWebDomain.invoke(publicSuffix)
                 }
             }
-        } else {
-            concreteWebDomain.invoke(searchSubDomains, null)
         }
     }
 
@@ -95,7 +87,7 @@ object SearchHelper {
         getConcreteWebDomain(
             context,
             webDomain
-        ) { searchSubDomains, concreteDomain ->
+        ) { concreteDomain ->
             var query = this.toString()
             if (isDomainSearch && concreteDomain != null)
                 query = concreteDomain
@@ -113,7 +105,7 @@ object SearchHelper {
                     searchAppOrigin = appOrigin
                     searchInUrls = isDomainSearch
                     searchByDomain = true
-                    searchBySubDomain = searchSubDomains
+                    searchBySubDomain = false
                     searchInRelyingParty = isPasskeySearch
                     credentialIds = optionsString()
                     searchInNotes = false

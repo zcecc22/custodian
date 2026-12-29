@@ -62,7 +62,6 @@ import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.model.SignatureNotFoundException
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.getNewEntry
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
@@ -82,19 +81,13 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
     private var mCreationParameters: PublicKeyCredentialCreationParameters? = null
     private var mPasskey: Passkey? = null
 
-    private var mLockDatabaseAfterSelection: Boolean = false
     private var mUserVerified: Boolean = true
-    private var mBackupEligibility: Boolean = true
-    private var mBackupState: Boolean = false
 
     private val mUiState = MutableStateFlow<UIState>(UIState.Loading)
     val uiState: StateFlow<UIState> = mUiState.asStateFlow()
 
     fun initialize(userVerified: Boolean) {
-        mLockDatabaseAfterSelection = PreferencesUtil.isPasskeyCloseDatabaseEnable(getApplication())
         mUserVerified = userVerified
-        mBackupEligibility = PreferencesUtil.isPasskeyBackupEligibilityEnable(getApplication())
-        mBackupState = PreferencesUtil.isPasskeyBackupStateEnable(getApplication())
     }
 
     fun showAppPrivilegedDialog(
@@ -122,7 +115,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                 if (database.isReadOnly)
                     throw RegisterInReadOnlyDatabaseException()
                 // Update the entry with app signature
-                val entryInfo = database.getEntryInfoById(nodeId)
+                val entryInfo = database.getEntryInfoById(nodeId, raw = true)
                     ?: throw GetCredentialUnknownException("No passkey with nodeId $nodeId found")
                 entryInfo.saveAppOrigin(temptingApp, database.allowEntryCustomFields())
                 mUiState.value = UIState.UpdateEntry(entryInfo)
@@ -304,12 +297,12 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                                 ),
                                 passkey = passkey,
                                 userVerified = mUserVerified,
-                                defaultBackupEligibility = mBackupEligibility,
-                                defaultBackupState = mBackupState
+                                defaultBackupEligibility = PASSKEY_BACKUP_ELIGIBLE,
+                                defaultBackupState = PASSKEY_BACKED_UP
                             )
                         )
                     )
-                    setResult(result, lockDatabase = mLockDatabaseAfterSelection)
+                    setResult(result, lockDatabase = true)
                 } catch (e: SignatureNotFoundException) {
                     // Request the dialog if signature exception
                     showAppSignatureDialog(e.temptingApp, nodeId)
@@ -361,8 +354,8 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                                         ),
                                         passkey = passkey,
                                         userVerified = mUserVerified,
-                                        defaultBackupEligibility = mBackupEligibility,
-                                        defaultBackupState = mBackupState
+                                        defaultBackupEligibility = PASSKEY_BACKUP_ELIGIBLE,
+                                        defaultBackupState = PASSKEY_BACKED_UP
                                     )
                                 )
                             )
@@ -370,7 +363,7 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                             throw IOException("Usage parameters is null")
                         }
                         withContext(Dispatchers.Main) {
-                            setResult(responseIntent, lockDatabase = mLockDatabaseAfterSelection)
+                            setResult(responseIntent, lockDatabase = true)
                         }
                     }
                 }
@@ -398,8 +391,8 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
             retrievePasskeyCreationRequestParameters(
                 intent = intent,
                 context = getApplication(),
-                defaultBackupEligibility = mBackupEligibility,
-                defaultBackupState = mBackupState,
+                defaultBackupEligibility = PASSKEY_BACKUP_ELIGIBLE,
+                defaultBackupState = PASSKEY_BACKED_UP,
                 passkeyCreated = { passkey, appInfoToStore, publicKeyCredentialParameters ->
                     // Save the requested parameters
                     mPasskey = passkey
@@ -505,9 +498,9 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                                         publicKeyCredentialCreationParameters = it,
                                         userVerified = mUserVerified,
                                         backupEligibility = passkey?.backupEligibility
-                                            ?: mBackupEligibility,
+                                            ?: PASSKEY_BACKUP_ELIGIBLE,
                                         backupState = passkey?.backupState
-                                            ?: mBackupState,
+                                            ?: PASSKEY_BACKED_UP,
                                     )
                                 )
                             }
@@ -555,5 +548,9 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
 
     companion object {
         private val TAG = PasskeyLauncherViewModel::class.java.name
+
+        /** The database is a file that is copied and synchronized, so a passkey in it is too */
+        private const val PASSKEY_BACKUP_ELIGIBLE = true
+        private const val PASSKEY_BACKED_UP = true
     }
 }

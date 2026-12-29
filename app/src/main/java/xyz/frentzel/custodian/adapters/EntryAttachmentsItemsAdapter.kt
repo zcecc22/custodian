@@ -40,7 +40,6 @@ import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
 import xyz.frentzel.custodian.database.helper.getLocalizedName
 import xyz.frentzel.custodian.model.AttachmentState
 import xyz.frentzel.custodian.model.EntryAttachmentState
-import xyz.frentzel.custodian.model.StreamDirection
 import xyz.frentzel.custodian.services.AttachmentFileNotificationService.Companion.FILE_PROGRESSION_MAX
 import xyz.frentzel.custodian.tasks.BinaryDatabaseManager
 import xyz.frentzel.custodian.view.collapse
@@ -70,7 +69,6 @@ class EntryAttachmentsItemsAdapter(val context: Context)
             return p0.attachment.name == p1.attachment.name
                     && p0.downloadState == p1.downloadState
                     && p0.downloadProgression == p1.downloadProgression
-                    && p0.streamDirection == p1.streamDirection
                     && p0.attachment.binaryData == p1.attachment.binaryData
         }
 
@@ -177,53 +175,28 @@ class EntryAttachmentsItemsAdapter(val context: Context)
             }
         }
         holder.binaryFileProgress.max = FILE_PROGRESSION_MAX
-        when (entryAttachmentState.streamDirection) {
-            StreamDirection.UPLOAD -> {
-                holder.binaryFileProgressIcon.isActivated = true
-                when (entryAttachmentState.downloadState) {
-                    AttachmentState.START,
-                    AttachmentState.IN_PROGRESS -> {
-                        holder.binaryFileProgressContainer.visibility = View.VISIBLE
-                        holder.binaryFileProgress.apply {
-                            visibility = View.VISIBLE
-                            progress = entryAttachmentState.downloadProgression
-                        }
-                        holder.binaryFileDeleteButton.apply {
-                            visibility = View.GONE
-                            setOnClickListener(null)
-                        }
-                    }
-                    AttachmentState.ERROR,
+        // Either deletes (the editor) or saves as a file on a tap (the entry screen)
+        if (onDeleteButtonClickListener != null) {
+            holder.binaryFileProgressContainer.visibility = View.GONE
+            holder.binaryFileProgress.visibility = View.GONE
+            onBindDeleteButton(holder, holder.binaryFileDeleteButton, entryAttachmentState)
+            holder.binaryFileInfo.setOnClickListener(null)
+        } else {
+            holder.binaryFileProgressContainer.visibility = View.VISIBLE
+            holder.binaryFileDeleteButton.visibility = View.GONE
+            holder.binaryFileProgress.apply {
+                visibility = when (entryAttachmentState.downloadState) {
+                    AttachmentState.COMPLETE,
                     AttachmentState.CANCELED,
-                    AttachmentState.COMPLETE -> {
-                        holder.binaryFileProgressContainer.visibility = View.GONE
-                        holder.binaryFileProgress.visibility = View.GONE
-                        holder.binaryFileDeleteButton.apply {
-                            visibility = View.VISIBLE
-                            onBindDeleteButton(holder, this, entryAttachmentState)
-                        }
-                    }
-                }
-                holder.binaryFileInfo.setOnClickListener(null)
-            }
-            StreamDirection.DOWNLOAD -> {
-                holder.binaryFileProgressIcon.isActivated = false
-                holder.binaryFileProgressContainer.visibility = View.VISIBLE
-                holder.binaryFileDeleteButton.visibility = View.GONE
-                holder.binaryFileProgress.apply {
-                    visibility = when (entryAttachmentState.downloadState) {
-                        AttachmentState.COMPLETE,
-                        AttachmentState.CANCELED,
-                        AttachmentState.ERROR -> View.GONE
+                    AttachmentState.ERROR -> View.GONE
 
-                        AttachmentState.START,
-                        AttachmentState.IN_PROGRESS -> View.VISIBLE
-                    }
-                    setProgressCompat(entryAttachmentState.downloadProgression, true)
+                    AttachmentState.START,
+                    AttachmentState.IN_PROGRESS -> View.VISIBLE
                 }
-                holder.binaryFileInfo.setOnClickListener {
-                    onItemClickListener?.invoke(entryAttachmentState)
-                }
+                setProgressCompat(entryAttachmentState.downloadProgression, true)
+            }
+            holder.binaryFileInfo.setOnClickListener {
+                onItemClickListener?.invoke(entryAttachmentState)
             }
         }
     }

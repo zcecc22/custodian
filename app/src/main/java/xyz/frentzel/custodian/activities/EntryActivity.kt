@@ -37,19 +37,15 @@ import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
-import com.google.android.material.tabs.TabLayout
 import com.google.android.material.color.MaterialColors
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.createFile
 import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.registerCreateFile
 import xyz.frentzel.custodian.activities.legacy.DatabaseLockActivity
-import xyz.frentzel.custodian.adapters.TagsAdapter
 import xyz.frentzel.custodian.credentialprovider.SpecialMode
 import xyz.frentzel.custodian.credentialprovider.UserVerificationActionType
 import xyz.frentzel.custodian.credentialprovider.UserVerificationData
@@ -58,14 +54,12 @@ import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.Attachment
 import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.database.element.Field
-import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.template.TemplateField
 import xyz.frentzel.custodian.database.helper.getLocalizedName
 import xyz.frentzel.custodian.model.EntryAttachmentState
 import xyz.frentzel.custodian.services.AttachmentFileNotificationService
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_DELETE_ENTRY_HISTORY
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_RESTORE_ENTRY_HISTORY
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.tasks.AttachmentFileBinderManager
 import xyz.frentzel.custodian.timeout.TimeoutHelper
@@ -92,9 +86,6 @@ class EntryActivity : DatabaseLockActivity() {
     private var appBarLayout: AppBarLayout? = null
     private var titleIconView: ImageView? = null
     private var historyView: View? = null
-    private var tagsListView: RecyclerView? = null
-    private var entryContentTab: TabLayout? = null
-    private var tagsAdapter: TagsAdapter? = null
     private var entryProgress: LinearProgressIndicator? = null
     private var lockView: View? = null
     private var toolbar: Toolbar? = null
@@ -150,8 +141,6 @@ class EntryActivity : DatabaseLockActivity() {
         appBarLayout = findViewById(R.id.app_bar)
         titleIconView = findViewById(R.id.entry_icon)
         historyView = findViewById(R.id.history_container)
-        tagsListView = findViewById(R.id.entry_tags_list_view)
-        entryContentTab = findViewById(R.id.entry_content_tab)
         entryProgress = findViewById(R.id.entry_progress)
         lockView = findViewById(R.id.lock_button)
         loadingView = findViewById(R.id.loading)
@@ -172,27 +161,6 @@ class EntryActivity : DatabaseLockActivity() {
         // Empty title
         collapsingToolbarLayout?.title = " "
         toolbar?.title = " "
-
-        // Init Tags adapter
-        tagsAdapter = TagsAdapter(this)
-        tagsListView?.apply {
-            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
-            adapter = tagsAdapter
-            isFocusable = false
-        }
-
-        // Init content tab
-        entryContentTab?.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-                mEntryViewModel.onSectionSelected(EntryViewModel.EntrySection.
-                    getEntrySectionByPosition(tab?.position ?: 0)
-                )
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab?) {}
-
-            override fun onTabReselected(tab: TabLayout.Tab?) {}
-        })
 
         // Get Entry from UUID
         try {
@@ -229,10 +197,6 @@ class EntryActivity : DatabaseLockActivity() {
                         val entryTitle = entryInfo?.title?.ifEmpty { entryInfo.nodeId.toString() } ?: ""
                         collapsingToolbarLayout?.title = entryTitle
                         toolbar?.title = entryTitle
-                        // Assign tags
-                        val tags = entryInfo?.tags ?: Tags()
-                        tagsListView?.visibility = if (tags.isEmpty()) View.GONE else View.VISIBLE
-                        tagsAdapter?.setTags(tags)
                         // Icon
                         entryInfo?.icon?.let { icon ->
                             val colorSecondary = MaterialColors.getColor(
@@ -260,10 +224,6 @@ class EntryActivity : DatabaseLockActivity() {
                             is EntryViewModel.EntryEvent.EntryLoaded -> {
                                 // To sort by access
                                 touchEntry(event.entryInfo)
-                            }
-                            is EntryViewModel.EntryEvent.SectionSelected -> {
-                                // Update section selection
-                                entryContentTab?.getTabAt(event.section.position)?.select()
                             }
                             is EntryViewModel.EntryEvent.AttachmentSelected -> {
                                 mAttachmentSelected = event.attachment
@@ -348,7 +308,7 @@ class EntryActivity : DatabaseLockActivity() {
                 }
                 launch {
                     mUserVerificationViewModel.onUserVerificationCanceled.collect { result ->
-                        coordinatorLayout?.showError(result.error, R.id.entry_content_tab)
+                        coordinatorLayout?.showError(result.error)
                     }
                 }
                 launch {
@@ -428,9 +388,7 @@ class EntryActivity : DatabaseLockActivity() {
         }
 
         // Keep the screen on
-        if (PreferencesUtil.isKeepScreenOnEnabled(this)) {
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     override fun onPause() {

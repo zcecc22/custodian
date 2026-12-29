@@ -19,13 +19,11 @@
  */
 package xyz.frentzel.custodian.activities.fragments
 
-import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -39,13 +37,10 @@ import xyz.frentzel.custodian.adapters.EntryAttachmentsItemsAdapter
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.FieldProtection
-import xyz.frentzel.custodian.model.StreamDirection
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.utils.TimeUtil.getDateTimeString
-import xyz.frentzel.custodian.view.TemplateView
+import xyz.frentzel.custodian.view.EntryFieldsView
 import xyz.frentzel.custodian.view.collapse
 import xyz.frentzel.custodian.view.expand
-import xyz.frentzel.custodian.view.hideByFading
 import xyz.frentzel.custodian.view.showByFading
 import xyz.frentzel.custodian.viewmodels.AttachmentsViewModel
 import xyz.frentzel.custodian.viewmodels.EntryViewModel
@@ -56,10 +51,7 @@ import kotlinx.coroutines.launch
 class EntryFragment: DatabaseFragment() {
 
     private lateinit var rootView: View
-    private lateinit var mainSection: View
-    private lateinit var advancedSection: View
-
-    private lateinit var templateView: TemplateView
+    private lateinit var fieldsView: EntryFieldsView
 
     private lateinit var creationDateView: TextView
     private lateinit var modificationDateView: TextView
@@ -67,8 +59,6 @@ class EntryFragment: DatabaseFragment() {
     private lateinit var attachmentsContainerView: View
     private lateinit var attachmentsListView: RecyclerView
     private var attachmentsAdapter: EntryAttachmentsItemsAdapter? = null
-
-    private lateinit var customDataView: TextView
 
 
     private val mEntryViewModel: EntryViewModel by activityViewModels()
@@ -92,15 +82,11 @@ class EntryFragment: DatabaseFragment() {
             view.isVisible = false
         }
 
-        mainSection = view.findViewById(R.id.entry_section_main)
-        advancedSection = view.findViewById(R.id.entry_section_advanced)
+        fieldsView = view.findViewById(R.id.entry_fields)
 
-        templateView = view.findViewById(R.id.entry_template)
-
-        templateView.apply {
+        fieldsView.apply {
             // Set copy buttons
             onChangeFieldProtectionClickListener = mEntryViewModel::requestChangeFieldProtection
-            onAskCopySafeClickListener = ::showClipboardDialog
             onCopyActionClickListener = mEntryViewModel::requestCopyField
             // OTP timer updated
             onOtpUpdatedListener = mEntryViewModel::onOtpElementUpdated
@@ -115,10 +101,6 @@ class EntryFragment: DatabaseFragment() {
 
         creationDateView = view.findViewById(R.id.entry_created)
         modificationDateView = view.findViewById(R.id.entry_modified)
-
-        // TODO Custom data
-        // customDataView = view.findViewById(R.id.entry_custom_data)
-
 
         context?.let { context ->
             attachmentsAdapter = EntryAttachmentsItemsAdapter(context)
@@ -152,8 +134,8 @@ class EntryFragment: DatabaseFragment() {
                         }
                 }
                 launch {
-                    mAttachmentsViewModel.attachmentsUIState.collect { state ->
-                        attachmentsAdapter?.assignItems(state.attachments)
+                    mAttachmentsViewModel.attachments.collect { attachments ->
+                        attachmentsAdapter?.assignItems(attachments)
                     }
                 }
                 launch {
@@ -161,18 +143,6 @@ class EntryFragment: DatabaseFragment() {
                         when (event) {
                             is EntryViewModel.EntryEvent.EntryLoaded -> {
                                 resetAppTimeoutWhenViewFocusedOrChanged(rootView)
-                            }
-                            is EntryViewModel.EntryEvent.SectionSelected -> {
-                                when (event.section) {
-                                    EntryViewModel.EntrySection.MAIN -> {
-                                        mainSection.showByFading()
-                                        advancedSection.hideByFading()
-                                    }
-                                    EntryViewModel.EntrySection.ADVANCED -> {
-                                        mainSection.hideByFading()
-                                        advancedSection.showByFading()
-                                    }
-                                }
                             }
                             else -> {}
                         }
@@ -193,9 +163,8 @@ class EntryFragment: DatabaseFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        templateView.apply {
+        fieldsView.apply {
             onChangeFieldProtectionClickListener = null
-            onAskCopySafeClickListener = null
             onCopyActionClickListener = null
             onOtpUpdatedListener = null
         }
@@ -207,56 +176,21 @@ class EntryFragment: DatabaseFragment() {
     }
 
     private fun assignEntryInfo(entryInfo: EntryInfo) {
-        // Set template
-        templateView.setTemplate(entryInfo.template)
-
         // Populate entry views
-        templateView.setEntryInfo(entryInfo)
+        fieldsView.setEntryInfo(entryInfo)
 
         // Assign attachments
         val attachments = entryInfo.attachments
         attachmentsContainerView.isVisible = attachments.isNotEmpty()
-        mAttachmentsViewModel.setAttachments(
-            attachments = attachments,
-            direction = StreamDirection.DOWNLOAD
-        )
+        mAttachmentsViewModel.setAttachments(attachments)
 
         // Assign dates
         creationDateView.text = entryInfo.creationTime.getDateTimeString(resources)
         modificationDateView.text = entryInfo.lastModificationTime.getDateTimeString(resources)
-
-        // Assign special data
     }
 
     fun updateField(field: FieldProtection) {
-        templateView.setFieldProtection(field)
-    }
-
-    private fun showClipboardDialog() {
-        context?.let {
-            AlertDialog.Builder(it)
-                .setMessage(
-                    getString(R.string.allow_copy_password_warning) +
-                            "\n\n" +
-                            getString(R.string.clipboard_warning)
-                )
-                .create().apply {
-                    setButton(AlertDialog.BUTTON_POSITIVE, getText(R.string.enable)) { dialog, _ ->
-                        PreferencesUtil.setAllowCopyPasswordAndProtectedFields(context, true)
-                        finishDialog(dialog)
-                    }
-                    setButton(AlertDialog.BUTTON_NEGATIVE, getText(R.string.disable)) { dialog, _ ->
-                        PreferencesUtil.setAllowCopyPasswordAndProtectedFields(context, false)
-                        finishDialog(dialog)
-                    }
-                    show()
-                }
-        }
-    }
-
-    private fun finishDialog(dialog: DialogInterface) {
-        dialog.dismiss()
-        templateView.reload()
+        fieldsView.setFieldProtection(field)
     }
 
     companion object {

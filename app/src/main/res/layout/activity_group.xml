@@ -84,7 +84,7 @@
             android:id="@+id/group_coordinator"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/activity_group_header">
 
             <com.google.android.material.appbar.AppBarLayout
@@ -117,7 +117,7 @@
                 android:id="@+id/add_node_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_anchor="@+id/nodes_list_fragment_container"
                 app:layout_anchorGravity="end|bottom" />
@@ -127,14 +127,14 @@
             android:id="@+id/search_content_view"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/special_mode_view" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/activity_group_footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner">
+            app:layout_constraintBottom_toBottomOf="parent">
 
             <xyz.frentzel.custodian.view.ToolbarAction
                 android:id="@+id/toolbar_action"
@@ -162,8 +162,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
-
-        <include layout="@layout/view_screenshot_mode_banner" />
 
         <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:id="@+id/error_coordinator"

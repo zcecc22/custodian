@@ -38,8 +38,7 @@ class OverwriteDataDialogFragment : DatabaseDialogFragment() {
             .setTitle(R.string.warning_overwrite_data_title)
             .setMessage(R.string.warning_overwrite_data_description)
             .setNegativeButton(android.R.string.cancel) { _, _ ->
-                entryEditViewModel.backPressedAlreadyApproved = true
-                entryEditViewModel.askToClose(EntryEditViewModel.CloseType.CANCEL_SPECIAL_MODE)
+                entryEditViewModel.approveDiscardChanges(EntryEditViewModel.CloseType.CANCEL_SPECIAL_MODE)
             }
             .setPositiveButton(android.R.string.ok) { _, _ -> }
             .create()

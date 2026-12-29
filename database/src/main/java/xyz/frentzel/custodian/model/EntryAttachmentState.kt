@@ -29,21 +29,18 @@ import xyz.frentzel.custodian.utils.writeEnum
 
 data class EntryAttachmentState(
     var attachment: Attachment,
-    var streamDirection: StreamDirection,
     var downloadState: AttachmentState = AttachmentState.COMPLETE,
     var downloadProgression: Int = 0
 ) : Parcelable {
 
     constructor(parcel: Parcel) : this(
             parcel.readParcelableCompat() ?: Attachment("", BinaryByte()),
-            parcel.readEnum<StreamDirection>() ?: StreamDirection.DOWNLOAD,
             parcel.readEnum<AttachmentState>() ?: AttachmentState.COMPLETE,
             parcel.readInt()
     )
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
         parcel.writeParcelable(attachment, flags)
-        parcel.writeEnum(streamDirection)
         parcel.writeEnum(downloadState)
         parcel.writeInt(downloadProgression)
     }
@@ -60,7 +57,6 @@ data class EntryAttachmentState(
 
         if (downloadProgression != other.downloadProgression) return false
         if (attachment != other.attachment) return false
-        if (streamDirection != other.streamDirection) return false
         if (downloadState != other.downloadState) return false
 
         return true
@@ -69,7 +65,6 @@ data class EntryAttachmentState(
     override fun hashCode(): Int {
         var result = downloadProgression
         result = 31 * result + attachment.hashCode()
-        result = 31 * result + streamDirection.hashCode()
         result = 31 * result + downloadState.hashCode()
         return result
     }

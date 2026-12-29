@@ -50,8 +50,7 @@ import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.icon.IconImage
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.settings.AutofillSettingsActivity
-import xyz.frentzel.custodian.settings.PreferencesUtil
+import xyz.frentzel.custodian.settings.SettingsActivity
 import xyz.frentzel.custodian.utils.AppUtil.buildSearchInfo
 import xyz.frentzel.custodian.utils.AppUtil.isSafeCall
 import xyz.frentzel.custodian.utils.AppUtil.isSafeWebCall
@@ -384,7 +383,7 @@ object AutofillHelper {
                 val pendingIntent = PendingIntent.getActivity(
                     context,
                     randomRequestCode(),
-                    Intent(context, AutofillSettingsActivity::class.java),
+                    Intent(context, SettingsActivity::class.java),
                     PendingIntent.FLAG_IMMUTABLE
                 )
                 return InlinePresentation(
@@ -469,10 +468,8 @@ object AutofillHelper {
         autofillComponent.compatInlineSuggestionsRequest
             ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
             numberInlineSuggestions = minOf(inlineSuggestionsRequest.maxSuggestionCount, entriesInfo.size)
-            if (PreferencesUtil.isAutofillManualSelectionEnable(context)) {
-                if (entriesInfo.size >= inlineSuggestionsRequest.maxSuggestionCount) {
-                    --numberInlineSuggestions
-                }
+            if (entriesInfo.size >= inlineSuggestionsRequest.maxSuggestionCount) {
+                --numberInlineSuggestions
             }
         }
 
@@ -510,60 +507,58 @@ object AutofillHelper {
         }
 
         // Add a new dataset for manual selection
-        if (PreferencesUtil.isAutofillManualSelectionEnable(context)) {
-            val searchInfo = SearchInfo(searchInfo).apply {
-                manualSelection = true
-            }
-            val manualSelectionView = RemoteViews(
-                context.packageName,
-                R.layout.item_autofill_select_entry
-            )
-            AutofillLauncherActivity.getPendingIntentForSelection(
-                context,
-                searchInfo,
-                autofillComponent
-            )?.let { pendingIntent ->
+        val manualSearchInfo = SearchInfo(searchInfo).apply {
+            manualSelection = true
+        }
+        val manualSelectionView = RemoteViews(
+            context.packageName,
+            R.layout.item_autofill_select_entry
+        )
+        AutofillLauncherActivity.getPendingIntentForSelection(
+            context,
+            manualSearchInfo,
+            autofillComponent
+        )?.let { pendingIntent ->
 
-                var inlinePresentation: InlinePresentation? = null
-                autofillComponent.compatInlineSuggestionsRequest
-                    ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
-                        val inlinePresentationSpec =
-                            inlineSuggestionsRequest.inlinePresentationSpecs[0]
-                        inlinePresentation = buildInlinePresentationForManualSelection(
-                            context,
-                            inlinePresentationSpec,
-                            pendingIntent
-                        )
-                    }
+            var inlinePresentation: InlinePresentation? = null
+            autofillComponent.compatInlineSuggestionsRequest
+                ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
+                    val inlinePresentationSpec =
+                        inlineSuggestionsRequest.inlinePresentationSpecs[0]
+                    inlinePresentation = buildInlinePresentationForManualSelection(
+                        context,
+                        inlinePresentationSpec,
+                        pendingIntent
+                    )
+                }
 
-                val datasetBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    Dataset.Builder(Presentations.Builder()
-                        .apply {
-                            inlinePresentation?.let {
-                                setInlinePresentation(it)
-                            }
-                        }
-                        .setDialogPresentation(manualSelectionView)
-                        .setMenuPresentation(manualSelectionView)
-                        .build())
-                } else {
-                    @Suppress("DEPRECATION")
-                    Dataset.Builder(manualSelectionView).apply {
+            val datasetBuilder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Dataset.Builder(Presentations.Builder()
+                    .apply {
                         inlinePresentation?.let {
                             setInlinePresentation(it)
                         }
                     }
-                }
-
-                parseResult.allAutofillIds().let { autofillIds ->
-                    autofillIds.forEach { id ->
-                        datasetBuilder.addValueToDatasetBuilder(id, null)
-                        datasetBuilder.setAuthentication(pendingIntent.intentSender)
+                    .setDialogPresentation(manualSelectionView)
+                    .setMenuPresentation(manualSelectionView)
+                    .build())
+            } else {
+                @Suppress("DEPRECATION")
+                Dataset.Builder(manualSelectionView).apply {
+                    inlinePresentation?.let {
+                        setInlinePresentation(it)
                     }
-                    val dataset = datasetBuilder.build()
-                    Log.d(TAG, "Autofill Dataset for manual selection $dataset created")
-                    responseBuilder.addDataset(dataset)
                 }
+            }
+
+            parseResult.allAutofillIds().let { autofillIds ->
+                autofillIds.forEach { id ->
+                    datasetBuilder.addValueToDatasetBuilder(id, null)
+                    datasetBuilder.setAuthentication(pendingIntent.intentSender)
+                }
+                val dataset = datasetBuilder.build()
+                Log.d(TAG, "Autofill Dataset for manual selection $dataset created")
+                responseBuilder.addDataset(dataset)
             }
         }
 

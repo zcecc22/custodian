@@ -19,200 +19,32 @@
  */
 package xyz.frentzel.custodian.viewmodels
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import xyz.frentzel.custodian.database.element.Attachment
-import xyz.frentzel.custodian.database.element.Database
-import xyz.frentzel.custodian.database.element.binary.BinaryData
-import xyz.frentzel.custodian.model.AttachmentState
-import xyz.frentzel.custodian.model.EntryAttachmentState
-import xyz.frentzel.custodian.model.EntryInfo
-import xyz.frentzel.custodian.model.StreamDirection
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import xyz.frentzel.custodian.database.element.Attachment
+import xyz.frentzel.custodian.model.EntryAttachmentState
 
 /**
- * ViewModel to handle the attachments of an entry
+ * The attachments of an entry, with the progress of saving one as a file
  */
 class AttachmentsViewModel : ViewModel() {
 
-    private val binaries = mutableListOf<BinaryData>()
+    private val _attachments = MutableStateFlow<List<EntryAttachmentState>>(emptyList())
+    val attachments = _attachments.asStateFlow()
 
-    private var allowMultipleAttachment: Boolean = true
-
-    private val _attachmentsUIState = MutableStateFlow<AttachmentUIState>(
-        AttachmentUIState(listOf())
-    )
-    val attachmentsUIState = _attachmentsUIState.asStateFlow()
-
-    // To securely consume the attachment events
-    val attachmentStateEvents = Channel<AttachmentEvent>()
-
-    private val _highlightAttachment = MutableSharedFlow<EntryAttachmentState>()
-    val highlightAttachment: SharedFlow<EntryAttachmentState> = _highlightAttachment.asSharedFlow()
-
-    private val tempAttachments: List<EntryAttachmentState>
-        get() = attachmentsUIState.value.attachments
-
-    fun getAttachments(): List<Attachment> {
-        return tempAttachments.map { it.attachment }
-    }
-
-    /**
-     * Assign attachments
-     */
-    fun setAttachments(
-        attachments: List<Attachment>,
-        direction: StreamDirection
-    ) {
-        _attachmentsUIState.update { state ->
-            state.copy(
-                attachments = state.attachments.toMutableList().apply {
-                    clear()
-                    addAll(attachments.map {
-                        EntryAttachmentState(it, direction)
-                    })
-                }
-            )
-        }
-    }
-
-    fun buildNewAttachment(attachmentToUploadUri: Uri, fileName: String) {
-        viewModelScope.launch {
-            attachmentStateEvents.send(AttachmentEvent.OnBuildNewAttachment(attachmentToUploadUri, fileName))
-        }
-    }
-
-    fun startUploadAttachment(attachmentToUploadUri: Uri, attachment: Attachment) {
-        viewModelScope.launch {
-            attachmentStateEvents.send(AttachmentEvent.OnStartUploadAttachment(attachmentToUploadUri, attachment))
-        }
+    fun setAttachments(attachments: List<Attachment>) {
+        _attachments.value = attachments.map { EntryAttachmentState(it) }
     }
 
     fun deleteAttachment(attachment: EntryAttachmentState) {
-        viewModelScope.launch {
-            attachmentStateEvents.send(AttachmentEvent.OnDeleteAttachment(attachment.attachment))
-            _attachmentsUIState.update { state ->
-                state.copy(attachments = state.attachments.toMutableList().apply {
-                    remove(attachment)
-                })
-            }
-        }
+        _attachments.update { list -> list - attachment }
     }
 
-    fun onNewBinaryAttachmentBuilt(
-        attachment: Attachment,
-        allowMultipleAttachment: Boolean,
-        attachmentToUploadUri: Uri,
-    ) {
-        this.binaries.add(attachment.binaryData)
-        this.allowMultipleAttachment = allowMultipleAttachment
-        // Ask to replace the current attachment
-        if ((!allowMultipleAttachment && tempAttachments.isNotEmpty()) ||
-            tempAttachments.any { it.attachment.name == attachment.name }) {
-            viewModelScope.launch {
-                attachmentStateEvents.send(AttachmentEvent.ShowReplaceFile(
-                    attachmentToUploadUri = attachmentToUploadUri,
-                    attachment = attachment
-                ))
-            }
-        } else {
-            startUploadAttachment(attachmentToUploadUri, attachment)
+    fun onAttachmentAction(newState: EntryAttachmentState) {
+        _attachments.update { list ->
+            list.map { if (it.attachment.name == newState.attachment.name) newState.copy() else it }
         }
-    }
-
-    fun onAttachmentAction(entryAttachmentState: EntryAttachmentState?) {
-        entryAttachmentState?.let { newState ->
-            _attachmentsUIState.update { state ->
-                val newAttachments = if (!allowMultipleAttachment && tempAttachments.isNotEmpty()) {
-                    mutableListOf()
-                } else state.attachments.toMutableList()
-                val index = newAttachments.indexOfFirst { it.attachment.name == newState.attachment.name }
-                val itemToAdd = newState.copy()
-                if (index != -1) {
-                    newAttachments[index] = itemToAdd
-                } else {
-                    newAttachments.add(itemToAdd)
-                }
-                state.copy(attachments = newAttachments)
-            }
-            when (newState.downloadState) {
-                AttachmentState.CANCELED -> {}
-                AttachmentState.ERROR -> {
-                    viewModelScope.launch {
-                        attachmentStateEvents.send(AttachmentEvent.OnAttachmentError)
-                    }
-                }
-                else -> {
-                    viewModelScope.launch {
-                        if (newState.downloadState == AttachmentState.COMPLETE
-                            || newState.downloadState == AttachmentState.START) {
-                            _highlightAttachment.emit(newState)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    fun removeTempAttachmentsNotCompleted(database: Database?, entryInfo: EntryInfo) {
-        // Do not save entry in upload progression
-        tempAttachments.forEach { attachmentState ->
-            if (attachmentState.streamDirection == StreamDirection.UPLOAD) {
-                if (attachmentState.downloadState != AttachmentState.COMPLETE) {
-                    // Remove attachment not finished from info
-                    entryInfo.attachments.remove(attachmentState.attachment)
-                }
-            }
-        }
-
-        // Delete orphaned binary previously added if not used
-        val binariesUsed = tempAttachments.map { it.attachment.binaryData }.toSet()
-        binaries.subtract(binariesUsed).forEach { binaryNotUsed ->
-            database?.removeBinaryIfNotUsed(binaryNotUsed)
-        }
-
-        viewModelScope.launch {
-            attachmentStateEvents.send(AttachmentEvent.OnEntryReadyForSave(entryInfo))
-        }
-    }
-
-    data class AttachmentUIState(
-        val attachments: List<EntryAttachmentState>
-    )
-
-    sealed class AttachmentEvent {
-
-        data class OnBuildNewAttachment(
-            val attachmentToUploadUri: Uri,
-            val fileName: String
-        ) : AttachmentEvent()
-
-        data class OnStartUploadAttachment(
-            val attachmentToUploadUri: Uri,
-            val attachment: Attachment
-        ) : AttachmentEvent()
-
-        data class OnDeleteAttachment(
-            val attachment: Attachment
-        ) : AttachmentEvent()
-
-        data class ShowReplaceFile(
-            val attachmentToUploadUri: Uri,
-            val attachment: Attachment
-        ) : AttachmentEvent()
-
-        object OnAttachmentError : AttachmentEvent()
-
-        data class OnEntryReadyForSave(
-            val entryInfo: EntryInfo
-        ) : AttachmentEvent()
     }
 }

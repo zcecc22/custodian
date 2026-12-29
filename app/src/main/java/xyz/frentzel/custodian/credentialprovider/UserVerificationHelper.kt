@@ -29,7 +29,6 @@ import androidx.fragment.app.FragmentActivity
 import xyz.frentzel.custodian.activities.dialogs.CheckDatabaseCredentialDialogFragment
 import xyz.frentzel.custodian.activities.dialogs.CheckDeviceCredentialDialogFragment
 import xyz.frentzel.custodian.credentialprovider.passkey.data.UserVerificationRequirement
-import xyz.frentzel.custodian.settings.PreferencesUtil.isUserVerificationDeviceCredential
 import xyz.frentzel.custodian.utils.getEnumExtra
 import xyz.frentzel.custodian.utils.putEnumExtra
 import xyz.frentzel.custodian.viewmodels.UserVerificationViewModel
@@ -120,7 +119,7 @@ class UserVerificationHelper {
             userVerificationViewModel: UserVerificationViewModel,
             dataToVerify: UserVerificationData
         ) {
-            if (isAuthenticatorsAllowed() && isUserVerificationDeviceCredential(this)) {
+            if (isAuthenticatorsAllowed()) {
                 showUserVerificationDeviceCredential(userVerificationViewModel, dataToVerify)
             } else if (dataToVerify.database != null) {
                 showUserVerificationDatabaseCredential(userVerificationViewModel, dataToVerify)

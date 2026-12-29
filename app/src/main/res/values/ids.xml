@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Views that EntryFieldsView and EntryEditView build in code -->
+    <item name="entry_other_fields" type="id" />
+    <item name="entry_edit_title" type="id" />
+    <item name="entry_edit_username" type="id" />
+    <item name="entry_edit_password" type="id" />
+    <item name="entry_edit_otp" type="id" />
+    <item name="entry_edit_url" type="id" />
+    <item name="entry_edit_notes" type="id" />
+    <item name="entry_edit_passkey" type="id" />
+    <item name="entry_edit_passkey_delete" type="id" />
+    <item name="entry_edit_expiry" type="id" />
+    <item name="entry_edit_expiry_remove" type="id" />
+    <item name="entry_edit_other_fields" type="id" />
+</resources>

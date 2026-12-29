@@ -25,7 +25,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import xyz.frentzel.custodian.utils.SingletonHolderParameter
 
 /**
- * Known database files, and the credentials kept encrypted for device unlock
+ * The database file of the app, and the credential kept encrypted for device unlock
  */
 class AppDatabase private constructor(context: Context)
     : SQLiteOpenHelper(context.applicationContext, NAME, null, VERSION) {

@@ -26,7 +26,6 @@ class PermissionsTest {
                 "DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
                 "FOREGROUND_SERVICE",
                 "FOREGROUND_SERVICE_DATA_SYNC",
-                "FOREGROUND_SERVICE_SPECIAL_USE",
                 "POST_NOTIFICATIONS",
                 "SCHEDULE_EXACT_ALARM",
                 "USE_BIOMETRIC",

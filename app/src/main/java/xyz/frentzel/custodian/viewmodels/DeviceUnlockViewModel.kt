@@ -77,11 +77,6 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
             this@DeviceUnlockViewModel.cipherDatabase = null
             checkUnlockAvailability()
         }
-        override fun onCipherDatabaseCleared() {
-            this@DeviceUnlockViewModel.cipherDatabase = null
-            closeBiometricPrompt()
-            checkUnlockAvailability()
-        }
     }
 
     private val _uiState = MutableStateFlow(DeviceUnlockState())
@@ -118,30 +113,14 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
      * Check unlock availability and change the current mode depending on device's state
      */
     fun checkUnlockAvailability() {
-        if (PreferencesUtil.isBiometricUnlockEnable(getApplication())) {
-            // biometric not supported (by API level or hardware) so keep option hidden
-            // or manually disable
-            val biometricCanAuthenticate = DeviceUnlockManager.canAuthenticate(getApplication())
-            if (!PreferencesUtil.isDeviceUnlockEnable(getApplication())
-                || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
-                || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE) {
-                changeMode(DeviceUnlockMode.BIOMETRIC_UNAVAILABLE)
-            } else if (biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED) {
-                changeMode(DeviceUnlockMode.BIOMETRIC_SECURITY_UPDATE_REQUIRED)
-            } else {
-                // biometric is available but not configured, show icon but in disabled state with some information
-                if (biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED) {
-                    changeMode(DeviceUnlockMode.DEVICE_CREDENTIAL_OR_BIOMETRIC_NOT_CONFIGURED)
-                } else {
-                    changeMode()
-                }
-            }
-        } else if (PreferencesUtil.isDeviceCredentialUnlockEnable(getApplication())) {
-            if (DeviceUnlockManager.isDeviceSecure(getApplication())) {
-                changeMode()
-            } else {
+        if (!PreferencesUtil.isDeviceUnlockEnable(getApplication())) return
+        when (DeviceUnlockManager.canAuthenticate(getApplication())) {
+            BiometricManager.BIOMETRIC_SUCCESS -> changeMode()
+            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ->
                 changeMode(DeviceUnlockMode.DEVICE_CREDENTIAL_OR_BIOMETRIC_NOT_CONFIGURED)
-            }
+            BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED ->
+                changeMode(DeviceUnlockMode.BIOMETRIC_SECURITY_UPDATE_REQUIRED)
+            else -> changeMode(DeviceUnlockMode.BIOMETRIC_UNAVAILABLE)
         }
     }
 
@@ -287,7 +266,6 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
                                     this.decryptedValue = decryptedValue
                                 }
                             )
-                            cipherDatabaseAction.resetCipherParameters(databaseUri)
                         }
                     )
                 } ?: deleteEncryptedDatabaseKey()
@@ -335,7 +313,7 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
     ) {
         this@DeviceUnlockViewModel.cryptoPrompt = cryptoPrompt
         if (cryptoPromptShowPending
-            || (autoOpen && PreferencesUtil.isDeviceUnlockPromptAutoOpenEnable(getApplication())))
+            || autoOpen)
             showPrompt()
     }
 

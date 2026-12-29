@@ -173,12 +173,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         }
     }
 
-    fun onSectionSelected(section: EntrySection) {
-        viewModelScope.launch {
-            _entryEvents.emit(EntryEvent.SectionSelected(section))
-        }
-    }
-
     fun entryHistoryActionsAllowed(): Boolean = entryUIState.value.loaded && entryIsHistory && mDatabase?.isReadOnly == false
 
     fun databaseActionsAllowed(): Boolean = entryUIState.value.loaded
@@ -211,10 +205,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
             val entryHistory: EntryHistory,
         ) : EntryEvent()
 
-        data class SectionSelected(
-            val section: EntrySection,
-        ) : EntryEvent()
-
         object Close : EntryEvent()
     }
 
@@ -226,19 +216,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         var entryInfo: EntryInfo,
         var historyPosition: Int = -1
     )
-
-    /**
-     * Enum for entry sections.
-     */
-    enum class EntrySection(var position: Int) {
-        MAIN(0), ADVANCED(1);
-
-        companion object {
-            fun getEntrySectionByPosition(position: Int): EntrySection {
-                return if (position == 1) ADVANCED else MAIN
-            }
-        }
-    }
 
     /**
      * Data class for entry view state.

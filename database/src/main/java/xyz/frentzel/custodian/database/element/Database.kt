@@ -192,9 +192,6 @@ open class Database {
         return entry
     }
 
-    val allowName: Boolean
-        get() = mDatabaseKDBX != null
-
     var name: String
         get() {
             return mDatabaseKDBX?.name ?: ""
@@ -203,9 +200,6 @@ open class Database {
             mDatabaseKDBX?.name = name
             notifyNameChange()
         }
-
-    val allowDescription: Boolean
-        get() = mDatabaseKDBX != null
 
     var description: String
         get() {
@@ -225,9 +219,6 @@ open class Database {
             notifyDefaultUserNameChange()
         }
 
-    val allowOTP: Boolean
-        get() = mDatabaseKDBX != null
-
     val version: String
         get() = mDatabaseKDBX?.version ?: "-"
 
@@ -242,9 +233,6 @@ open class Database {
 
     val type: Class<*>?
         get() = mDatabaseKDBX?.javaClass
-
-    val allowDataCompression: Boolean
-        get() = mDatabaseKDBX != null
 
     val availableCompressionAlgorithms: List<CompressionAlgorithm>
         get() = mDatabaseKDBX?.availableCompressionAlgorithms ?: emptyList()
@@ -265,13 +253,6 @@ open class Database {
                     && it.kdbxVersion < FILE_VERSION_40
         }
         return false
-    }
-
-    fun updateDataBinaryCompression(
-        oldCompression: CompressionAlgorithm,
-        newCompression: CompressionAlgorithm
-    ) {
-        mDatabaseKDBX?.changeBinaryCompression(oldCompression, newCompression)
     }
 
     val allowNoMasterKey: Boolean
@@ -352,9 +333,6 @@ open class Database {
             ?: listOf()
     }
 
-    val manageHistory: Boolean
-        get() = mDatabaseKDBX != null
-
     var historyMaxItems: Int
         get() {
             return mDatabaseKDBX?.historyMaxItems ?: 0
@@ -417,26 +395,7 @@ open class Database {
             return null
         }
 
-    fun setRecycleBin(group: Group?) {
-        // Only the kdbx recycle bin can be changed
-        if (group != null) {
-            mDatabaseKDBX?.recycleBinUUID = group.nodeIdKDBX.id
-        } else {
-            mDatabaseKDBX?.removeRecycleBin()
-        }
-        mDatabaseKDBX?.recycleBinChanged = DateInstant()
-    }
-
-    /**
-     * Determine if a configurable templates group is available or not for this version of database
-     * @return true if a configurable templates group available
-     */
-    val allowTemplatesGroup: Boolean
-        get() = mDatabaseKDBX != null
-
     // Maybe another templates method with KDBX5
-    val isTemplatesEnabled: Boolean
-        get() = mDatabaseKDBX?.isTemplatesGroupEnabled() ?: false
 
     fun enableTemplates(enable: Boolean, templatesGroupName: String) {
         mDatabaseKDBX?.enableTemplatesGroup(enable, templatesGroupName)
@@ -450,16 +409,6 @@ open class Database {
             }
             return null
         }
-
-    fun setTemplatesGroup(group: Group?) {
-        // Only the kdbx templates group can be changed
-        if (group != null) {
-            mDatabaseKDBX?.entryTemplatesGroup = group.nodeIdKDBX.id
-        } else {
-            mDatabaseKDBX?.removeTemplatesGroup()
-        }
-        mDatabaseKDBX?.entryTemplatesGroupChanged = DateInstant()
-    }
 
     private fun setDatabaseKDBX(databaseKDBX: DatabaseKDBX) {
         this.mDatabaseKDBX = databaseKDBX
@@ -723,14 +672,8 @@ open class Database {
     val tagPool: Tags
         get() = mDatabaseKDBX?.tagPool ?: Tags()
 
-    val tagPoolWithoutHistory: Tags
-        get() = mDatabaseKDBX?.getTagPoolWithoutHistory() ?: Tags()
-
     val attachmentPool: AttachmentPool
         get() = mDatabaseKDBX?.attachmentPool ?: AttachmentPool()
-
-    val allowMultipleAttachments: Boolean
-        get() = mDatabaseKDBX != null
 
     fun buildNewBinaryAttachment(): BinaryData? {
         return mDatabaseKDBX?.buildNewBinaryAttachment( false,
@@ -1071,29 +1014,6 @@ open class Database {
 
     fun allowAutoType(): Boolean {
         return mDatabaseKDBX != null
-    }
-
-    fun allowTags(): Boolean {
-        return mDatabaseKDBX != null
-    }
-
-    /**
-     * Remove oldest history for each entry if more than max items or max memory
-     */
-    fun removeOldestHistoryForEachEntry() {
-        rootGroup?.doForEachChildAndForIt(
-                object : NodeHandler<Entry>() {
-                    override fun operate(node: Entry): Boolean {
-                        removeOldestEntryHistory(node, attachmentPool)
-                        return true
-                    }
-                },
-                object : NodeHandler<Group>() {
-                    override fun operate(node: Group): Boolean {
-                        return true
-                    }
-                }
-        )
     }
 
     /**

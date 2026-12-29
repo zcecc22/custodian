@@ -21,7 +21,6 @@ package xyz.frentzel.custodian.settings.preferencedialogfragment
 
 import android.os.Bundle
 import android.view.View
-import androidx.preference.Preference
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import xyz.frentzel.custodian.R
@@ -35,9 +34,6 @@ class DatabaseKeyDerivationPreferenceDialogFragmentCompat
 
     private var kdfEngineSelected: KdfEngine? = null
     private var mKdfAdapter: ListRadioItemAdapter<KdfEngine>? = null
-    private var roundPreference: Preference? = null
-    private var memoryPreference: Preference? = null
-    private var parallelismPreference: Preference? = null
 
     override fun onBindDialogView(view: View) {
         super.onBindDialogView(view)
@@ -76,18 +72,6 @@ class DatabaseKeyDerivationPreferenceDialogFragmentCompat
                 }
             }
         }
-    }
-
-    fun setRoundPreference(preference: Preference?) {
-        this.roundPreference = preference
-    }
-
-    fun setMemoryPreference(preference: Preference?) {
-        this.memoryPreference = preference
-    }
-
-    fun setParallelismPreference(preference: Preference?) {
-        this.parallelismPreference = preference
     }
 
     override fun onItemSelected(item: KdfEngine) {

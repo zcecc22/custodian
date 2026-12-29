@@ -117,14 +117,6 @@ class TemplateAttributeOption() : Parcelable {
         mOptions[TEXT_LINK_ATTR] = isLink.toString()
     }
 
-    fun isAssociatedWithPasswordGenerator(): Boolean {
-        return try {
-            mOptions[PASSWORD_GENERATOR_ATTR]?.toBoolean() ?: PASSWORD_GENERATOR_VALUE_DEFAULT
-        } catch (e: Exception) {
-            PASSWORD_GENERATOR_VALUE_DEFAULT
-        }
-    }
-
     fun associatePasswordGenerator() {
         mOptions[PASSWORD_GENERATOR_ATTR] = true.toString()
     }
@@ -151,14 +143,6 @@ class TemplateAttributeOption() : Parcelable {
 
     fun setDateFormatToTime() {
         mOptions[DATETIME_FORMAT_ATTR] = DATETIME_FORMAT_VALUE_TIME
-    }
-
-    fun getExpirable(): Boolean {
-        return try {
-            mOptions[DATETIME_EXPIRABLE_ATTR]?.toBoolean() ?: DATETIME_EXPIRABLE_VALUE_DEFAULT
-        } catch (e: Exception) {
-            DATETIME_EXPIRABLE_VALUE_DEFAULT
-        }
     }
 
     fun setExpirable(value: Boolean) {

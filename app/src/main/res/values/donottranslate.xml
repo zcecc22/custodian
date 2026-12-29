@@ -32,12 +32,7 @@
     <string name="homepage_url" translatable="false">https://github.com/zcecc22/custodian</string>
     <string name="issues_url" translatable="false">https://github.com/zcecc22/custodian/issues</string>
     <string name="credentials_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#credentials</string>
-    <string name="otp_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#one-time-passwords</string>
-    <string name="device_unlock_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#device-unlocking</string>
-    <string name="clipboard_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#clipboard</string>
-    <string name="passkeys_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#passkeys</string>
     <string name="user_verification_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#user-verification</string>
-    <string name="autofill_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#autofill</string>
     <string name="file_manager_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#files-and-sync</string>
 
     <!-- File Path -->
@@ -52,94 +47,23 @@
     -->
 
     <!-- App Settings -->
-    <string name="settings_app_key" translatable="false">settings_app_key</string>
 
-    <string name="allow_no_password_key" translatable="false">allow_no_password_key</string>
-    <bool name="allow_no_password_default" translatable="false">false</bool>
-    <string name="delete_entered_password_key" translatable="false">delete_entered_password_key</string>
-    <bool name="delete_entered_password_default" translatable="false">true</bool>
-    <string name="enable_auto_save_database_key" translatable="false">enable_auto_save_database_key</string>
-    <bool name="enable_auto_save_database_default" translatable="false">true</bool>
-    <string name="enable_keep_screen_on_key" translatable="false">enable_keep_screen_on_key</string>
-    <bool name="enable_keep_screen_on_default" translatable="false">true</bool>
-    <string name="enable_screenshot_mode_key" translatable="false">enable_screenshot_mode_key</string>
-    <bool name="enable_screenshot_mode_key_default" translatable="false">false</bool>
-    <string name="auto_focus_search_key" translatable="false">auto_focus_search_key</string>
-    <bool name="auto_focus_search_default" translatable="false">false</bool>
     <string name="app_timeout_key" translatable="false">app_timeout_key</string>
     <string name="lock_database_screen_off_key" translatable="false">lock_database_screen_off_key</string>
     <bool name="lock_database_screen_off_default" translatable="false">true</bool>
-    <string name="lock_database_back_root_key" translatable="false">lock_database_back_root_key</string>
-    <bool name="lock_database_back_root_default" translatable="false">false</bool>
     <string name="read_only_key" translatable="false">read_only_key</string>
     <bool name="read_only_default" translatable="false">false</bool>
     <string name="user_verification_mode_key" translatable="false">user_verification_mode_key</string>
     <bool name="user_verification_mode_default" translatable="false">true</bool>
-    <string name="user_verification_device_credential_key" translatable="false">user_verification_device_credential_key</string>
-    <bool name="user_verification_device_credential_default" translatable="false">true</bool>
-    <string name="allow_copy_password_key" translatable="false">allow_copy_password_key</string>
-    <bool name="allow_copy_password_default" translatable="false">false</bool>
-    <string name="remember_database_locations_key" translatable="false">remember_database_locations_key</string>
-    <bool name="remember_database_locations_default" translatable="false">true</bool>
-    <string name="show_recent_files_key" translatable="false">show_recent_files_key</string>
-    <bool name="show_recent_files_default" translatable="false">true</bool>
-    <string name="hide_broken_locations_key" translatable="false">hide_broken_locations_key</string>
-    <bool name="hide_broken_locations_default" translatable="false">false</bool>
-    <string name="remember_keyfile_locations_key" translatable="false">remember_keyfile_locations_key</string>
-    <bool name="remember_keyfile_locations_default" translatable="false">true</bool>
-    <string name="device_unlock_explanation_key" translatable="false">advanced_unlock_explanation_key</string>
-    <string name="biometric_unlock_enable_key" translatable="false">biometric_unlock_enable_key</string>
-    <bool name="biometric_unlock_enable_default" translatable="false">false</bool>
-    <string name="device_credential_unlock_enable_key" translatable="false">device_credential_unlock_enable_key</string>
-    <bool name="device_credential_unlock_enable_default" translatable="false">false</bool>
-    <string name="biometric_auto_open_prompt_key" translatable="false">biometric_auto_open_prompt_key</string>
-    <bool name="biometric_auto_open_prompt_default" translatable="false">true</bool>
-    <string name="temp_device_unlock_enable_key" translatable="false">temp_advanced_unlock_enable_key</string>
-    <bool name="temp_device_unlock_enable_default" translatable="false">false</bool>
-    <string name="temp_device_unlock_timeout_key" translatable="false">temp_advanced_unlock_timeout_key</string>
-    <string name="temp_device_unlock_timeout_default" translatable="false">36000000</string>
-    <string name="biometric_delete_all_key_key" translatable="false">biometric_delete_all_key_key</string>
+    <string name="device_unlock_enable_key" translatable="false">biometric_unlock_enable_key</string>
+    <bool name="device_unlock_enable_default" translatable="false">false</bool>
 
 
     <!-- Form Filling Settings -->
-    <string name="settings_form_filling_key" translatable="false">settings_form_filling_key</string>
 
-    <string name="clipboard_explanation_key" translatable="false">clipboard_explanation_key</string>
     <string name="clipboard_timeout_key" translatable="false">clip_timeout_key</string>
     <string name="clipboard_timeout_default" translatable="false">20000</string>
-    <string name="clipboard_otp_notifications_key" translatable="false">clipboard_otp_notifications_key</string>
-    <bool name="clipboard_otp_notifications_default" translatable="false">false</bool>
-    <string name="credential_provider_key" translatable="false">credential_provider_key</string>
     <string name="settings_credential_provider_enable_key" translatable="false">settings_credential_provider_enable_key</string>
-    <bool name="settings_credential_provider_enable_default" translatable="false">false</bool>
-    <string name="autofill_explanation_key" translatable="false">autofill_explanation_key</string>
-    <string name="settings_autofill_key" translatable="false">settings_autofill_key</string>
-    <string name="passkeys_explanation_key" translatable="false">passkeys_explanation_key</string>
-    <string name="settings_passkeys_key" translatable="false">settings_passkeys_key</string>
-    <string name="passkeys_close_database_key" translatable="false">passkeys_close_database_key</string>
-    <bool name="passkeys_close_database_default" translatable="false">true</bool>
-    <string name="passkeys_auto_select_key" translatable="false">passkeys_auto_select_key</string>
-    <bool name="passkeys_auto_select_default" translatable="false">true</bool>
-    <string name="passkeys_backup_eligibility_key" translatable="false">passkeys_backup_eligibility_key</string>
-    <bool name="passkeys_backup_eligibility_default" translatable="false">true</bool>
-    <string name="passkeys_backup_state_key" translatable="false">passkeys_backup_state_key</string>
-    <bool name="passkeys_backup_state_default" translatable="false">true</bool>
-    <string name="user_verification_preferred_key" translatable="false">user_verification_preferred_key</string>
-    <bool name="user_verification_preferred_default" translatable="false">true</bool>
-    <string name="subdomain_search_key" translatable="false">subdomain_search_key</string>
-    <bool name="subdomain_search_default" translatable="false">false</bool>
-    <string name="autofill_close_database_key" translatable="false">autofill_close_database_key</string>
-    <bool name="autofill_close_database_default" translatable="false">false</bool>
-    <string name="autofill_suggestions_key" translatable="false">autofill_suggestions_key</string>
-    <bool name="autofill_suggestions_default" translatable="false">true</bool>
-    <string name="autofill_inline_suggestions_key" translatable="false">autofill_inline_suggestions_key</string>
-    <bool name="autofill_inline_suggestions_default" translatable="false">true</bool>
-    <string name="autofill_manual_selection_key" translatable="false">autofill_manual_selection_key</string>
-    <bool name="autofill_manual_selection_default" translatable="false">true</bool>
-    <string name="autofill_save_search_info_key" translatable="false">autofill_save_search_info_key</string>
-    <bool name="autofill_save_search_info_default" translatable="false">true</bool>
-    <string name="autofill_ask_to_save_data_key" translatable="false">autofill_ask_to_save_data_key</string>
-    <bool name="autofill_ask_to_save_data_default" translatable="false">false</bool>
     <string name="privileged_apps_key" translatable="false">passkeys_privileged_apps_key</string>
     <string name="application_id_blocklist_key" translatable="false">autofill_application_id_blocklist_key</string>
     <string-array name="autofill_application_id_blocklist_default">
@@ -150,15 +74,9 @@
     </string-array>
 
     <!-- Device Unlock Settings -->
-    <string name="settings_device_unlock_key" translatable="false">settings_advanced_unlock_key</string>
 
     <!-- Appearance Settings -->
-    <string name="settings_appearance_key" translatable="false">settings_appearance_key</string>
 
-    <string name="hide_expired_entries_key" translatable="false">hide_expired_entries_key</string>
-    <bool name="hide_expired_entries_default" translatable="false">false</bool>
-    <string name="hide_templates_key" translatable="false">hide_templates_key</string>
-    <bool name="hide_templates_default" translatable="false">true</bool>
 
     <!-- Password Generator Settings -->
     <string name="password_generator_length_key" translatable="false">password_generator_length_key</string>
@@ -209,33 +127,13 @@
     <bool name="search_option_templates_default" translatable="false">false</bool>
 
     <!-- Database Settings -->
-    <string name="settings_database_category_key" translatable="false">settings_database_category_key</string>
-    <string name="settings_database_key" translatable="false">settings_database_key</string>
     <string name="settings_database_security_key" translatable="false">settings_database_security_key</string>
-    <string name="settings_database_credentials_key" translatable="false">settings_database_credentials_key</string>
 
-    <string name="database_category_general_key" translatable="false">database_category_general_key</string>
-    <string name="database_name_key" translatable="false">database_name_key</string>
-    <string name="database_description_key" translatable="false">database_description_key</string>
-    <string name="database_default_username_key" translatable="false">database_default_username_key</string>
-    <string name="database_custom_color_key" translatable="false">database_custom_color_key</string>
-    <string name="database_version_key" translatable="false">database_version_key</string>
 
-    <string name="database_category_data_key" translatable="false">database_category_data_key</string>
-    <string name="database_data_compression_key" translatable="false">database_data_compression_key</string>
-    <string name="database_data_remove_unlinked_attachments_key" translatable="false">database_data_remove_unlinked_attachments_key</string>
 
-    <string name="database_category_recycle_bin_key" translatable="false">database_category_recycle_bin_key</string>
     <string name="recycle_bin_enable_key" translatable="false">recycle_bin_enable_key</string>
-    <string name="recycle_bin_group_key" translatable="false">recycle_bin_group_key</string>
 
-    <string name="database_category_templates_key" translatable="false">database_category_templates_key</string>
-    <string name="templates_group_enable_key" translatable="false">templates_group_enable_key</string>
-    <string name="templates_group_uuid_key" translatable="false">templates_group_uuid_key</string>
 
-    <string name="database_category_history_key" translatable="false">database_category_history_key</string>
-    <string name="max_history_items_key" translatable="false">max_history_items_key</string>
-    <string name="max_history_size_key" translatable="false">max_history_size_key</string>
 
     <string name="encryption_algorithm_key" translatable="false">algorithm</string>
     <string name="key_derivation_function_key" translatable="false">key_derivation_function_key</string>
@@ -244,9 +142,6 @@
     <string name="parallelism_key" translatable="false">parallelism_key</string>
 
     <string name="settings_database_change_credentials_key" translatable="false">settings_database_change_credentials_key</string>
-    <string name="settings_database_recommend_changing_master_key_key" translatable="false">settings_database_recommend_changing_master_key_key</string>
-    <string name="settings_database_force_changing_master_key_key" translatable="false">settings_database_force_changing_master_key_key</string>
-    <string name="settings_database_force_changing_master_key_next_time_key" translatable="false">settings_database_force_changing_master_key_next_time_key</string>
 
     <!--
     *******************
@@ -254,6 +149,7 @@
     *******************
     -->
 
+    <string name="database_file_key" translatable="false">database_file_key</string>
     <string name="default_database_path_key" translatable="false">default_database_path_key</string>
 
     <!-- Sort -->
@@ -265,8 +161,6 @@
     <string name="sort_recycle_bin_bottom_key" translatable="false">sort_recycle_bin_bottom_key</string>
     <bool name="sort_recycle_bin_bottom_default" translatable="false">true</bool>
 
-    <string name="allow_copy_password_first_time_key" translatable="false">allow_copy_password_first_time_key</string>
-    <bool name="allow_copy_password_first_time_default" translatable="false">true</bool>
 
 
     <!-- TimeOut -->

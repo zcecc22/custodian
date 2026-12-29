@@ -9,8 +9,6 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
 import android.util.Log
-import android.view.Window
-import android.view.WindowManager.LayoutParams.FLAG_SECURE
 import androidx.core.net.toUri
 import xyz.frentzel.custodian.encrypt.Signature.getAllFingerprints
 import xyz.frentzel.custodian.encrypt.Signature.getApplicationFingerprints
@@ -379,21 +377,6 @@ object AppUtil {
         return isPotentialSafeInternalCall(
             callingPackage = callingPackage
         )
-    }
-
-    /**
-     * Set the screenshot mode for the window
-     * @param window The window to set the screenshot mode for
-     * @param isEnabled True if the screenshot mode is enabled
-     */
-    fun setScreenshotMode(window: Window?, isEnabled: Boolean) {
-        window?.let {
-            if (isEnabled) {
-                it.clearFlags(FLAG_SECURE)
-            } else {
-                it.setFlags(FLAG_SECURE, FLAG_SECURE)
-            }
-        }
     }
 
     /**

@@ -12,8 +12,6 @@
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission
-        android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
-    <uses-permission
         android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -72,51 +70,9 @@
         </activity>
         <activity
             android:name="xyz.frentzel.custodian.activities.MainCredentialActivity"
-            android:exported="true"
+            android:exported="false"
             android:configChanges="keyboardHidden"
-            android:windowSoftInputMode="adjustResize|stateUnchanged">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="file" />
-                <data android:scheme="content" />
-                <data android:mimeType="*/*" />
-                <data android:host="*" />
-                <data android:pathPattern=".*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.kdbx" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.kdbx" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="file" />
-                <data android:scheme="content" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:mimeType="application/x-kdbx" />
-                <data android:mimeType="application/x-keepass" />
-                <data android:host="*" />
-                <data android:pathPattern=".*" />
-                <data android:pathPattern=".*\\.*" />
-                <data android:pathPattern=".*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.*" />
-                <data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\..*\\.*" />
-            </intent-filter>
-        </activity>
+            android:windowSoftInputMode="adjustResize|stateUnchanged" />
         <!-- Main Activity -->
         <activity
             android:name="xyz.frentzel.custodian.activities.GroupActivity"
@@ -163,20 +119,6 @@
             android:label="@string/about" />
         <activity
             android:name="xyz.frentzel.custodian.settings.SettingsActivity"
-            android:exported="false" />
-        <activity
-            android:name="xyz.frentzel.custodian.settings.DeviceUnlockSettingsActivity"
-            android:exported="false" />
-        <activity
-            android:name="xyz.frentzel.custodian.settings.AutofillSettingsActivity"
-            android:exported="false"
-            tools:targetApi="26" />
-        <activity
-            android:name="xyz.frentzel.custodian.settings.PasskeysSettingsActivity"
-            android:exported="false"
-            tools:targetApi="34" />
-        <activity
-            android:name="xyz.frentzel.custodian.settings.AppearanceSettingsActivity"
             android:exported="false" />
         <activity
             android:name="xyz.frentzel.custodian.credentialprovider.activity.AutofillLauncherActivity"
@@ -226,16 +168,6 @@
         <service
             android:name="xyz.frentzel.custodian.services.AttachmentFileNotificationService"
             android:foregroundServiceType="dataSync"
-            android:enabled="true"
-            android:exported="false" />
-        <service
-            android:name="xyz.frentzel.custodian.services.ClipboardEntryNotificationService"
-            android:foregroundServiceType="specialUse"
-            android:enabled="true"
-            android:exported="false" />
-        <service
-            android:name="xyz.frentzel.custodian.services.DeviceUnlockNotificationService"
-            android:foregroundServiceType="specialUse"
             android:enabled="true"
             android:exported="false" />
         <!-- Receiver for Autofill -->

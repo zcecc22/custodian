@@ -9,10 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE
-import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-import android.os.Build
-import android.os.SystemClock
 import android.os.IBinder
 import android.util.Log
 import android.widget.Toast
@@ -22,12 +18,8 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 
 typealias NotificationService = NotificationServiceParam<Unit>
@@ -38,7 +30,6 @@ abstract class NotificationServiceParam<T> : Service() {
     private var colorNotificationAccent: Int = 0
 
     protected var mTimerJob: Job? = null
-    private var mReset: Boolean = false
 
     protected abstract val notificationId: Int
 
@@ -84,17 +75,9 @@ abstract class NotificationServiceParam<T> : Service() {
                                         builder: NotificationCompat.Builder,
                                         type: NotificationServiceType
     ) {
-        @Suppress("DEPRECATION")
-        val foregroundServiceTimer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-        } else {
-            FOREGROUND_SERVICE_TYPE_NONE
-        }
         val foregroundType = when (type) {
             NotificationServiceType.DATABASE_TASK -> FOREGROUND_SERVICE_TYPE_DATA_SYNC
             NotificationServiceType.ATTACHMENT -> FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            NotificationServiceType.CLIPBOARD -> foregroundServiceTimer
-            NotificationServiceType.DEVICE_UNLOCK -> foregroundServiceTimer
         }
         startForeground(notificationId, builder.build(), foregroundType)
     }
@@ -105,77 +88,11 @@ abstract class NotificationServiceParam<T> : Service() {
         stopSelf()
     }
 
-    protected open fun timerContentText(data: T?): String? = null
-
-    protected fun defineTimerJob(
-        builder: NotificationCompat.Builder,
-        type: NotificationServiceType,
-        timeoutMilliseconds: Long,
-        timerData: T? = null,
-        actionAfterASecond: ((progress: Int) -> Unit)? = null,
-        actionEnd: () -> Unit
-    ) {
-        mTimerJob?.cancel()
-        mTimerJob = CoroutineScope(Dispatchers.Main).launch {
-            if (timeoutMilliseconds > 0) {
-                var startInstant = SystemClock.elapsedRealtime()
-                var currentTime = timeoutMilliseconds
-                while (currentTime >= 0) {
-                    // Reset the timer if needed
-                    if (mReset) {
-                        mReset = false
-                        startInstant = SystemClock.elapsedRealtime()
-                        currentTime = timeoutMilliseconds
-                    }
-                    // Update every second
-                    val progress = (currentTime * 100 / timeoutMilliseconds).toInt()
-                    actionAfterASecond?.invoke(progress)
-                    builder.apply {
-                        setProgress(100,
-                            progress,
-                            false
-                        )
-                        timerContentText(timerData)?.let {
-                            setContentText(it)
-                        }
-                    }
-                    startForegroundCompat(notificationId, builder, type)
-                    delay(1000)
-                    currentTime = timeoutMilliseconds - (SystemClock.elapsedRealtime() - startInstant)
-                    if (currentTime <= 0) {
-                        actionEnd()
-                    }
-                }
-            } else {
-                // If timeout is 0, run action once
-                actionEnd()
-            }
-            notificationManager?.cancel(notificationId)
-            mTimerJob = null
-            cancel()
-        }
-    }
-
-    protected fun resetTimeJob() {
-        mReset = true
-    }
-
     override fun onTimeout(startId: Int, fgsType: Int) {
         super.onTimeout(startId, fgsType)
         Log.e(javaClass::class.simpleName, "The service took too long to execute")
         cancelNotification()
         stopSelf()
-    }
-
-    protected open fun buildServicePendingIntent(
-        intent: Intent
-    ): PendingIntent {
-        return PendingIntent.getService(
-            this,
-            randomRequestCode(),
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
     }
 
     protected open fun buildActivityPendingIntent(

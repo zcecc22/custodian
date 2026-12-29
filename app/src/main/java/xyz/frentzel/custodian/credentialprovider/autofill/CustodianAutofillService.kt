@@ -35,10 +35,8 @@ import android.service.autofill.FillResponse
 import android.service.autofill.InlinePresentation
 import android.service.autofill.Presentations
 import android.service.autofill.SaveCallback
-import android.service.autofill.SaveInfo
 import android.service.autofill.SaveRequest
 import android.util.Log
-import android.view.autofill.AutofillId
 import android.view.autofill.AutofillManager
 import android.widget.RemoteViews
 import androidx.autofill.inline.UiVersions
@@ -50,30 +48,21 @@ import xyz.frentzel.custodian.credentialprovider.activity.AutofillLauncherActivi
 import xyz.frentzel.custodian.credentialprovider.autofill.StructureParser.Companion.APPLICATION_ID_POPUP_WINDOW
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.DatabaseTaskProvider
-import xyz.frentzel.custodian.database.element.DateInstant
 import xyz.frentzel.custodian.database.helper.SearchHelper
-import xyz.frentzel.custodian.model.CreditCard
-import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.services.ClipboardEntryNotificationService
-import xyz.frentzel.custodian.settings.AutofillSettingsActivity
+import xyz.frentzel.custodian.settings.SettingsActivity
 import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.utils.AppUtil.buildSearchInfo
 import xyz.frentzel.custodian.utils.AppUtil.isSafeCall
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
 import xyz.frentzel.custodian.view.safetyImageBitmap
-import java.time.DateTimeException
-import java.time.Instant
 
 class CustodianAutofillService : AutofillService() {
 
     private var mDatabaseTaskProvider: DatabaseTaskProvider? = null
     private var mDatabase: ContextualDatabase? = null
-    private var autofillSuggestionsEnabled: Boolean = false
     private var applicationIdBlocklist: Set<String>? = null
     private var webDomainBlocklist: Set<String>? = null
-    private var askToSaveData: Boolean = false
-    private var autofillInlineSuggestionsEnabled: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -94,11 +83,8 @@ class CustodianAutofillService : AutofillService() {
     }
 
     private fun getPreferences() {
-        autofillSuggestionsEnabled = PreferencesUtil.isAutofillSuggestionsEnable(this)
         applicationIdBlocklist = PreferencesUtil.applicationIdBlocklist(this)
         webDomainBlocklist = PreferencesUtil.webDomainBlocklist(this)
-        askToSaveData = PreferencesUtil.askToSaveAutofillData(this)
-        autofillInlineSuggestionsEnabled = PreferencesUtil.isAutofillInlineSuggestionsEnable(this)
     }
 
     override fun onFillRequest(
@@ -125,7 +111,7 @@ class CustodianAutofillService : AutofillService() {
                 webDomain = parseResult.webDomain
             )
             // Build search info only if applicationId or webDomain are not blocked
-            if (autofillSuggestionsEnabled && autofillAllowedFor(
+            if (autofillAllowedFor(
                     applicationId = parseResult.applicationId,
                     applicationIdBlocklist = applicationIdBlocklist,
                     webDomain = parseResult.webDomain,
@@ -133,12 +119,7 @@ class CustodianAutofillService : AutofillService() {
                 ) {
 
                 if (parseResult.isValid()) {
-                    val inlineSuggestionsRequest =
-                        if (autofillInlineSuggestionsEnabled) {
-                            CompatInlineSuggestionsRequest(request)
-                        } else {
-                            null
-                        }
+                    val inlineSuggestionsRequest = CompatInlineSuggestionsRequest(request)
                     val autofillComponent = AutofillComponent(
                         latestStructure,
                         inlineSuggestionsRequest
@@ -148,11 +129,6 @@ class CustodianAutofillService : AutofillService() {
                         database = mDatabase,
                         searchInfo = searchInfo,
                         onItemsFound = { openedDatabase, items ->
-                            // Add OTP to clipboard notification #1347
-                            ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
-                                context = this,
-                                entries = items
-                            )
                             callback.onSuccess(
                                 AutofillHelper.buildResponse(
                                     context = this,
@@ -268,118 +244,71 @@ class CustodianAutofillService : AutofillService() {
                         }
                     }
 
-                    // Tell the autofill framework the interest to save credentials
-                    if (askToSaveData) {
-                        var types: Int = SaveInfo.SAVE_DATA_TYPE_GENERIC
-                        val requiredIds = mutableListOf<AutofillId>()
-                        val optionalIds = mutableListOf<AutofillId>()
+                    // Build inline presentation
+                    var inlinePresentation: InlinePresentation? = null
+                    autofillComponent.compatInlineSuggestionsRequest
+                        ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
+                        val inlinePresentationSpecs =
+                            inlineSuggestionsRequest.inlinePresentationSpecs
+                        if (inlineSuggestionsRequest.maxSuggestionCount > 0
+                            && inlinePresentationSpecs.isNotEmpty()
+                        ) {
+                            val inlinePresentationSpec = inlinePresentationSpecs[0]
 
-                        // Only if at least a password
-                        parseResult.passwordId?.let { passwordInfo ->
-                            parseResult.usernameId?.let { usernameInfo ->
-                                types = types or SaveInfo.SAVE_DATA_TYPE_USERNAME
-                                requiredIds.add(usernameInfo)
+                            // Make sure that the IME spec claims support for v1 UI template.
+                            val imeStyle = inlinePresentationSpec.style
+                            if (UiVersions.getVersions(imeStyle)
+                                    .contains(UiVersions.INLINE_UI_VERSION_1)
+                            ) {
+                                // Build the content for IME UI
+                                inlinePresentation = InlinePresentation(
+                                    InlineSuggestionUi.newContentBuilder(
+                                        PendingIntent.getActivity(
+                                            this,
+                                            randomRequestCode(),
+                                            Intent(this, SettingsActivity::class.java),
+                                            PendingIntent.FLAG_IMMUTABLE
+                                        )
+                                    ).apply {
+                                        setContentDescription(getString(R.string.autofill_sign_in_prompt))
+                                        setTitle(getString(R.string.autofill_sign_in_prompt))
+                                        setStartIcon(
+                                            Icon.createWithResource(
+                                                this@CustodianAutofillService,
+                                                R.mipmap.ic_launcher_round
+                                            ).apply {
+                                                setTintBlendMode(BlendMode.DST)
+                                            })
+                                        setEndIcon(
+                                            Icon.createWithBitmap(
+                                                safetyImageBitmap(isSafeCall(searchInfo))
+                                            ).apply {
+                                                setTintBlendMode(BlendMode.DST)
+                                            }
+                                        )
+                                    }.build().slice, inlinePresentationSpec, false
+                                )
                             }
-                            types = types or SaveInfo.SAVE_DATA_TYPE_PASSWORD
-                            requiredIds.add(passwordInfo)
-                        }
-                        // or a credit card form
-                        if (requiredIds.isEmpty()) {
-                            parseResult.creditCardNumberId?.let { numberId ->
-                                types = types or SaveInfo.SAVE_DATA_TYPE_CREDIT_CARD
-                                requiredIds.add(numberId)
-                                Log.d(TAG, "Asking to save credit card number")
-                            }
-                            parseResult.creditCardExpirationDateId?.let { id -> optionalIds.add(id) }
-                            parseResult.creditCardExpirationYearId?.let { id -> optionalIds.add(id) }
-                            parseResult.creditCardExpirationMonthId?.let { id -> optionalIds.add(id) }
-                            parseResult.creditCardHolderId?.let { id -> optionalIds.add(id) }
-                            parseResult.cardVerificationValueId?.let { id -> optionalIds.add(id) }
-                        }
-                        if (requiredIds.isNotEmpty()) {
-                            val builder = SaveInfo.Builder(types, requiredIds.toTypedArray())
-                            if (optionalIds.isNotEmpty()) {
-                                builder.setOptionalIds(optionalIds.toTypedArray())
-                            }
-                            responseBuilder.setSaveInfo(builder.build())
                         }
                     }
 
-                    // Build inline presentation
-                    if (autofillInlineSuggestionsEnabled) {
-                        var inlinePresentation: InlinePresentation? = null
-                        autofillComponent.compatInlineSuggestionsRequest
-                            ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
-                            val inlinePresentationSpecs =
-                                inlineSuggestionsRequest.inlinePresentationSpecs
-                            if (inlineSuggestionsRequest.maxSuggestionCount > 0
-                                && inlinePresentationSpecs.isNotEmpty()
-                            ) {
-                                val inlinePresentationSpec = inlinePresentationSpecs[0]
-
-                                // Make sure that the IME spec claims support for v1 UI template.
-                                val imeStyle = inlinePresentationSpec.style
-                                if (UiVersions.getVersions(imeStyle)
-                                        .contains(UiVersions.INLINE_UI_VERSION_1)
-                                ) {
-                                    // Build the content for IME UI
-                                    inlinePresentation = InlinePresentation(
-                                        InlineSuggestionUi.newContentBuilder(
-                                            PendingIntent.getActivity(
-                                                this,
-                                                randomRequestCode(),
-                                                Intent(this, AutofillSettingsActivity::class.java),
-                                                PendingIntent.FLAG_IMMUTABLE
-                                            )
-                                        ).apply {
-                                            setContentDescription(getString(R.string.autofill_sign_in_prompt))
-                                            setTitle(getString(R.string.autofill_sign_in_prompt))
-                                            setStartIcon(
-                                                Icon.createWithResource(
-                                                    this@CustodianAutofillService,
-                                                    R.mipmap.ic_launcher_round
-                                                ).apply {
-                                                    setTintBlendMode(BlendMode.DST)
-                                                })
-                                            setEndIcon(
-                                                Icon.createWithBitmap(
-                                                    safetyImageBitmap(isSafeCall(searchInfo))
-                                                ).apply {
-                                                    setTintBlendMode(BlendMode.DST)
-                                                }
-                                            )
-                                        }.build().slice, inlinePresentationSpec, false
-                                    )
-                                }
-                            }
-                        }
-
-                        // Build response
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            try {
-                                // Buggy method on some API 33 devices
-                                responseBuilder.setAuthentication(
-                                    autofillIds,
-                                    intentSender,
-                                    Presentations.Builder().apply {
-                                        inlinePresentation?.let {
-                                            setInlinePresentation(it)
-                                        }
-                                        setDialogPresentation(remoteViewsUnlock)
-                                        setMenuPresentation(remoteViewsUnlock)
-                                    }.build()
-                                )
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Unable to use the new setAuthentication method.", e)
-                                @Suppress("DEPRECATION")
-                                responseBuilder.setAuthentication(
-                                    autofillIds,
-                                    intentSender,
-                                    remoteViewsUnlock,
-                                    inlinePresentation
-                                )
-                            }
-                        } else {
+                    // Build response
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        try {
+                            // Buggy method on some API 33 devices
+                            responseBuilder.setAuthentication(
+                                autofillIds,
+                                intentSender,
+                                Presentations.Builder().apply {
+                                    inlinePresentation?.let {
+                                        setInlinePresentation(it)
+                                    }
+                                    setDialogPresentation(remoteViewsUnlock)
+                                    setMenuPresentation(remoteViewsUnlock)
+                                }.build()
+                            )
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Unable to use the new setAuthentication method.", e)
                             @Suppress("DEPRECATION")
                             responseBuilder.setAuthentication(
                                 autofillIds,
@@ -393,7 +322,8 @@ class CustodianAutofillService : AutofillService() {
                         responseBuilder.setAuthentication(
                             autofillIds,
                             intentSender,
-                            remoteViewsUnlock
+                            remoteViewsUnlock,
+                            inlinePresentation
                         )
                     }
                     success = true
@@ -405,70 +335,9 @@ class CustodianAutofillService : AutofillService() {
             callback.onFailure("Unable to get Autofill ids for UI selection")
     }
 
+    /** Never called, as no response asks for it: entries are written in the app */
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        var success = false
-        if (askToSaveData) {
-            val latestStructure = request.fillContexts.last().structure
-            StructureParser(latestStructure).parse(saveValue = true)?.let { parseResult ->
-
-                if (parseResult.isValid() && autofillAllowedFor(
-                        applicationId = parseResult.applicationId,
-                        applicationIdBlocklist = applicationIdBlocklist,
-                        webDomain = parseResult.webDomain,
-                        webDomainBlocklist = webDomainBlocklist)
-                    ) {
-                    Log.d(TAG, "autofill onSaveRequest password")
-
-                    // Build expiration from date or from year and month
-                    var expiration: Instant? = parseResult.creditCardExpirationValue
-                    if (parseResult.creditCardExpirationValue == null
-                        && parseResult.creditCardExpirationYearValue != 0
-                        && parseResult.creditCardExpirationMonthValue != 0) {
-                        expiration = try {
-                            StructureParser.cardExpiration(
-                                year = parseResult.creditCardExpirationYearValue,
-                                month = parseResult.creditCardExpirationMonthValue,
-                                day = parseResult.creditCardExpirationDayValue
-                            )
-                        } catch (e: DateTimeException) {
-                            Log.e(TAG, "Unable to retrieve expiration", e)
-                            null
-                        }
-                    }
-
-                    // Show UI to save data
-                    val searchInfo = buildSearchInfo(
-                        applicationId = parseResult.applicationId,
-                        webDomain = parseResult.webDomain,
-                        webScheme = parseResult.webScheme
-                    )
-                    val registerInfo = RegisterInfo(
-                        searchInfo = searchInfo,
-                        username = parseResult.usernameValue?.textValue?.toString(),
-                        password = parseResult.passwordValue?.textValue?.toString()?.toCharArray(),
-                        expiration = expiration?.let { DateInstant(it) },
-                        creditCard = parseResult.creditCardNumber?.textValue?.toString()?.let { cardNumber ->
-                            CreditCard(
-                                cardholder = parseResult.creditCardHolder?.textValue?.toString(),
-                                number = cardNumber.toCharArray(),
-                                cvv = parseResult.cardVerificationValue?.textValue?.toString()?.toCharArray()
-                            )
-                        }
-                    )
-
-                    AutofillLauncherActivity.getPendingIntentForRegistration(
-                        this,
-                        registerInfo
-                    )?.intentSender?.let { intentSender ->
-                        success = true
-                        callback.onSuccess(intentSender)
-                    }
-                }
-            }
-        }
-        if (!success) {
-            callback.onFailure("Saving form values is not allowed")
-        }
+        callback.onFailure("Saving form values is not supported")
     }
 
     override fun onConnected() {

@@ -17,137 +17,88 @@
   You should have received a copy of the GNU General Public License
   along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:orientation="vertical"
 	android:paddingTop="@dimen/card_view_margin_vertical"
 	android:paddingBottom="48dp">
 
-	<LinearLayout
-		android:id="@+id/entry_section_main"
+	<xyz.frentzel.custodian.view.EntryFieldsView
+		android:id="@+id/entry_fields"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:orientation="vertical">
+		android:layout_height="wrap_content" />
 
-		<xyz.frentzel.custodian.view.TemplateView
-			android:id="@+id/entry_template"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content" />
-
-		<com.google.android.material.card.MaterialCardView
-			android:id="@+id/entry_attachments_container"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			style="?attr/materialCardViewStyle">
-			<LinearLayout
-				android:layout_height="wrap_content"
-				android:layout_width="match_parent"
-				android:layout_margin="@dimen/card_view_padding"
-				android:orientation="vertical">
-
-				<!-- Binary files -->
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_attachments_label"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/entry_attachments"
-					style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
-
-				<androidx.recyclerview.widget.RecyclerView
-					android:id="@+id/entry_attachments_list"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content" />
-
-			</LinearLayout>
-		</com.google.android.material.card.MaterialCardView>
-	</LinearLayout>
-
-	<LinearLayout
-		android:id="@+id/entry_section_advanced"
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/entry_attachments_container"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent"
-		android:visibility="gone"
-		android:orientation="vertical">
-
-		<!-- TODO Custom data
-		<com.google.android.material.card.MaterialCardView
-			android:id="@+id/entry_custom_data_container"
-			android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		style="?attr/materialCardViewStyle">
+		<LinearLayout
 			android:layout_height="wrap_content"
-			style="?attr/materialCardViewStyle">
-			<LinearLayout
-				android:layout_height="wrap_content"
-				android:layout_width="match_parent"
-				android:layout_margin="@dimen/card_view_padding"
-				android:orientation="vertical">
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_custom_data_label"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/custom_data"
-					style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_custom_data"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					style="@style/CustodianStyle.TextAppearance.TextNode" />
-			</LinearLayout>
-		</com.google.android.material.card.MaterialCardView>
-		-->
-
-		<com.google.android.material.card.MaterialCardView
 			android:layout_width="match_parent"
+			android:layout_margin="@dimen/card_view_padding"
+			android:orientation="vertical">
+
+			<!-- Binary files -->
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/entry_attachments_label"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/entry_attachments"
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
+
+			<androidx.recyclerview.widget.RecyclerView
+				android:id="@+id/entry_attachments_list"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content" />
+
+		</LinearLayout>
+	</com.google.android.material.card.MaterialCardView>
+
+	<com.google.android.material.card.MaterialCardView
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		style="?attr/materialCardViewStyle">
+		<LinearLayout
 			android:layout_height="wrap_content"
-			style="?attr/materialCardViewStyle">
-			<LinearLayout
-				android:layout_height="wrap_content"
-				android:layout_width="match_parent"
-				android:layout_margin="@dimen/card_view_padding"
-				android:orientation="vertical">
-
-				<!-- Created -->
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_created_label"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/entry_created"
-					style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_created"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					style="@style/CustodianStyle.TextAppearance.TextNode" />
-
-				<!-- Modified -->
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_modified_label"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/entry_modified"
-					style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/entry_modified"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					style="@style/CustodianStyle.TextAppearance.TextNode" />
-
-				<!-- Accessed -->
-				<androidx.appcompat.widget.AppCompatTextView
-					android:visibility="gone"
-					android:id="@+id/entry_accessed_label"
-					android:layout_width="match_parent"
-					android:layout_height="wrap_content"
-					android:text="@string/entry_accessed"
-					style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
-			</LinearLayout>
-		</com.google.android.material.card.MaterialCardView>
-
-		<androidx.fragment.app.FragmentContainerView
-			android:id="@+id/entry_history"
-			android:name="xyz.frentzel.custodian.activities.fragments.EntryHistoryFragment"
 			android:layout_width="match_parent"
-			android:layout_height="wrap_content" />
-	</LinearLayout>
+			android:layout_margin="@dimen/card_view_padding"
+			android:orientation="vertical">
 
-</FrameLayout>
+			<!-- Created -->
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/entry_created_label"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/entry_created"
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/entry_created"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
+
+			<!-- Modified -->
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/entry_modified_label"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/entry_modified"
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/entry_modified"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
+
+		</LinearLayout>
+	</com.google.android.material.card.MaterialCardView>
+
+	<androidx.fragment.app.FragmentContainerView
+		android:id="@+id/entry_history"
+		android:name="xyz.frentzel.custodian.activities.fragments.EntryHistoryFragment"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
+
+</LinearLayout>

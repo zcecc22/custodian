@@ -52,6 +52,10 @@ class CipherDatabaseDao(private val helper: SQLiteOpenHelper) {
         helper.writableDatabase.delete(TABLE, "$DATABASE_URI = ?", arrayOf(databaseUri))
     }
 
+    fun deleteAllExcept(databaseUri: String) {
+        helper.writableDatabase.delete(TABLE, "$DATABASE_URI <> ?", arrayOf(databaseUri))
+    }
+
     fun deleteAll() {
         helper.writableDatabase.delete(TABLE, null, null)
     }

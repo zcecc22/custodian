@@ -1,15 +1,20 @@
 # Using Custodian
 
-## Files and sync
+## The database
 
-A database is one `.kdbx` file. Custodian opens it through Android's file picker, so it can be on the phone or
-in any app that offers its files there, such as a Nextcloud or Syncthing folder. Custodian has no network
-access and doesn't sync by itself.
+Custodian works with one database, a `.kdbx` file. At the first start you open an existing file or create one, and
+from then on Custodian goes straight to it. The file stays where you keep it: on the phone, or in any app that
+offers its files to Android's file picker, such as Nextcloud. Custodian has no network access and doesn't sync by
+itself.
 
-If the file changed elsewhere while it was open here, Custodian tells you and lets you reload or merge.
-Keep backups: a lost file can't be recovered.
+- **To use another file:** Settings → Database file. The old one stays until the new one is unlocked, and its file
+  is never deleted.
+- **If the file can't be reached,** for example because its cloud app is offline, the unlock screen says so. Try
+  again later, or choose another file if you moved it.
+- **If the file changed elsewhere** while it was open here, Custodian tells you and lets you reload or merge.
 
-If the file picker doesn't open, the phone has no file manager that supports it. Install one that does.
+Keep backups: a lost file can't be recovered. If the file picker doesn't open, the phone has no file manager
+that supports it. Install one that does.
 
 ## Credentials
 
@@ -20,14 +25,13 @@ The master password, a key file, or both protect the database. Nobody can reset 
   apart from the database. Any file works, but one with random content is best.
 - Hardware keys are not supported.
 
-## Device unlocking
+## Device unlock
 
-Turn on biometric or screen-lock unlocking in Settings → Device unlocking. On the unlock screen, type the
-password once and tap the fingerprint button. Custodian then keeps the password encrypted with a key in
-the phone's Keystore, which opens only for you. With "Temp device unlocking" the encrypted password is
-not written to storage, and expires.
+Turn on Settings → Device unlock. On the unlock screen, type the password once and confirm with your fingerprint,
+your face or the phone's PIN. Custodian then keeps the password encrypted with a key in the phone's Keystore.
 
-You still need the master password: Android deletes the key when the enrolled fingerprints change.
+Whoever knows the PIN of the phone can then open the database. You still need the master password: Android
+deletes the key when the phone's screen lock is removed.
 
 ## Passkeys
 
@@ -36,7 +40,10 @@ Custodian as the service. Passkeys are saved in your database, in the same field
 
 The first time a browser uses a passkey, Custodian asks whether to trust it, because a browser says for
 itself which website you are on. Accept only a browser you installed yourself. The list is in Settings →
-Form filling → Passkeys settings → Privileged apps.
+Trusted browsers.
+
+An entry shows its passkey as one row with the website and the username. When you edit the entry you can delete the
+passkey, but not change it: a new one always comes from the website or app.
 
 ## User verification
 
@@ -45,20 +52,24 @@ or screen lock. If those aren't available, it asks for the first characters of t
 
 ## Autofill
 
-In Settings → Form filling, choose Custodian as Android's autofill service. Tap a login field to see matching
-entries. An entry matches by its URL, or by the app you filled it in for.
+In Settings, turn on "Fill in with Custodian" and choose it in Android's list. Tap a login field to see matching
+entries, also in the suggestions of your keyboard. An entry matches by its URL, or by the app you filled it in for.
 
 Browsers may need their own setting. In Chrome: Settings → Autofill services → Autofill using another service.
 
-If your keyboard shows suggestions, "Inline suggestions" puts the entries there.
-
 ## Clipboard
 
-Copied passwords are deleted from the clipboard after a time you set in Settings → Form filling. Some
+Copied passwords are deleted from the clipboard after a time you set in Settings → Clipboard timeout. Some
 keyboards keep a history of their own, which Custodian can't clear. Autofill avoids the clipboard.
 
 ## One-time passwords
 
-Edit an entry and add a one-time password with the secret from the website, or open an `otpauth://` link,
-for example from a QR code scanner, and choose Custodian. Keeping the codes beside the passwords is
+Edit an entry and paste the secret or the `otpauth://` link from the website, or open such a link, for example
+from a QR code scanner, and choose Custodian. Keeping the codes beside the passwords is
 convenient, but whoever opens the database has both.
+
+## Fields from other apps
+
+Custodian's entries have a title, username, password, URL, one-time code, passkey and notes. What another KeePass app
+added, such as more fields, attachments, an expiry date, tags or an own icon, stays in the file. You can look at the
+extra fields, and open, save or delete attachments, but not add any.

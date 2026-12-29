@@ -25,8 +25,6 @@ import xyz.frentzel.custodian.database.exception.RegisterInReadOnlyDatabaseExcep
 import xyz.frentzel.custodian.database.helper.SearchHelper
 import xyz.frentzel.custodian.model.RegisterInfo
 import xyz.frentzel.custodian.model.SearchInfo
-import xyz.frentzel.custodian.services.ClipboardEntryNotificationService
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,14 +38,8 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
 
     private var mAutofillComponent: AutofillComponent? = null
 
-    private var mLockDatabaseAfterSelection: Boolean = false
-
     private val mUiState = MutableStateFlow<UIState>(UIState.Loading)
     val uiState: StateFlow<UIState> = mUiState.asStateFlow()
-
-    fun initialize() {
-        mLockDatabaseAfterSelection = PreferencesUtil.isAutofillCloseDatabaseEnable(getApplication())
-    }
 
     override fun onResult() {
         super.onResult()
@@ -126,7 +118,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                             database = openedDatabase,
                             entriesInfo = items
                         ) { intent ->
-                            setResult(intent, lockDatabase = mLockDatabaseAfterSelection)
+                            setResult(intent)
                         }
                     },
                     onItemNotFound = { openedDatabase ->
@@ -173,17 +165,13 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                         val autofillComponent = mAutofillComponent
                                 ?: throw IOException("Autofill component is null")
                         withContext(Dispatchers.Main) {
-                            ClipboardEntryNotificationService.launchOtpNotificationIfAllowed(
-                                context = getApplication(),
-                                entries = entries
-                            )
                             AutofillHelper.buildResponse(
                                 context = getApplication(),
                                 autofillComponent = autofillComponent,
                                 database = database,
                                 entriesInfo = entries
                             ) { intent ->
-                                setResult(intent, lockDatabase = mLockDatabaseAfterSelection)
+                                setResult(intent)
                             }
                         }
                     }

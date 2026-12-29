@@ -197,11 +197,6 @@ abstract class DatabaseVersioned<
     }
 
     @Synchronized
-    fun getEntryIndexes(): Collection<Entry> {
-        return entryIndexes.values.toList()
-    }
-
-    @Synchronized
     fun getEntryById(id: NodeId<EntryId>): Entry? {
         return this.entryIndexes[id]
     }

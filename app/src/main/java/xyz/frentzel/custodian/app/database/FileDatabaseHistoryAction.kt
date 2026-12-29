@@ -19,236 +19,111 @@
  */
 package xyz.frentzel.custodian.app.database
 
+import xyz.frentzel.custodian.model.DatabaseFile
 import android.content.Context
 import android.net.Uri
 import android.util.Log
-import xyz.frentzel.custodian.model.DatabaseFile
-import xyz.frentzel.custodian.settings.PreferencesUtil
-import xyz.frentzel.custodian.utils.SingletonHolderParameter
-import xyz.frentzel.custodian.utils.decodeUri
-import xyz.frentzel.custodian.utils.parseUri
-import xyz.frentzel.custodian.viewmodels.FileDatabaseInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import xyz.frentzel.custodian.settings.PreferencesUtil
+import xyz.frentzel.custodian.utils.SingletonHolderParameter
+import xyz.frentzel.custodian.utils.UriUtil.releaseUriPermission
+import xyz.frentzel.custodian.utils.UriUtil.takeUriPermission
+import xyz.frentzel.custodian.utils.parseUri
+import xyz.frentzel.custodian.viewmodels.FileDatabaseInfo
 
+/**
+ * What the app remembers about its one database: where it is, its key file and how it was opened.
+ */
 class FileDatabaseHistoryAction(private val applicationContext: Context) {
 
-    private val databaseFileHistoryDao =
-            AppDatabase.getInstance(applicationContext).fileDatabaseHistoryDao
+    private val databaseFileHistoryDao = AppDatabase.getInstance(applicationContext).fileDatabaseHistoryDao
+    private val cipherDatabaseDao = AppDatabase.getInstance(applicationContext).cipherDatabaseDao
 
-    fun getDatabaseFile(
-        databaseUri: Uri,
-        databaseFileResult: (DatabaseFile?) -> Unit
-    ) {
+    private fun launchIO(task: () -> Unit) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                task()
+            } catch (e: Exception) {
+                Log.e(TAG, "Unable to update the database file information", e)
+            }
+        }
+    }
+
+    fun getDatabaseFile(databaseUri: Uri, databaseFileResult: (DatabaseFile) -> Unit) {
         CoroutineScope(Dispatchers.Main).launch {
-            val result = withContext(Dispatchers.IO) {
-                val fileDatabaseHistoryEntity =
-                    databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
-                val fileDatabaseInfo = FileDatabaseInfo(
-                    applicationContext,
-                    databaseUri,
-                )
+            databaseFileResult.invoke(withContext(Dispatchers.IO) {
+                val entity = databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
+                val fileDatabaseInfo = FileDatabaseInfo(applicationContext, databaseUri)
                 DatabaseFile(
                     databaseUri = databaseUri,
-                    keyFileUri = fileDatabaseHistoryEntity?.keyFileUri?.parseUri(),
-                    readOnly = fileDatabaseHistoryEntity?.readOnly,
-                    userVerification = fileDatabaseHistoryEntity?.userVerification,
-                    databaseDecodedPath = fileDatabaseHistoryEntity?.databaseUri?.decodeUri(),
-                    databaseAlias = fileDatabaseInfo.retrieveDatabaseAlias(
-                        fileDatabaseHistoryEntity?.databaseAlias ?: "",
-                    ),
-                    databaseFileExists = fileDatabaseInfo.exists,
-                    databaseLastModified = fileDatabaseInfo.getLastModificationString(),
-                    databaseSize = fileDatabaseInfo.getSizeString(),
+                    keyFileUri = entity?.keyFileUri?.parseUri(),
+                    readOnly = entity?.readOnly,
+                    userVerification = entity?.userVerification,
+                    name = fileDatabaseInfo.name,
+                    exists = fileDatabaseInfo.exists
                 )
-            }
-            databaseFileResult.invoke(result)
+            })
         }
     }
 
-    fun getKeyFileUriByDatabaseUri(
-        databaseUri: Uri,
-        keyFileUriResultListener: (Uri?) -> Unit
-    ) {
-        CoroutineScope(Dispatchers.Main).launch {
-            val result = withContext(Dispatchers.IO) {
-                databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
-            }
-            result?.let { fileHistoryEntity ->
-                fileHistoryEntity.keyFileUri?.let { keyFileUri ->
-                    keyFileUriResultListener.invoke(keyFileUri.parseUri())
-                }
-            } ?: keyFileUriResultListener.invoke(null)
+    /**
+     * Makes [databaseUri] the database of the app. Call it only once the file is unlocked or created.
+     * Everything kept about another file goes: its permission, key file and device unlock.
+     */
+    fun setDatabase(databaseUri: Uri, keyFileUri: Uri?) {
+        PreferencesUtil.setDatabaseUri(applicationContext, databaseUri)
+        applicationContext.contentResolver.takeUriPermission(databaseUri)
+        launchIO {
+            val uri = databaseUri.toString()
+            val known = databaseFileHistoryDao.getByDatabaseUri(uri)
+            databaseFileHistoryDao.addOrUpdate(FileDatabaseHistoryEntity(
+                databaseUri = uri,
+                databaseAlias = "",
+                keyFileUri = keyFileUri?.toString(),
+                readOnly = known?.readOnly,
+                userVerification = known?.userVerification
+                    ?: PreferencesUtil.isUserVerificationModeEnabledByDefault(applicationContext),
+                updated = System.currentTimeMillis()
+            ))
+            databaseFileHistoryDao.deleteAllExcept(uri)
+            cipherDatabaseDao.deleteAllExcept(uri)
+            releaseOtherPermissions()
         }
     }
 
-    fun getDatabaseFileList(databaseFileListResult: (List<DatabaseFile>) -> Unit) {
-        CoroutineScope(Dispatchers.Main).launch {
-            val result = withContext(Dispatchers.IO) {
-                val hideBrokenLocations =
-                    PreferencesUtil.hideBrokenLocations(
-                        applicationContext,
-                    )
-                // Show only uri accessible
-                val databaseFileListLoaded = mutableListOf<DatabaseFile>()
-                databaseFileHistoryDao.getAll().forEach { fileDatabaseHistoryEntity ->
-                    val fileDatabaseInfo = FileDatabaseInfo(
-                        applicationContext,
-                        fileDatabaseHistoryEntity.databaseUri,
-                    )
-                    if (hideBrokenLocations && fileDatabaseInfo.exists
-                        || !hideBrokenLocations
-                    ) {
-                        databaseFileListLoaded.add(
-                            DatabaseFile(
-                                databaseUri = fileDatabaseHistoryEntity.databaseUri.parseUri(),
-                                keyFileUri = fileDatabaseHistoryEntity.keyFileUri?.parseUri(),
-                                readOnly = fileDatabaseHistoryEntity.readOnly,
-                                userVerification = fileDatabaseHistoryEntity.userVerification,
-                                databaseDecodedPath = fileDatabaseHistoryEntity.databaseUri.decodeUri(),
-                                databaseAlias = fileDatabaseInfo.retrieveDatabaseAlias(
-                                    fileDatabaseHistoryEntity.databaseAlias,
-                                ),
-                                databaseFileExists = fileDatabaseInfo.exists,
-                                databaseLastModified = fileDatabaseInfo.getLastModificationString(),
-                                databaseSize = fileDatabaseInfo.getSizeString(),
-                            )
-                        )
-                    }
-                }
-                databaseFileListLoaded
+    /** Remembers how the file was opened, if it is the database of the app */
+    fun setOpeningMode(databaseUri: Uri, readOnly: Boolean? = null, userVerification: Boolean? = null) {
+        launchIO {
+            databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())?.let { known ->
+                databaseFileHistoryDao.addOrUpdate(known.copy(
+                    readOnly = readOnly ?: known.readOnly,
+                    userVerification = userVerification ?: known.userVerification
+                ))
             }
-            databaseFileListResult.invoke(result)
         }
     }
 
-    fun addOrUpdateDatabaseUri(
-        databaseUri: Uri,
-        keyFileUri: Uri? = null,
-        databaseFileAddedOrUpdatedResult: ((DatabaseFile?) -> Unit)? = null
-    ) {
-        addOrUpdateDatabaseFile(DatabaseFile(
-            databaseUri,
-            keyFileUri,
-        ), databaseFileAddedOrUpdatedResult)
+    fun deleteKeyFileByDatabaseUri(databaseUri: Uri) {
+        launchIO { databaseFileHistoryDao.deleteKeyFileByDatabaseUri(databaseUri.toString()) }
     }
 
-    fun addOrUpdateDatabaseFile(
-        databaseFileToAddOrUpdate: DatabaseFile,
-        databaseFileAddedOrUpdatedResult: ((DatabaseFile?) -> Unit)? = null
-    ) {
-        CoroutineScope(Dispatchers.Main).launch {
-            val result = withContext(Dispatchers.IO) {
-                databaseFileToAddOrUpdate.databaseUri?.let { databaseUri ->
-                    // Try to get info in database first
-                    val fileDatabaseHistoryRetrieve =
-                        databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
-
-                    // Complete alias if not exists
-                    val fileDatabaseHistory =
-                        FileDatabaseHistoryEntity(
-                            databaseUri.toString(),
-                            databaseAlias = databaseFileToAddOrUpdate.databaseAlias
-                                ?: fileDatabaseHistoryRetrieve?.databaseAlias
-                                ?: "",
-                            keyFileUri = databaseFileToAddOrUpdate.keyFileUri?.toString(),
-                            readOnly = databaseFileToAddOrUpdate.readOnly
-                                ?: fileDatabaseHistoryRetrieve?.readOnly,
-                            userVerification = databaseFileToAddOrUpdate.userVerification
-                                ?: fileDatabaseHistoryRetrieve?.userVerification
-                                ?: PreferencesUtil.isUserVerificationModeEnabledByDefault(
-                                    applicationContext,
-                                ),
-                            updated = System.currentTimeMillis(),
-                        )
-
-                    try {
-                        databaseFileHistoryDao.addOrUpdate(fileDatabaseHistory)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Unable to add or update database history", e)
-                    }
-
-                    val fileDatabaseInfo =
-                        FileDatabaseInfo(
-                            applicationContext,
-                            fileDatabaseHistory.databaseUri,
-                        )
-                    DatabaseFile(
-                        databaseUri = fileDatabaseHistory.databaseUri.parseUri(),
-                        keyFileUri = fileDatabaseHistory.keyFileUri?.parseUri(),
-                        readOnly = fileDatabaseHistory.readOnly,
-                        userVerification = fileDatabaseHistory.userVerification,
-                        databaseDecodedPath = fileDatabaseHistory.databaseUri.decodeUri(),
-                        databaseAlias = fileDatabaseInfo.retrieveDatabaseAlias(fileDatabaseHistory.databaseAlias),
-                        databaseFileExists = fileDatabaseInfo.exists,
-                        databaseLastModified = fileDatabaseInfo.getLastModificationString(),
-                        databaseSize = fileDatabaseInfo.getSizeString(),
-                    )
-                }
-            }
-            databaseFileAddedOrUpdatedResult?.invoke(result)
-        }
+    /** Gives back the access to files that were only opened once, such as for a merge */
+    fun releaseUnnecessaryPermissions() {
+        launchIO { releaseOtherPermissions() }
     }
 
-    fun deleteDatabaseFile(
-        databaseFileToDelete: DatabaseFile,
-        databaseFileDeletedResult: (DatabaseFile?) -> Unit
-    ) {
-        CoroutineScope(Dispatchers.Main).launch {
-            val result = withContext(Dispatchers.IO) {
-                databaseFileToDelete.databaseUri?.let { databaseUri ->
-                    databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
-                        ?.let { fileDatabaseHistory ->
-                            val returnValue = databaseFileHistoryDao.delete(fileDatabaseHistory)
-                            if (returnValue > 0) {
-                                DatabaseFile(
-                                    databaseUri = fileDatabaseHistory.databaseUri.parseUri(),
-                                    keyFileUri = fileDatabaseHistory.keyFileUri?.parseUri(),
-                                    readOnly = fileDatabaseHistory.readOnly,
-                                    userVerification = fileDatabaseHistory.userVerification,
-                                    databaseDecodedPath = fileDatabaseHistory.databaseUri.decodeUri(),
-                                    databaseAlias = databaseFileToDelete.databaseAlias,
-                                )
-                            } else {
-                                null
-                            }
-                        }
-                }
-            }
-            databaseFileDeletedResult.invoke(result)
-        }
-    }
-
-    fun deleteKeyFileByDatabaseUri(
-        databaseUri: Uri,
-        result: (() -> Unit)? = null
-    ) {
-        CoroutineScope(Dispatchers.Main).launch {
-            withContext(Dispatchers.IO) {
-                databaseFileHistoryDao.deleteKeyFileByDatabaseUri(databaseUri.toString())
-            }
-            result?.invoke()
-        }
-    }
-
-    fun deleteAllKeyFiles(result: (() -> Unit)? = null) {
-        CoroutineScope(Dispatchers.Main).launch {
-            withContext(Dispatchers.IO) {
-                databaseFileHistoryDao.deleteAllKeyFiles()
-            }
-            result?.invoke()
-        }
-    }
-
-    fun deleteAll(result: (() -> Unit)? = null) {
-        CoroutineScope(Dispatchers.Main).launch {
-            withContext(Dispatchers.IO) {
-                databaseFileHistoryDao.deleteAll()
-            }
-            result?.invoke()
-        }
+    private fun releaseOtherPermissions() {
+        val databaseUri = PreferencesUtil.getDatabaseUri(applicationContext)
+        val keyFileUri = databaseUri
+            ?.let { databaseFileHistoryDao.getByDatabaseUri(it.toString()) }?.keyFileUri?.parseUri()
+        val resolver = applicationContext.contentResolver
+        resolver.persistedUriPermissions
+            .map { it.uri }
+            .filter { it != databaseUri && it != keyFileUri }
+            .forEach { resolver.releaseUriPermission(it) }
     }
 
     companion object : SingletonHolderParameter<FileDatabaseHistoryAction, Context>(::FileDatabaseHistoryAction) {

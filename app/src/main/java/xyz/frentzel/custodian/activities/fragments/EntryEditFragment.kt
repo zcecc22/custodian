@@ -19,7 +19,6 @@
  */
 package xyz.frentzel.custodian.activities.fragments
 
-import android.graphics.Color
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -33,29 +32,17 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
-import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.activities.dialogs.SetOTPDialogFragment
 import xyz.frentzel.custodian.adapters.EntryAttachmentsItemsAdapter
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.database.element.Field
-import xyz.frentzel.custodian.model.EntryAttachmentState
 import xyz.frentzel.custodian.model.EntryInfo
-import xyz.frentzel.custodian.model.FieldProtection
-import xyz.frentzel.custodian.model.PasskeyEntryFields
-import xyz.frentzel.custodian.model.PasskeyEntryFields.isPasskey
-import xyz.frentzel.custodian.model.StreamDirection
-import xyz.frentzel.custodian.otp.OtpEntryFields
-import xyz.frentzel.custodian.otp.OtpEntryFields.isOTP
-import xyz.frentzel.custodian.view.TagsEditView
-import xyz.frentzel.custodian.view.TemplateEditView
-import xyz.frentzel.custodian.view.collapse
-import xyz.frentzel.custodian.view.expand
+import xyz.frentzel.custodian.utils.CharArrayUtil.clear
+import xyz.frentzel.custodian.view.EntryEditView
 import xyz.frentzel.custodian.view.showByFading
 import xyz.frentzel.custodian.viewmodels.AttachmentsViewModel
 import xyz.frentzel.custodian.viewmodels.EntryEditViewModel
-import xyz.frentzel.custodian.viewmodels.NodeEditViewModel
-import kotlinx.coroutines.launch
 
 
 class EntryEditFragment: DatabaseFragment() {
@@ -64,26 +51,14 @@ class EntryEditFragment: DatabaseFragment() {
     private val mAttachmentsViewModel: AttachmentsViewModel by activityViewModels()
 
     private lateinit var rootView: View
-    private lateinit var templateView: TemplateEditView
+    private lateinit var entryView: EntryEditView
     private lateinit var attachmentsContainerView: ViewGroup
-    private lateinit var attachmentsListView: RecyclerView
-    private var attachmentsAdapter: EntryAttachmentsItemsAdapter? = null
-    private lateinit var tagsContainerView: TextInputLayout
-    private lateinit var tagsEditView: TagsEditView
-    private var mAllowMultipleAttachments: Boolean = false
-
-    private var mIconColor: Int = 0
+    private lateinit var attachmentsAdapter: EntryAttachmentsItemsAdapter
 
     override fun onCreateView(inflater: LayoutInflater,
                               container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
         super.onCreateView(inflater, container, savedInstanceState)
-
-        // Retrieve the textColor to tint the icon
-        context?.obtainStyledAttributes(intArrayOf(android.R.attr.textColor)).also { taIconColor ->
-            mIconColor = taIconColor?.getColor(0, Color.BLACK) ?: Color.BLACK
-        }?.recycle()
-
         return inflater.inflate(R.layout.fragment_entry_edit, container, false)
     }
 
@@ -98,148 +73,62 @@ class EntryEditFragment: DatabaseFragment() {
         if (savedInstanceState == null) {
             view.isVisible = false
         }
-        templateView = view.findViewById(R.id.template_view)
+        entryView = view.findViewById(R.id.entry_edit_view)
         attachmentsContainerView = view.findViewById(R.id.entry_attachments_container)
-        attachmentsListView = view.findViewById(R.id.entry_attachments_list)
-        tagsContainerView = view.findViewById(R.id.entry_tags_label)
-        tagsEditView = view.findViewById(R.id.entry_tags_completion_view)
 
-        attachmentsAdapter = EntryAttachmentsItemsAdapter(requireContext())
-        attachmentsListView.apply {
+        attachmentsAdapter = EntryAttachmentsItemsAdapter(requireContext()).apply {
+            onDeleteButtonClickListener = mAttachmentsViewModel::deleteAttachment
+            onListSizeChangedListener = { _, newSize ->
+                attachmentsContainerView.isVisible = newSize != 0
+            }
+        }
+        view.findViewById<RecyclerView>(R.id.entry_attachments_list).apply {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
             adapter = attachmentsAdapter
             (itemAnimator as SimpleItemAnimator).supportsChangeAnimations = false
         }
-        attachmentsAdapter?.onDeleteButtonClickListener = { item ->
-            mAttachmentsViewModel.deleteAttachment(item)
-        }
-        attachmentsAdapter?.onListSizeChangedListener = { previousSize, newSize ->
-            if (previousSize > 0 && newSize == 0) {
-                attachmentsContainerView.collapse(true)
-            } else if (previousSize == 0 && newSize == 1) {
-                attachmentsContainerView.expand(true)
-            } else {
-                attachmentsContainerView.isVisible = newSize != 0
-            }
-        }
 
-        templateView.apply {
-            setOnIconClickListener {
-                mEntryEditViewModel.requestIconSelection(templateView.getIcon())
-            }
-            setOnChangeFieldProtectionClickListener { fieldProtection ->
-                mEntryEditViewModel.requestChangeFieldProtection(fieldProtection)
-            }
-            setOnCustomEditionActionClickListener { field ->
-                mEntryEditViewModel.requestCustomFieldEdition(field)
-            }
-            setOnPasswordGenerationActionClickListener { field ->
-                mEntryEditViewModel.requestPasswordSelection(field)
-            }
-            setOnDateInstantClickListener { dateInstant ->
-                mEntryEditViewModel.requestDateTimeSelection(dateInstant)
-            }
+        entryView.apply {
+            onGeneratePasswordClickListener = mEntryEditViewModel::requestPassword
+            onDeletePasskeyClickListener = ::askToDeletePasskey
         }
 
         // Listen to focus changes to scroll to the focused field
         view.viewTreeObserver.addOnGlobalFocusChangeListener { _, newFocus ->
-            if (newFocus != null) {
-                if (isChildOf(newFocus, templateView)
-                    || isChildOf(newFocus, tagsEditView)) {
-                    getFieldViewPosition(newFocus) { position ->
-                        mEntryEditViewModel.scrollTo(position)
-                    }
+            if (newFocus != null && isChildOf(newFocus, entryView)) {
+                getFieldViewPosition(newFocus) { position ->
+                    mEntryEditViewModel.scrollTo(position)
                 }
             }
         }
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    mEntryEditViewModel.entryEditUIState.collect { uiState ->
-                        // To prevent flickering
-                        if (uiState.loaded)
+                    mEntryEditViewModel.loaded.collect { loaded ->
+                        if (loaded) {
+                            // Only the first time, to keep the changes
+                            mEntryEditViewModel.takeEntryToEdit()?.let { entryInfo ->
+                                entryView.setEntryInfo(entryInfo)
+                                mAttachmentsViewModel.setAttachments(entryInfo.attachments)
+                            }
                             rootView.showByFading()
+                        }
                         // Apply timeout reset
                         resetAppTimeoutWhenViewFocusedOrChanged(rootView)
                     }
                 }
                 launch {
-                    mAttachmentsViewModel.attachmentsUIState.collect { state ->
-                        attachmentsAdapter?.assignItems(state.attachments)
+                    mAttachmentsViewModel.attachments.collect { attachments ->
+                        attachmentsAdapter.assignItems(attachments)
                     }
                 }
                 launch {
                     mEntryEditViewModel.entryEditEvents.collect { event ->
                         when (event) {
-                            is EntryEditViewModel.EntryEditEvent.EntryLoaded -> {
-                                // Load entry info only the first time to keep change locally
-                                assignEntryInfo(event.entryInfo)
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnTemplateChanged -> {
-                                templateView.setTemplate(event.template)
-                                // Handle tags
-                                event.tagsToRemove.forEach {
-                                    tagsEditView.removeTag(it)
-                                }
-                                event.tagsToAdd.forEach {
-                                    tagsEditView.addTag(it)
-                                }
-                            }
                             is EntryEditViewModel.EntryEditEvent.OnPasswordSelected -> {
-                                templateView.setPasswordField(event.field)
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnCustomFieldEdited -> {
-                                val oldField = event.oldField
-                                val newField = event.newField
-                                // Field to add
-                                if (oldField == null) {
-                                    newField?.let {
-                                        if (!templateView.putCustomField(it)) {
-                                            mEntryEditViewModel.showCustomFieldEditionError()
-                                        }
-                                    }
-                                }
-                                // Field to replace
-                                oldField?.let {
-                                    newField?.let {
-                                        if (!templateView.replaceCustomField(oldField, newField)) {
-                                            mEntryEditViewModel.showCustomFieldEditionError()
-                                        }
-                                    }
-                                }
-                                // Field to remove
-                                if (newField == null) {
-                                    oldField?.let {
-                                        templateView.removeCustomField(it)
-                                        // If no more OTP fields, remove the OTP tag
-                                        removeTagCondition(
-                                            field = it,
-                                            condition = { field -> field.isOTP() },
-                                            tagName = OtpEntryFields.OTP_TAG
-                                        )
-                                        // If no more Passkey fields, remove the Passkey tag
-                                        removeTagCondition(
-                                            field = it,
-                                            condition = { field -> field.isPasskey() },
-                                            tagName = PasskeyEntryFields.PASSKEY_TAG
-                                        )
-                                    }
-                                }
-                            }
-                            is EntryEditViewModel.EntryEditEvent.RequestSetupOTP -> {
-                                // Retrieve the current otpElement if exists
-                                // and open the dialog to set up the OTP
-                                SetOTPDialogFragment.build(templateView.getEntryInfo().otpModel)
-                                    .show(parentFragmentManager, "addOTPDialog")
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnOtpCreated -> {
-                                // Update the otp field with otpauth:// url
-                                templateView.putOtpElement(event.otpElement)
-                                tagsEditView.addTag(OtpEntryFields.OTP_TAG)
-                            }
-                            is EntryEditViewModel.EntryEditEvent.OnFieldProtectionUpdated -> {
-                                updateFieldProtection(event.fieldProtection)
+                                entryView.setPassword(event.password)
+                                event.password.clear()
                             }
                             is EntryEditViewModel.EntryEditEvent.RetrieveEntryInfoForClosing -> {
                                 mEntryEditViewModel.askToCloseEntry(
@@ -252,96 +141,33 @@ class EntryEditFragment: DatabaseFragment() {
                     }
                 }
                 launch {
-                    mEntryEditViewModel.nodeEditEvents.collect { event ->
-                        when(event) {
-                            is NodeEditViewModel.NodeEditEvent.OnIconSelected -> {
-                                templateView.setIcon(event.icon)
-                            }
-                            is NodeEditViewModel.NodeEditEvent.RequestIconSelection -> {}
-                            is NodeEditViewModel.NodeEditEvent.RequestDateTimeSelection -> {}
-                            is NodeEditViewModel.NodeEditEvent.OnDateSelected -> {
-                                // Save the date
-                                templateView.setCurrentDateTimeValue(event.date)
-                            }
-                            is NodeEditViewModel.NodeEditEvent.OnTimeSelected -> {
-                                // Save the time
-                                templateView.setCurrentTimeValue(event.time)
-                            }
-                        }
-                    }
-                }
-                launch {
-                    mAttachmentsViewModel.highlightAttachment.collect { attachment ->
-                        getAttachmentViewPosition(attachment) { _, position ->
-                            mEntryEditViewModel.scrollTo(position)
-                        }
-                    }
-                }
-                launch {
                     mEntryEditViewModel.onEntryValidationRequested.collect {
-                        // Delete temp attachment if not completely downloaded
-                        mAttachmentsViewModel.removeTempAttachmentsNotCompleted(
-                            database = mDatabase,
-                            entryInfo = retrieveEntryInfo()
-                        )
+                        retrieveEntryInfo()?.let { entryInfo ->
+                            mEntryEditViewModel.saveEntryInfo(entryInfo)
+                        }
                     }
                 }
             }
         }
     }
 
-    private fun removeTagCondition(
-        field: Field,
-        condition: (field: Field) -> Boolean,
-        tagName: String
-    ) {
-        if (condition.invoke(field)
-            && templateView.getEntryInfo().customFields.none { field -> condition.invoke(field) }) {
-            tagsEditView.removeTag(tagName)
-        }
-    }
-
     override fun onDatabaseRetrieved(database: ContextualDatabase) {
-
-        templateView.populateIconMethod = { imageView, icon ->
-            database.iconDrawableFactory.assignDatabaseIcon(imageView, icon, mIconColor)
-        }
-
-        mAllowMultipleAttachments = database.allowMultipleAttachments == true
-
-        attachmentsAdapter?.binaryCache = database.binaryCache
-
-        tagsEditView.setProposals(database.tagPoolWithoutHistory)
-        tagsContainerView.visibility = if (database.allowTags()) View.VISIBLE else View.GONE
+        attachmentsAdapter.binaryCache = database.binaryCache
     }
 
-    private fun assignEntryInfo(entryInfo: EntryInfo?) {
-        // Populate entry views
-        templateView.setEntryInfo(entryInfo)
-
-        // Set Tags
-        entryInfo?.tags?.let { tags ->
-            tagsEditView.tags = tags
-        }
-
-        // Add attachments
-        val attachments = entryInfo?.attachments
-        attachmentsContainerView.isVisible = attachments?.isNotEmpty() ?: false
-        mAttachmentsViewModel.setAttachments(
-            attachments = attachments ?: listOf(),
-            direction = StreamDirection.UPLOAD
-        )
+    private fun askToDeletePasskey() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(R.string.passkey_delete_warning)
+            .setPositiveButton(R.string.passkey_delete) { _, _ -> entryView.deletePasskey() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
-    private fun retrieveEntryInfo(): EntryInfo {
-        return templateView.getEntryInfo().apply {
-            tags = tagsEditView.tags
-            attachments = mAttachmentsViewModel.getAttachments().toMutableList()
+    private fun retrieveEntryInfo(): EntryInfo? {
+        return entryView.getEntryInfo()?.apply {
+            attachments = mAttachmentsViewModel.attachments.value
+                .map { it.attachment }.toMutableList()
         }
-    }
-
-    private fun updateFieldProtection(fieldProtection: FieldProtection) {
-        templateView.setFieldProtection(fieldProtection)
     }
 
     private fun isChildOf(child: View, parent: View): Boolean {
@@ -366,30 +192,4 @@ class EntryEditFragment: DatabaseFragment() {
             }
         }
     }
-
-    /* -------------
-     * Attachments
-     * -------------
-     */
-
-    private fun getAttachmentViewPosition(
-        attachment: EntryAttachmentState,
-        position: (attachment: EntryAttachmentState, Float) -> Unit
-    ) {
-        attachmentsListView.postDelayed({
-            attachmentsAdapter?.indexOf(attachment)?.let { index ->
-                position.invoke(attachment,
-                    attachmentsContainerView.y
-                        + attachmentsListView.y
-                        + (attachmentsListView.getChildAt(index)?.y
-                        ?: 0F)
-                )
-            }
-        }, 250)
-    }
-
-    companion object {
-        private val TAG = EntryEditFragment::class.java.name
-    }
-
 }

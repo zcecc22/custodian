@@ -21,14 +21,11 @@ package xyz.frentzel.custodian.database.merge
 
 import xyz.frentzel.custodian.database.element.Attachment
 import xyz.frentzel.custodian.database.element.CustomData
-import xyz.frentzel.custodian.database.element.DateInstant
 import xyz.frentzel.custodian.database.element.DeletedObject
-import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.database.element.database.DatabaseKDBX
 import xyz.frentzel.custodian.database.element.entry.EntryKDBX
 import xyz.frentzel.custodian.database.element.group.GroupKDBX
 import xyz.frentzel.custodian.database.element.node.NodeHandler
-import xyz.frentzel.custodian.database.element.node.NodeIdUUID
 import xyz.frentzel.custodian.database.element.node.NodeVersioned
 import xyz.frentzel.custodian.utils.readAllBytes
 import java.io.IOException

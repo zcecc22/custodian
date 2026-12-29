@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner" />
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/key_generator_validation"
@@ -59,7 +59,7 @@
             android:src="@drawable/ic_check_white_24dp"
             app:fabCustomSize="@dimen/button_small_size"
             app:layout_constraintTop_toTopOf="@+id/toolbar"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"/>
 
@@ -68,8 +68,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toTopOf="@+id/screenshot_mode_banner" />
-
-        <include layout="@layout/view_screenshot_mode_banner" />
+            app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </FrameLayout>

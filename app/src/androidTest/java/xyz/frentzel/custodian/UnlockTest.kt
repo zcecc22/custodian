@@ -24,6 +24,7 @@ import xyz.frentzel.custodian.activities.MainCredentialActivity
 import xyz.frentzel.custodian.database.crypto.kdf.Limits
 import xyz.frentzel.custodian.database.element.Database
 import xyz.frentzel.custodian.database.element.MasterCredential
+import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.utils.LOCK_ACTION
 import xyz.frentzel.custodian.utils.sendInternalBroadcast
 
@@ -106,10 +107,11 @@ class UnlockTest {
     @Test
     fun unlockAndLock() {
         val file = newDatabase()
-        val start = instrumentation.startActivitySync(
+        // Once a database is chosen, the start goes straight to it
+        PreferencesUtil.setDatabaseUri(app, Uri.fromFile(file))
+        app.startActivity(
             Intent(app, FileDatabaseSelectActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        onMain { MainCredentialActivity.launch(start, Uri.fromFile(file), null) }
         val unlock = waitFor("the unlock screen") { resumed() as? MainCredentialActivity }
         val button = waitFor("the unlock button") {
             onMain { unlock.findViewById<View>(R.id.activity_password_open_button)?.takeIf { it.isShown } }

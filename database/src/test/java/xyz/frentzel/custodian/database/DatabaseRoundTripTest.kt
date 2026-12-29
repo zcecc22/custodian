@@ -1,5 +1,17 @@
 package xyz.frentzel.custodian.database
 
+import xyz.frentzel.custodian.utils.UUIDUtils.asHexString
+import xyz.frentzel.custodian.database.element.Attachment
+import xyz.frentzel.custodian.database.element.CustomData
+import xyz.frentzel.custodian.database.element.CustomDataItem
+import xyz.frentzel.custodian.database.element.Tags
+import xyz.frentzel.custodian.database.element.icon.IconImage
+import xyz.frentzel.custodian.model.DatabaseInfo
+import xyz.frentzel.custodian.model.EditorFields.setOtpText
+import xyz.frentzel.custodian.model.EntryInfo
+import xyz.frentzel.custodian.model.Passkey
+import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
+import xyz.frentzel.custodian.model.PasskeyEntryFields.setPasskey
 import xyz.frentzel.custodian.database.crypto.EncryptionAlgorithm
 import xyz.frentzel.custodian.database.crypto.kdf.Argon2Kdf
 import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine
@@ -26,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
+import java.util.UUID
 
 /**
  * What a database holds must survive a save and a reopen, in each file format
@@ -42,8 +55,8 @@ class DatabaseRoundTripTest {
 
     private fun credential(password: String = PASSWORD) = MasterCredential(password.toCharArray())
 
-    private fun open(bytes: ByteArray, password: String = PASSWORD, limits: Limits = this.limits): Database {
-        return Database().apply {
+    private fun open(bytes: ByteArray, password: String = PASSWORD, limits: Limits = this.limits): DatabaseInfo {
+        return DatabaseInfo().apply {
             loadData(
                 databaseStream = bytes.inputStream(),
                 masterCredential = credential(password),
@@ -74,8 +87,8 @@ class DatabaseRoundTripTest {
 
     private fun Entry.field(name: String): Field = getExtraFields().first { it.name == name }
 
-    private fun newDatabase(kdf: KdfEngine, algorithm: EncryptionAlgorithm): Database {
-        return Database().apply {
+    private fun newDatabase(kdf: KdfEngine, algorithm: EncryptionAlgorithm): DatabaseInfo {
+        return DatabaseInfo().apply {
             createData("Name", "Root", null)
             kdfEngine = kdf
             encryptionAlgorithm = algorithm
@@ -183,6 +196,8 @@ class DatabaseRoundTripTest {
         val bytes = javaClass.getResourceAsStream("/vault-export.kdbx")!!.readBytes()
         val database = open(bytes, "correct horse battery staple")
         listOf(database, open(database.save())).forEach {
+            // Vault reads KDBX 4 only, so it must not be saved as 3.1
+            assertTrue(it.version, it.version.contains("KDBX4"))
             val root = it.rootGroup!!
             assertEquals("Vault", root.title)
             assertEquals("1234", String(root.entry("bank").password))
@@ -196,7 +211,119 @@ class DatabaseRoundTripTest {
         }
     }
 
+    /**
+     * vault-passkey-export.kdbx is written by Vault's exporter. Vault's tests have the other direction:
+     * custodian-export.kdbx is what [entryWithEverything] saves with AES-KDF.
+     */
+    @Test
+    fun vaultPasskeyExport() {
+        val bytes = javaClass.getResourceAsStream("/vault-passkey-export.kdbx")!!.readBytes()
+        val database = open(bytes, "correct horse battery staple")
+        val passkey = database.getEntryInfoFrom(database.rootGroup!!.group("web").entry("example")).passkey!!
+        assertEquals("example.com", passkey.relyingParty)
+        assertEquals("me", passkey.username)
+        assertEquals("Y3JlZA", passkey.credentialId)
+        assertEquals("dXNlcg", passkey.userHandle)
+        assertEquals("-----BEGIN PRIVATE KEY-----\nMIGHAgEA\nxyz\n-----END PRIVATE KEY-----\n", String(passkey.privateKeyPem))
+        assertEquals(true, passkey.backupEligibility)
+        assertEquals("cHJm", String(passkey.prfSecret!!))
+    }
+
+    private fun entryWithEverything(kdf: KdfEngine): ByteArray {
+        val database = newDatabase(kdf, EncryptionAlgorithm.AESRijndael)
+        val entry = database.rootGroup!!.group("Group é").entry("Title <&>")
+        passkeyFields.forEach { (name, value) -> entry.putExtraField(Field(name, ProtectedString(true, value))) }
+        entry.putExtraField(Field("otp", ProtectedString(true, OTP)))
+        entry.putExtraField(Field("Empty", ProtectedString(false, "")))
+        entry.putExtraField(Field("Unknown", ProtectedString(true, "kept")))
+        database.enableTemplates(true, "Templates")
+        val template = database.rootGroup!!.group("Templates").getChildEntries().first().nodeId.id as UUID
+        entry.putExtraField(Field("_etm_template_uuid", ProtectedString(false, template.asHexString()!!)))
+        entry.tags = Tags("Passkey;OTP;mine")
+        entry.icon = IconImage(database.getStandardIcon(5))
+        entry.customData = CustomData().apply { put(CustomDataItem("key", "value")) }
+        val binary = database.buildNewBinaryAttachment()!!
+        binary.getGzipOutputDataStream(database.binaryCache).use { it.write("attached".toByteArray()) }
+        entry.putAttachment(Attachment("a.txt", binary), database.attachmentPool)
+        database.updateEntry(entry)
+        return database.save()
+    }
+
+    /** Opens the entry like the editor does, applies [change] and saves the database. */
+    private fun edit(bytes: ByteArray, change: EntryInfo.() -> Unit): DatabaseInfo {
+        val database = open(bytes)
+        val entry = database.rootGroup!!.group("Group é").entry("Title <&>")
+        val info = database.getEntryInfoFrom(entry, raw = true).apply(change)
+        database.updateEntry(database.updateEntry(Entry(entry), info))
+        return open(database.save())
+    }
+
+    private fun DatabaseInfo.everything() = rootGroup!!.group("Group é").entry("Title <&>")
+
+    private fun Entry.fields() = getExtraFields()
+        .associate { it.name to (it.protectedValue.toString() to it.protectedValue.isProtected) }
+
+    @Test
+    fun editingKeepsWhatTheEditorDoesNotShow() {
+        listOf(KdfFactory.aesKdf, argon2(Argon2Kdf.Type.ARGON2_ID)).forEach { kdf ->
+            val bytes = entryWithEverything(kdf)
+            val before = open(bytes).everything()
+            val database = edit(bytes) { notes = "edited" }
+            val after = database.everything()
+            assertEquals("edited", after.notes)
+            assertEquals(before.fields(), after.fields())
+            passkeyFields.forEach { (name, value) -> assertEquals(value, after.field(name).protectedValue.toString()) }
+            assertTrue("_etm_template_uuid" in after.fields())
+            assertEquals("", after.field("Empty").protectedValue.toString())
+            assertEquals(before.tags, after.tags)
+            assertEquals(5, after.icon.standard.id)
+            assertEquals("value", after.customData.get("key")?.value)
+            assertEquals(EXPIRES, after.expiryTime.toISO8601Format())
+            val attachment = after.getAttachments(database.attachmentPool).single()
+            assertEquals("a.txt", attachment.name)
+            assertEquals("attached", attachment.binaryData.getUnGzipInputDataStream(database.binaryCache)
+                .use { String(it.readBytes()) })
+        }
+    }
+
+    @Test
+    fun deletedPasskeyIsGoneAfterSaving() {
+        val after = edit(entryWithEverything(argon2(Argon2Kdf.Type.ARGON2_ID))) { removePasskey() }.everything()
+        assertTrue(after.fields().keys.none { it.startsWith("KPEX_PASSKEY") })
+        assertTrue(after.fields().keys.containsAll(listOf("otp", "Unknown", "Empty")))
+        assertEquals(Tags("OTP;mine"), after.tags)
+    }
+
+    @Test
+    fun replacedPasskeyLeavesNothingBehind() {
+        val new = Passkey("new", "pem".toCharArray(), "id", "handle", "new.example", true, null)
+        val after = edit(entryWithEverything(argon2(Argon2Kdf.Type.ARGON2_ID))) {
+            assertTrue(setPasskey(new))
+        }.everything()
+        assertEquals("new.example", after.field("KPEX_PASSKEY_RELYING_PARTY").protectedValue.toString())
+        assertTrue("KPEX_PASSKEY_PRF" !in after.fields())
+        assertTrue("KPEX_PASSKEY_FLAG_BS" !in after.fields())
+    }
+
+    @Test
+    fun removedOneTimeCodeIsGoneAfterSaving() {
+        val after = edit(entryWithEverything(argon2(Argon2Kdf.Type.ARGON2_ID))) { assertTrue(setOtpText(" ")) }.everything()
+        assertTrue("otp" !in after.fields())
+        assertEquals(passkeyFields.keys, after.fields().keys.filter { it.startsWith("KPEX_") }.toSet())
+    }
+
     companion object {
+        private const val OTP = "otpauth://totp/Some%20Name:me?secret=JBSWY3DPEHPK3PXP&issuer=Other&period=30&digits=6"
+        private val passkeyFields = mapOf(
+            "KPEX_PASSKEY_USERNAME" to "passkey user",
+            "KPEX_PASSKEY_PRIVATE_KEY_PEM" to "-----BEGIN PRIVATE KEY-----\nabc\n-----END PRIVATE KEY-----",
+            "KPEX_PASSKEY_CREDENTIAL_ID" to "credential id",
+            "KPEX_PASSKEY_USER_HANDLE" to "handle",
+            "KPEX_PASSKEY_RELYING_PARTY" to "example.com",
+            "KPEX_PASSKEY_FLAG_BE" to "1",
+            "KPEX_PASSKEY_FLAG_BS" to "1",
+            "KPEX_PASSKEY_PRF" to "prf secret"
+        )
         private const val PASSWORD = "correct horse é"
         private const val CREATED = "2001-02-03T04:05:06Z"
         private const val MODIFIED = "2024-02-29T23:59:58Z"

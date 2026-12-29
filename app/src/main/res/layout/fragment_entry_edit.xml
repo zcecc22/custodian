@@ -25,8 +25,8 @@
 	android:layout_height="wrap_content"
 	android:orientation="vertical">
 
-	<xyz.frentzel.custodian.view.TemplateEditView
-		android:id="@+id/template_view"
+	<xyz.frentzel.custodian.view.EntryEditView
+		android:id="@+id/entry_edit_view"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"/>
 
@@ -56,25 +56,6 @@
 				android:descendantFocusability="afterDescendants" />
 
 		</LinearLayout>
-	</com.google.android.material.card.MaterialCardView>
-
-	<com.google.android.material.card.MaterialCardView
-		android:id="@+id/entry_tags_container"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		style="?attr/materialCardViewStyle">
-		<com.google.android.material.textfield.TextInputLayout
-			android:id="@+id/entry_tags_label"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:layout_margin="@dimen/card_view_padding"
-			android:hint="@string/tags">
-			<xyz.frentzel.custodian.view.TagsEditView
-				android:id="@+id/entry_tags_completion_view"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:inputType="text" />
-		</com.google.android.material.textfield.TextInputLayout>
 	</com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

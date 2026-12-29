@@ -57,14 +57,4 @@ object TemplateField {
     const val LABEL_SECURE_NOTE = "Secure Note"
     const val LABEL_MEMBERSHIP = "Membership"
 
-    fun isStandardFieldName(name: String): Boolean {
-        return arrayOf(
-            LABEL_TITLE,
-            LABEL_USERNAME,
-            LABEL_PASSWORD,
-            LABEL_URL,
-            LABEL_EXPIRATION,
-            LABEL_NOTES
-        ).firstOrNull { it.equals(name, true) } != null
-    }
 }

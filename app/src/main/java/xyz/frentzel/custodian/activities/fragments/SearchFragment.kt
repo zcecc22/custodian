@@ -172,14 +172,9 @@ class SearchFragment: DatabaseFragment() {
                                 searchFiltersView?.apply {
                                     setCurrentGroupText(searchState.title)
                                     allowAdvancedSearch(true)
-                                    setSelectableTags(searchState.selectableTags)
-                                    availableTags(searchState.tagsAvailable)
-                                    enableTags(searchState.tagsEnabled)
                                     availableOther(searchState.otherFieldsAvailable)
                                     availableApplicationIds(searchState.applicationIdsAvailable)
                                     availableSearchableGroup(searchState.searchableGroupAvailable)
-                                    availableTemplates(searchState.templatesAvailable)
-                                    enableTemplates(mDatabase?.templatesGroup != null)
                                 }
                                 searchFiltersView?.visibility = View.VISIBLE
                             } else {

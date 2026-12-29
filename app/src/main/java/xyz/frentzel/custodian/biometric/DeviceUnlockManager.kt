@@ -33,7 +33,6 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.app.database.CipherDatabaseAction
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import java.security.KeyStore
 import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
@@ -47,35 +46,30 @@ class DeviceUnlockManager(private var appContext: Context) {
     private var keyGenerator: KeyGenerator? = null
     private var cipher: Cipher? = null
 
-    private var biometricUnlockEnable = isBiometricUnlockEnable(appContext)
-    private var deviceCredentialUnlockEnable = isDeviceCredentialUnlockEnable(appContext)
-
     init {
-        if (biometricUnlockEnable || deviceCredentialUnlockEnable) {
-            if (isDeviceSecure(appContext)) {
-                try {
-                    this.keyStore = KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE)
-                    this.keyGenerator = KeyGenerator.getInstance(
-                        KeyProperties.KEY_ALGORITHM_AES,
-                        DEVICE_UNLOCK_KEYSTORE
-                    )
-                    this.cipher = Cipher.getInstance(TRANSFORMATION)
-                    if (keyStore == null) {
-                        throw SecurityException("Unable to initialize the keystore")
-                    }
-                    if (keyGenerator == null) {
-                        throw SecurityException("Unable to initialize the key generator")
-                    }
-                    if (cipher == null) {
-                        throw SecurityException("Unable to initialize the cipher")
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Unable to initialize the device unlock manager", e)
-                    throw e
+        if (isDeviceSecure(appContext)) {
+            try {
+                this.keyStore = KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE)
+                this.keyGenerator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_AES,
+                    DEVICE_UNLOCK_KEYSTORE
+                )
+                this.cipher = Cipher.getInstance(TRANSFORMATION)
+                if (keyStore == null) {
+                    throw SecurityException("Unable to initialize the keystore")
                 }
-            } else {
-                throw SecurityException("Device not secure enough")
+                if (keyGenerator == null) {
+                    throw SecurityException("Unable to initialize the key generator")
+                }
+                if (cipher == null) {
+                    throw SecurityException("Unable to initialize the cipher")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Unable to initialize the device unlock manager", e)
+                throw e
             }
+        } else {
+            throw SecurityException("Device not secure enough")
         }
     }
 
@@ -100,22 +94,15 @@ class DeviceUnlockManager(private var appContext: Context) {
                             )
                                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                                // Authenticate with a biometric or the screen lock
+                                // to authorize every use of the key
+                                .setUserAuthenticationRequired(true)
+                                .setUserAuthenticationParameters(
+                                    0,
+                                    KeyProperties.AUTH_BIOMETRIC_STRONG
+                                            or KeyProperties.AUTH_DEVICE_CREDENTIAL
+                                )
                                 .apply {
-                                    if (biometricUnlockEnable || deviceCredentialUnlockEnable) {
-                                        // Authenticate with biometric or device credential
-                                        // to authorize every use of the key
-                                        setUserAuthenticationRequired(true)
-                                    }
-                                    setInvalidatedByBiometricEnrollment(true)
-                                    if (deviceCredentialUnlockEnable) {
-                                        // Authenticate with the device credential
-                                        // define a validity duration to fix "At least one biometric must be enrolled"
-                                        // if no biometric enrolled
-                                        setUserAuthenticationParameters(
-                                            0,
-                                            KeyProperties.AUTH_DEVICE_CREDENTIAL
-                                        )
-                                    }
                                     // To store in the security chip
                                     if (appContext.packageManager.hasSystemFeature(
                                             PackageManager.FEATURE_STRONGBOX_KEYSTORE
@@ -273,8 +260,10 @@ class DeviceUnlockManager(private var appContext: Context) {
     @Synchronized fun deleteKeystoreKey() {
         try {
             keyStore?.load(null)
-            if (keyStore?.containsAlias(KEY_ALIAS) == true) {
-                keyStore?.deleteEntry(KEY_ALIAS)
+            for (alias in listOf(KEY_ALIAS, OLD_KEY_ALIAS)) {
+                if (keyStore?.containsAlias(alias) == true) {
+                    keyStore?.deleteEntry(alias)
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Unable to delete entry key in keystore", e)
@@ -287,45 +276,24 @@ class DeviceUnlockManager(private var appContext: Context) {
         private val TAG = DeviceUnlockManager::class.java.name
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
-        private const val KEY_ALIAS = "xyz.frentzel.custodian.deviceUnlock"
+        // The first alias, without the suffix, was for a biometric alone or the screen lock alone
+        private const val OLD_KEY_ALIAS = "xyz.frentzel.custodian.deviceUnlock"
+        private const val KEY_ALIAS = "$OLD_KEY_ALIAS.any"
         private const val TRANSFORMATION = "AES/GCM/NoPadding"
         private const val GCM_TAG_BITS = 128
 
-        private fun canAuthenticate(context: Context, authenticators: Int): Int {
+        /** Any of these opens the database: a fingerprint, a face, or the PIN of the phone */
+        const val AUTHENTICATORS = BIOMETRIC_STRONG or DEVICE_CREDENTIAL
+
+        fun canAuthenticate(context: Context): Int {
             return context.getSystemService(BiometricManager::class.java)
-                ?.canAuthenticate(authenticators)
+                ?.canAuthenticate(AUTHENTICATORS)
                 ?: BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
         }
 
-        fun canAuthenticate(context: Context): Int {
-            return canAuthenticate(
-                context,
-                if (PreferencesUtil.isDeviceCredentialUnlockEnable(context)) {
-                    BIOMETRIC_STRONG or DEVICE_CREDENTIAL
-                } else {
-                    BIOMETRIC_STRONG
-                }
-            )
-        }
-
-        fun isDeviceSecure(context: Context): Boolean {
+        private fun isDeviceSecure(context: Context): Boolean {
             return ContextCompat.getSystemService(context, KeyguardManager::class.java)
                 ?.isDeviceSecure ?: false
-        }
-
-        fun biometricUnlockSupported(context: Context): Boolean {
-            return isSupported(canAuthenticate(context, BIOMETRIC_STRONG))
-        }
-
-        fun deviceCredentialUnlockSupported(context: Context): Boolean {
-            return isSupported(canAuthenticate(context, DEVICE_CREDENTIAL))
-        }
-
-        private fun isSupported(status: Int): Boolean {
-            return status == BiometricManager.BIOMETRIC_SUCCESS
-                    || status == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
-                    || status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
-                    || status == BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED
         }
 
         /**
@@ -361,14 +329,4 @@ fun deviceUnlockError(error: Throwable, context: Context): String {
         error.cause?.localizedMessage
             ?: error.localizedMessage
             ?: error.toString()
-}
-
-fun isBiometricUnlockEnable(appContext: Context) =
-    PreferencesUtil.isBiometricUnlockEnable(appContext)
-
-fun isDeviceCredentialUnlockEnable(appContext: Context) =
-    PreferencesUtil.isDeviceCredentialUnlockEnable(appContext)
-
-fun isDeviceCredentialBiometricOperation(context: Context?): Boolean {
-    return context?.let { isDeviceCredentialUnlockEnable(it) } ?: false
 }

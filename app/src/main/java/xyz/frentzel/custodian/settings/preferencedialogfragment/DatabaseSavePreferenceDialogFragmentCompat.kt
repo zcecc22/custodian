@@ -19,7 +19,6 @@
  */
 package xyz.frentzel.custodian.settings.preferencedialogfragment
 
-import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -29,9 +28,6 @@ import xyz.frentzel.custodian.activities.legacy.DatabaseRetrieval
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.crypto.EncryptionAlgorithm
 import xyz.frentzel.custodian.database.crypto.kdf.KdfEngine
-import xyz.frentzel.custodian.database.element.Group
-import xyz.frentzel.custodian.database.element.database.CompressionAlgorithm
-import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.viewmodels.DatabaseViewModel
 import kotlinx.coroutines.launch
@@ -39,15 +35,9 @@ import kotlinx.coroutines.launch
 abstract class DatabaseSavePreferenceDialogFragmentCompat
     : InputPreferenceDialogFragmentCompat(), DatabaseRetrieval {
 
-    private var mDatabaseAutoSaveEnable = true
     protected val mDatabaseViewModel: DatabaseViewModel by activityViewModels()
     protected val mDatabase: ContextualDatabase?
         get() = mDatabaseViewModel.database
-
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        this.mDatabaseAutoSaveEnable = PreferencesUtil.isAutoSaveDatabaseEnabled(context)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,39 +84,6 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         // To inherit to save element in database
     }
 
-    protected fun saveCompression(
-        oldCompression: CompressionAlgorithm,
-        newCompression: CompressionAlgorithm
-    ) {
-        mDatabaseViewModel.saveCompression(
-            oldCompression,
-            newCompression,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveDefaultUsername(
-        oldUsername: String,
-        newUsername: String
-    ) {
-        mDatabaseViewModel.saveDefaultUsername(
-            oldUsername,
-            newUsername,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveDescription(
-        oldDescription: String,
-        newDescription: String
-    ) {
-        mDatabaseViewModel.saveDescription(
-            oldDescription,
-            newDescription,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
     protected fun saveEncryption(
         oldEncryption: EncryptionAlgorithm,
         newEncryptionAlgorithm: EncryptionAlgorithm
@@ -134,7 +91,7 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         mDatabaseViewModel.saveEncryption(
             oldEncryption,
             newEncryptionAlgorithm,
-            mDatabaseAutoSaveEnable
+            true
         )
     }
 
@@ -145,66 +102,7 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         mDatabaseViewModel.saveKeyDerivation(
             oldKeyDerivation,
             newKeyDerivation,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveName(
-        oldName: String,
-        newName: String
-    ) {
-        mDatabaseViewModel.saveName(
-            oldName,
-            newName,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveRecycleBin(
-        oldGroup: Group?,
-        newGroup: Group?
-    ) {
-        mDatabaseViewModel.saveRecycleBin(
-            oldGroup,
-            newGroup,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun removeUnlinkedData() {
-        mDatabaseViewModel.removeUnlinkedData(mDatabaseAutoSaveEnable)
-    }
-
-    protected fun saveTemplatesGroup(
-        oldGroup: Group?,
-        newGroup: Group?
-    ) {
-        mDatabaseViewModel.saveTemplatesGroup(
-            oldGroup,
-            newGroup,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveMaxHistoryItems(
-        oldNumber: Int,
-        newNumber: Int
-    ) {
-        mDatabaseViewModel.saveMaxHistoryItems(
-            oldNumber,
-            newNumber,
-            mDatabaseAutoSaveEnable
-        )
-    }
-
-    protected fun saveMaxHistorySize(
-        oldNumber: Long,
-        newNumber: Long
-    ) {
-        mDatabaseViewModel.saveMaxHistorySize(
-            oldNumber,
-            newNumber,
-            mDatabaseAutoSaveEnable
+            true
         )
     }
 
@@ -215,7 +113,7 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         mDatabaseViewModel.saveMemoryUsage(
             oldNumber,
             newNumber,
-            mDatabaseAutoSaveEnable
+            true
         )
     }
 
@@ -226,7 +124,7 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         mDatabaseViewModel.saveParallelism(
             oldNumber,
             newNumber,
-            mDatabaseAutoSaveEnable
+            true
         )
     }
 
@@ -237,7 +135,7 @@ abstract class DatabaseSavePreferenceDialogFragmentCompat
         mDatabaseViewModel.saveIterations(
             oldNumber,
             newNumber,
-            mDatabaseAutoSaveEnable
+            true
         )
     }
 
