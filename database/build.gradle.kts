@@ -1,32 +1,25 @@
 plugins {
     alias(libs.plugins.android.library)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.parcelize)
 }
 
 android {
     namespace = "com.kunzisoft.keepass.database"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        minSdk = 19
-
+        minSdk = 31
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     testOptions {
@@ -37,23 +30,20 @@ android {
 
     packaging {
         resources {
-            // Bouncy castle bug https://github.com/bcgit/bc-java/issues/1685
-            pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
-            // Same MIT license file in bcprov, bcutil and bcpkix since 1.85
+            // The same MIT licence file is in each Bouncy Castle jar
             pickFirsts.add("META-INF/LICENSE.md")
+            pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
         }
     }
 }
 
 dependencies {
-    // Time
     implementation(libs.joda.time)
-    // Apache Commons
     implementation(libs.commons.io)
+    implementation(libs.kotlinx.coroutines.core)
 
     api(project(":crypto"))
 
-    // Tests
     androidTestImplementation(libs.androidx.test.runner)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

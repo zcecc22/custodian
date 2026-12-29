@@ -22,14 +22,12 @@ package com.kunzisoft.keepass.credentialprovider.activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.lifecycleScope
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.FileDatabaseSelectActivity
@@ -56,7 +54,6 @@ import com.kunzisoft.keepass.view.showAppPrivilegedDialog
 import com.kunzisoft.keepass.view.toastError
 import kotlinx.coroutines.launch
 
-@RequiresApi(api = Build.VERSION_CODES.O)
 class AutofillLauncherActivity : DatabaseModeActivity() {
 
     private val autofillLauncherViewModel: AutofillLauncherViewModel by viewModels()
@@ -225,11 +222,7 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
                     Intent(context, AutofillLauncherActivity::class.java).apply {
                         putExtra(KEY_PENDING_INTENT_BUNDLE, tempBundle)
                     },
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-                    } else {
-                        PendingIntent.FLAG_CANCEL_CURRENT
-                    }
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
                 )
             } catch (e: RuntimeException) {
                 Log.e(TAG, "Unable to create pending intent for selection", e)
@@ -253,11 +246,7 @@ class AutofillLauncherActivity : DatabaseModeActivity() {
                     Intent(context, AutofillLauncherActivity::class.java).apply {
                         putExtra(KEY_PENDING_INTENT_BUNDLE, tempBundle)
                     },
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-                    } else {
-                        PendingIntent.FLAG_CANCEL_CURRENT
-                    }
+                    PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
                 )
             } catch (e: RuntimeException) {
                 Log.e(TAG, "Unable to create pending intent for registration", e)

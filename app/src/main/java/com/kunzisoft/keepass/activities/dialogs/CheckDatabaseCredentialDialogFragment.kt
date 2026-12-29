@@ -28,6 +28,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
+import com.kunzisoft.keepass.utils.copyToCharArray
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
@@ -74,8 +75,7 @@ class CheckDatabaseCredentialDialogFragment : DatabaseDialogFragment() {
     }
 
     private fun validate(editText: EditText) {
-        val password = CharArray(editText.length())
-        editText.text.getChars(0, editText.length(), password, 0)
+        val password = editText.text.copyToCharArray()
         userVerificationViewModel.checkMainCredential(password)
         editText.text.clear()
         dismiss()

@@ -19,80 +19,71 @@
  */
 package com.kunzisoft.encrypt.aes
 
-import android.annotation.SuppressLint
-import android.util.Log
 import com.kunzisoft.encrypt.HashManager
-import com.kunzisoft.encrypt.NativeLib
 import java.io.IOException
-import java.security.InvalidKeyException
+import java.security.GeneralSecurityException
 import javax.crypto.Cipher
-import javax.crypto.ShortBufferException
+import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
+/**
+ * KeePass's AES-KDF: each 16-byte half of the key is encrypted [rounds][transformKey] times with
+ * the seed as AES key, then the whole is hashed.
+ */
 object AESTransformer {
 
+    private const val BLOCK = 16
+    private const val CHUNK_BLOCKS = 4096
+
     @Throws(IOException::class)
-    fun transformKey(
-        seed: ByteArray?,
-        key: ByteArray?,
-        rounds: ULong?
-    ): ByteArray? {
-        // Prefer the native final key implementation
-        if (rounds == null) {
-            throw IOException("Invalid rounds")
-        }
-        if (seed == null || key == null) {
-            throw IOException("Invalid seed or key")
-        }
-        return try {
-            NativeLib.init()
-            NativeAESKeyTransformer.nTransformKey(seed, key, rounds.toLong())
-        } catch (exception: Exception) {
-            Log.e(AESTransformer::class.java.simpleName, "Unable to perform native AES key transformation", exception)
-            // Fall back on the android crypto implementation
-            transformKeyInJVM(seed, key, rounds)
+    fun transformKey(seed: ByteArray, key: ByteArray, rounds: ULong): ByteArray {
+        if (key.size != 2 * BLOCK) throw IOException("AES-KDF needs a 32-byte key")
+        val transformed = ByteArray(key.size)
+        try {
+            transformBlock(seed, key, 0, rounds, transformed)
+            transformBlock(seed, key, BLOCK, rounds, transformed)
+            return HashManager.sha256(transformed)
+        } catch (e: GeneralSecurityException) {
+            throw IOException("Unable to transform the key", e)
+        } finally {
+            transformed.fill(0)
         }
     }
 
-    @SuppressLint("GetInstance")
-    @Throws(IOException::class)
-    fun transformKeyInJVM(
-        seed: ByteArray?,
-        key: ByteArray?,
-        rounds: ULong?
-    ): ByteArray {
-        val cipher: Cipher = try {
-            Cipher.getInstance("AES/ECB/NoPadding")
-        } catch (e: Exception) {
-            throw IOException("Unable to get the cipher", e)
+    /**
+     * Encrypting a block again and again is AES-CBC over zeros with that block as IV: each output
+     * block is the encryption of the one before. One call then covers thousands of rounds, which
+     * lets the platform use the processor's AES instructions.
+     */
+    private fun transformBlock(
+        seed: ByteArray,
+        key: ByteArray,
+        offset: Int,
+        rounds: ULong,
+        out: ByteArray
+    ) {
+        if (rounds == 0uL) {
+            key.copyInto(out, offset, offset, offset + BLOCK)
+            return
         }
-        try {
-            cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(seed, "AES"))
-        } catch (e: InvalidKeyException) {
-            throw IOException("Unable to init the cipher", e)
-        }
-        if (key == null) {
-            throw IOException("Invalid key")
-        }
-        if (rounds == null) {
-            throw IOException("Invalid rounds")
-        }
-
-        // Encrypt key rounds times
-        val keyLength = key.size
-        val newKey = ByteArray(keyLength)
-        System.arraycopy(key, 0, newKey, 0, keyLength)
-        val destKey = ByteArray(keyLength)
-        for (i in 0uL until rounds) {
-            try {
-                cipher.update(newKey, 0, newKey.size, destKey, 0)
-                System.arraycopy(destKey, 0, newKey, 0, newKey.size)
-            } catch (e: ShortBufferException) {
-                throw IOException("Short buffer", e)
+        val cipher = Cipher.getInstance("AES/CBC/NoPadding")
+        cipher.init(
+            Cipher.ENCRYPT_MODE,
+            SecretKeySpec(seed, "AES"),
+            IvParameterSpec(key, offset, BLOCK)
+        )
+        val zeros = ByteArray(CHUNK_BLOCKS * BLOCK)
+        val chunk = ByteArray(CHUNK_BLOCKS * BLOCK)
+        var remaining = rounds
+        while (remaining > 0uL) {
+            val length = minOf(remaining, CHUNK_BLOCKS.toULong()).toInt() * BLOCK
+            val written = cipher.update(zeros, 0, length, chunk, 0)
+            check(written == length) { "AES-CBC held back output" }
+            remaining -= (length / BLOCK).toULong()
+            if (remaining == 0uL) {
+                chunk.copyInto(out, offset, length - BLOCK, length)
             }
         }
-
-        // Hash the key
-        return HashManager.sha256(newKey)
+        chunk.fill(0)
     }
 }

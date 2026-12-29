@@ -29,6 +29,7 @@ import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.kunzisoft.keepass.utils.copyToCharArray
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputLayout
 import com.kunzisoft.keepass.R
@@ -147,9 +148,7 @@ class PasswordEditView @JvmOverloads constructor(context: Context,
 
     var passwordCharArray: CharArray?
         get() {
-            val password = CharArray(passwordText.length())
-            passwordText.text.getChars(0, passwordText.length(), password, 0)
-            return password
+            return passwordText.text.copyToCharArray()
         }
         set(value) {
             if (value == null) {

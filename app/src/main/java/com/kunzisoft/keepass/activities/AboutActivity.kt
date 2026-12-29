@@ -59,23 +59,16 @@ class AboutActivity : StylishActivity() {
         findViewById<TextView>(R.id.activity_about_app_name).text = appName
 
         var version: String
-        var build: String
         try {
             version = packageManager.getPackageInfoCompat(packageName).versionName ?: ""
-            build = BuildConfig.BUILD_VERSION
         } catch (e: NameNotFoundException) {
-            Log.w(javaClass.simpleName, "Unable to get the app or the build version", e)
+            Log.w(javaClass.simpleName, "Unable to get the app version", e)
             version = "Unable to get the app version"
-            build = "Unable to get the build version"
         }
 
         version = getString(R.string.version_label, version)
         val versionTextView = findViewById<TextView>(R.id.activity_about_version)
         versionTextView.text = version
-
-        build = getString(R.string.build_label, build)
-        val buildTextView = findViewById<TextView>(R.id.activity_about_build)
-        buildTextView.text = build
 
         findViewById<TextView>(R.id.activity_about_licence_text).apply {
             movementMethod = LinkMovementMethod.getInstance()
@@ -91,31 +84,14 @@ class AboutActivity : StylishActivity() {
                 HtmlCompat.FROM_HTML_MODE_LEGACY)
         }
 
-        findViewById<TextView>(R.id.activity_about_homepage_subtitle).apply {
-            isVisible = !BuildConfig.CLOSED_STORE
-        }
-        findViewById<TextView>(R.id.activity_about_homepage_link).apply {
-            isVisible = !BuildConfig.CLOSED_STORE
-        }
-
         findViewById<TextView>(R.id.activity_about_contribution_text).apply {
             movementMethod = LinkMovementMethod.getInstance()
-            text = HtmlCompat.fromHtml(getString(
-                        if (BuildConfig.CLOSED_STORE) {
-                            R.string.html_about_get_keepro
-                        } else {
-                            R.string.html_about_contribution
-                        }),
+            text = HtmlCompat.fromHtml(getString(R.string.html_about_contribution),
                     HtmlCompat.FROM_HTML_MODE_LEGACY)
         }
 
         findViewById<Button>(R.id.activity_about_support_button).apply {
-            text = getString(if (BuildConfig.CLOSED_STORE) {
-                R.string.get_keepro
-            } else {
-                R.string.contribute
-            })
-            isVisible = !BuildConfig.CLOSED_STORE || !isKeeProAppInstalled()
+            text = getString(R.string.contribute)
             setOnClickListener {
                 openContributionLink()
             }

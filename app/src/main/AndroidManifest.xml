@@ -71,9 +71,6 @@
         android:theme="@style/KeepassDXStyle.Night"
         tools:targetApi="s"
         tools:ignore="CredentialDependency">
-        <meta-data
-            android:name="com.google.android.backup.api_key"
-            android:value="${googleAndroidBackupAPIKey}" />
         <activity
             android:name="com.kunzisoft.keepass.activities.FileDatabaseSelectActivity"
             android:launchMode="singleTop"

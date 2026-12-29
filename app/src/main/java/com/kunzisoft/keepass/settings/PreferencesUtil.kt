@@ -201,14 +201,8 @@ object PreferencesUtil {
     }
 
     fun setStyle(context: Context, styleString: String) {
-        var tempThemeString = styleString
-        if (!context.isContributingUser()) {
-            if (tempThemeString in BuildConfig.STYLES_DISABLED) {
-                tempThemeString = Stylish.defaultStyle(context)
-            }
-        }
         // Store light style to show selection in array list
-        tempThemeString = Stylish.retrieveEquivalentLightStyle(context, tempThemeString)
+        val tempThemeString = Stylish.retrieveEquivalentLightStyle(context, styleString)
         PreferenceManager.getDefaultSharedPreferences(context).edit {
             putString(context.getString(R.string.setting_style_key), tempThemeString)
         }
@@ -542,11 +536,7 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.biometric_unlock_enable_key),
             context.resources.getBoolean(R.bool.biometric_unlock_enable_default))
-                && (if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-            DeviceUnlockManager.biometricUnlockSupported(context)
-        } else {
-            false
-        })
+                && (DeviceUnlockManager.biometricUnlockSupported(context))
     }
 
     fun isDeviceCredentialUnlockEnable(context: Context): Boolean {

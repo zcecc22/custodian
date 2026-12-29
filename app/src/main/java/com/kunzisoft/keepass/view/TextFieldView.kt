@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.text.util.LinkifyCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
+import com.kunzisoft.keepass.utils.copyToCharArray
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.security.ProtectedString
@@ -211,10 +212,7 @@ open class TextFieldView @JvmOverloads constructor(
 
     override var value: CharArray
         get() {
-            val sequence = valueView.text
-            val valueChars = CharArray(sequence.length)
-            android.text.TextUtils.getChars(sequence, 0, sequence.length, valueChars, 0)
-            return valueChars
+            return valueView.text.copyToCharArray()
         }
         set(value) {
             valueView.setCharArray(value)

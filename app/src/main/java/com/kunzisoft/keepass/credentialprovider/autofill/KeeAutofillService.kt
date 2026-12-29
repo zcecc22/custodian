@@ -41,7 +41,6 @@ import android.util.Log
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillManager
 import android.widget.RemoteViews
-import androidx.annotation.RequiresApi
 import androidx.autofill.inline.UiVersions
 import androidx.autofill.inline.v1.InlineSuggestionUi
 import androidx.core.content.ContextCompat
@@ -68,8 +67,6 @@ import com.kunzisoft.keepass.view.safetyImageBitmap
 import org.joda.time.DateTime
 import org.joda.time.Instant
 
-
-@RequiresApi(api = Build.VERSION_CODES.O)
 class KeeAutofillService : AutofillService() {
 
     private var mDatabaseTaskProvider: DatabaseTaskProvider? = null
@@ -150,9 +147,7 @@ class KeeAutofillService : AutofillService() {
 
                 if (parseResult.isValid()) {
                     val inlineSuggestionsRequest =
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                            && autofillInlineSuggestionsEnabled
-                        ) {
+                        if (autofillInlineSuggestionsEnabled) {
                             CompatInlineSuggestionsRequest(request)
                         } else {
                             null
@@ -334,9 +329,7 @@ class KeeAutofillService : AutofillService() {
                     }
 
                     // Build inline presentation
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-                        && autofillInlineSuggestionsEnabled
-                    ) {
+                    if (autofillInlineSuggestionsEnabled) {
                         var inlinePresentation: InlinePresentation? = null
                         autofillComponent.compatInlineSuggestionsRequest
                             ?.inlineSuggestionsRequest?.let { inlineSuggestionsRequest ->
@@ -437,7 +430,7 @@ class KeeAutofillService : AutofillService() {
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
         var success = false
-        if (askToSaveData && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        if (askToSaveData) {
             val latestStructure = request.fillContexts.last().structure
             StructureParser(latestStructure).parse(saveValue = true)?.let { parseResult ->
 
@@ -566,12 +559,8 @@ class KeeAutofillService : AutofillService() {
 }
 
 fun Context.isCredentialProviderActivated(): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        ContextCompat.getSystemService(
-            this,
-            AutofillManager::class.java
-        )?.hasEnabledAutofillServices() == true
-    } else {
-        false
-    }
+    return ContextCompat.getSystemService(
+        this,
+        AutofillManager::class.java
+    )?.hasEnabledAutofillServices() == true
 }

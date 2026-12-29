@@ -117,21 +117,17 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
     private fun onCreateFormFillingPreference(rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_form_filling, rootKey)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Hide Passkeys settings if needed
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                findPreference<Preference>(getString(R.string.passkeys_explanation_key))
-                    ?.isVisible = false
-                findPreference<Preference>(getString(R.string.settings_passkeys_key))
-                    ?.isVisible = false
-            }
+        // Hide Passkeys settings if needed
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            findPreference<Preference>(getString(R.string.passkeys_explanation_key))
+                ?.isVisible = false
+            findPreference<Preference>(getString(R.string.settings_passkeys_key))
+                ?.isVisible = false
+        }
 
-            findPreference<TwoStatePreference>(getString(R.string.settings_credential_provider_enable_key))?.setOnPreferenceClickListener {
-                context?.showAutofillDeviceSettings()
-                false
-            }
-        } else {
-            findPreference<Preference>(getString(R.string.credential_provider_key))?.isVisible = false
+        findPreference<TwoStatePreference>(getString(R.string.settings_credential_provider_enable_key))?.setOnPreferenceClickListener {
+            context?.showAutofillDeviceSettings()
+            false
         }
 
         findPreference<Preference>(getString(R.string.magic_keyboard_explanation_key))?.setOnPreferenceClickListener {
@@ -161,16 +157,14 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            findPreference<Preference>(getString(R.string.autofill_explanation_key))?.setOnPreferenceClickListener {
-                context?.openUrl(R.string.autofill_explanation_url)
-                false
-            }
+        findPreference<Preference>(getString(R.string.autofill_explanation_key))?.setOnPreferenceClickListener {
+            context?.openUrl(R.string.autofill_explanation_url)
+            false
+        }
 
-            findPreference<Preference>(getString(R.string.settings_autofill_key))?.setOnPreferenceClickListener {
-                startActivity(Intent(context, AutofillSettingsActivity::class.java))
-                false
-            }
+        findPreference<Preference>(getString(R.string.settings_autofill_key))?.setOnPreferenceClickListener {
+            startActivity(Intent(context, AutofillSettingsActivity::class.java))
+            false
         }
 
         findPreference<Preference>(getString(R.string.clipboard_explanation_key))?.setOnPreferenceClickListener {
@@ -214,16 +208,14 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             val autoOpenPromptPreference: TwoStatePreference? = findPreference(getString(R.string.biometric_auto_open_prompt_key))
             val tempDeviceUnlockPreference: TwoStatePreference? = findPreference(getString(R.string.temp_device_unlock_enable_key))
 
-            val biometricUnlockSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val biometricUnlockSupported =
                 DeviceUnlockManager.biometricUnlockSupported(activity)
-            } else false
             biometricUnlockEnablePreference?.apply {
-                // False if under Marshmallow
                 if (!biometricUnlockSupported) {
                     isChecked = false
                     setOnPreferenceClickListener { preference ->
                         (preference as TwoStatePreference).isChecked = false
-                        UnavailableFeatureDialogFragment.getInstance(Build.VERSION_CODES.M)
+                        UnavailableFeatureDialogFragment()
                                 .show(parentFragmentManager, "unavailableFeatureDialog")
                         false
                     }
@@ -259,9 +251,8 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 }
             }
 
-            val deviceCredentialUnlockSupported = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val deviceCredentialUnlockSupported =
                 DeviceUnlockManager.deviceCredentialUnlockSupported(activity)
-            } else false
             deviceCredentialUnlockEnablePreference?.apply {
                 // Biometric unlock already checked
                 if (biometricUnlockEnablePreference?.isChecked == true)
@@ -270,7 +261,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                     isChecked = false
                     setOnPreferenceClickListener { preference ->
                         (preference as TwoStatePreference).isChecked = false
-                        UnavailableFeatureDialogFragment.getInstance(Build.VERSION_CODES.M)
+                        UnavailableFeatureDialogFragment()
                                 .show(parentFragmentManager, "unavailableFeatureDialog")
                         false
                     }
@@ -357,7 +348,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             ) { _, _ ->
                 validate?.invoke()
                 warningAlertDialog?.setOnDismissListener(null)
-                if (deleteKeys && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (deleteKeys) {
                     DeviceUnlockManager.deleteAllEntryKeysInKeystoreForBiometric(activity)
                 }
             }
@@ -372,27 +363,10 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
         activity?.let { activity ->
             findPreference<ListPreference>(getString(R.string.setting_style_key))?.setOnPreferenceChangeListener { _, newValue ->
-                var styleEnabled = true
-                val styleIdString = newValue as String
-                if (!activity.isContributingUser()) {
-                    for (themeIdDisabled in BuildConfig.STYLES_DISABLED) {
-                        if (themeIdDisabled == styleIdString) {
-                            styleEnabled = false
-                            ProFeatureDialogFragment().show(
-                                parentFragmentManager,
-                                "pro_feature_dialog"
-                            )
-                        }
-                    }
-                }
-                if (styleEnabled) {
-                    Stylish.assignStyle(activity, styleIdString)
-                    // Relaunch the current activity to redraw theme
-                    (activity as? SettingsActivity?)?.apply {
-                        reloadActivity()
-                    }
-                }
-                styleEnabled
+                Stylish.assignStyle(activity, newValue as String)
+                // Relaunch the current activity to redraw theme
+                (activity as? SettingsActivity?)?.reloadActivity()
+                true
             }
 
             findPreference<ListPreference>(getString(R.string.setting_style_brightness_key))?.setOnPreferenceChangeListener { _, _ ->
@@ -403,23 +377,8 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             }
 
             findPreference<IconPackListPreference>(getString(R.string.setting_icon_pack_choose_key))?.setOnPreferenceChangeListener { _, newValue ->
-                var iconPackEnabled = true
-                val iconPackId = newValue as String
-                if (!activity.isContributingUser()) {
-                    for (iconPackIdDisabled in BuildConfig.ICON_PACKS_DISABLED) {
-                        if (iconPackIdDisabled == iconPackId) {
-                            iconPackEnabled = false
-                            ProFeatureDialogFragment().show(
-                                parentFragmentManager,
-                                "pro_feature_dialog"
-                            )
-                        }
-                    }
-                }
-                if (iconPackEnabled) {
-                    IconPackChooser.setSelectedIconPack(iconPackId)
-                }
-                iconPackEnabled
+                IconPackChooser.setSelectedIconPack(newValue as String)
+                true
             }
 
             findPreference<Preference>(getString(R.string.reset_education_screens_key))?.setOnPreferenceClickListener {
@@ -499,12 +458,10 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
         super.onResume()
         context?.let { context ->
             // Check Autofill service
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                findPreference<TwoStatePreference?>(
-                    getString(R.string.settings_credential_provider_enable_key)
-                )?.let { credentialProviderPreference ->
-                    credentialProviderPreference.isChecked = context.isCredentialProviderActivated()
-                }
+            findPreference<TwoStatePreference?>(
+                getString(R.string.settings_credential_provider_enable_key)
+            )?.let { credentialProviderPreference ->
+                credentialProviderPreference.isChecked = context.isCredentialProviderActivated()
             }
             // Check Magikeyboard service
             findPreference<TwoStatePreference?>(
@@ -517,8 +474,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 getString(R.string.autofill_share_magikeyboard_key)
             )?.let { autofillShareMagikeyboardPreference ->
                 autofillShareMagikeyboardPreference.isEnabled =
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        && context.isMagikeyboardActivated()
+                    context.isMagikeyboardActivated()
                         && context.isCredentialProviderActivated()
             }
         }
@@ -533,7 +489,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
     override fun onStop() {
         super.onStop()
         activity?.let { activity ->
-            if (mCount == 10 && !BuildConfig.CLOSED_STORE) {
+            if (mCount == 10) {
                 Education.setEducationScreenReclickedPerformed(activity)
             }
         }

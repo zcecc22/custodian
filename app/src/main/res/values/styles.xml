@@ -20,11 +20,14 @@
 <resources>
 
     <!-- Light WhiteBar Style -->
-    <style name="KeepassDXStyle.Light" parent="KeepassDXStyle.Light.v27" />
-    <style name="KeepassDXStyle.Light.v27" parent="KeepassDXStyle.Light.v23" />
-    <style name="KeepassDXStyle.Light.v23" parent="KeepassDXStyle.Light.v21" />
-    <style name="KeepassDXStyle.Light.v21" parent="KeepassDXStyle.Light.v14" />
-    <style name="KeepassDXStyle.Light.v14" parent="KeepassDXStyle.Light.Base" />
+    <style name="KeepassDXStyle.Light" parent="KeepassDXStyle.Light.Base">
+        <item name="preferenceTheme">@style/KeepassDXStyle.Preference.Theme</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
     <style name="KeepassDXStyle.Light.Base" parent="Theme.Material3.Light">
 
         <item name="colorPrimary">@color/forest_theme_light_primary</item>
@@ -116,11 +119,14 @@
     </style>
 
     <!-- Night application theme -->
-    <style name="KeepassDXStyle.Night" parent="KeepassDXStyle.Night.v27" />
-    <style name="KeepassDXStyle.Night.v27" parent="KeepassDXStyle.Night.v23" />
-    <style name="KeepassDXStyle.Night.v23" parent="KeepassDXStyle.Night.v21" />
-    <style name="KeepassDXStyle.Night.v21" parent="KeepassDXStyle.Night.v14" />
-    <style name="KeepassDXStyle.Night.v14" parent="KeepassDXStyle.Night.Base" />
+    <style name="KeepassDXStyle.Night" parent="KeepassDXStyle.Night.Base">
+        <item name="preferenceTheme">@style/KeepassDXStyle.Preference.Theme</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    </style>
     <style name="KeepassDXStyle.Night.Base" parent="Theme.Material3.Dark">
 
         <item name="colorPrimary">@color/forest_theme_night_primary</item>
@@ -213,8 +219,8 @@
 
     <!-- Toolbar Style -->
     <style name="KeepassDXStyle.Toolbar.Base" parent="Widget.Material3.Toolbar.Surface" />
-    <style name="KeepassDXStyle.Toolbar.v21" parent="KeepassDXStyle.Toolbar.Base" />
-    <style name="KeepassDXStyle.Toolbar" parent="KeepassDXStyle.Toolbar.v21" >
+    <style name="KeepassDXStyle.Toolbar" parent="KeepassDXStyle.Toolbar.Base">
+        <item name="android:elevation">0dp</item>
         <item name="elevation">0dp</item>
     </style>
     <style name="KeepassDXStyle.CollapsingLayout" parent="Widget.Design.CollapsingToolbar">
@@ -245,6 +251,9 @@
     <style name="KeepassDXStyle.TabLayout" parent="@style/Widget.Material3.TabLayout" />
 
     <!-- Preference -->
+    <style name="KeepassDXStyle.Preference.Theme" parent="@style/PreferenceThemeOverlay">
+        <item name="android:tint">?attr/colorOnSurface</item>
+    </style>
     <style name="KeepassDXStyle.Preference.Style" parent="@style/Preference.Material">
         <item name="android:layout">@layout/preference_material</item>
         <item name="allowDividerAbove">false</item>
@@ -377,8 +386,9 @@
     </style>
 
     <!-- Text Style -->
-    <style name="KeepassDXStyle.TextView" parent="KeepassDXStyle.TextView.v17"/>
-    <style name="KeepassDXStyle.TextView.v17" parent="KeepassDXStyle.TextView.Base"/>
+    <style name="KeepassDXStyle.TextView" parent="KeepassDXStyle.TextView.Base">
+        <item name="android:textAlignment">viewStart</item>
+    </style>
     <style name="KeepassDXStyle.TextView.Base" parent="Widget.AppCompat.TextView"/>
 
     <style name="KeepassDXStyle.Text" parent="android:style/TextAppearance">
@@ -486,15 +496,16 @@
         <item name="android:layout_margin">8dp</item>
     </style>
     <style name="KeepassDXStyle.Base.ImageButton" parent="Widget.AppCompat.ImageButton" />
-    <style name="KeepassDXStyle.v21.ImageButton" parent="KeepassDXStyle.Base.ImageButton">
+    <style name="KeepassDXStyle.Raised.ImageButton" parent="KeepassDXStyle.Base.ImageButton">
         <item name="android:gravity">center</item>
+        <item name="android:elevation">4dp</item>
     </style>
-    <style name="KeepassDXStyle.ImageButton" parent="KeepassDXStyle.v21.ImageButton">
+    <style name="KeepassDXStyle.ImageButton" parent="KeepassDXStyle.Raised.ImageButton">
         <item name="android:colorForeground">?attr/colorOnSecondary</item>
         <item name="android:background">@drawable/background_image_button</item>
         <item name="backgroundTint">?attr/colorSecondary</item>
     </style>
-    <style name="KeepassDXStyle.ImageButton.Simple" parent="KeepassDXStyle.v21.ImageButton">
+    <style name="KeepassDXStyle.ImageButton.Simple" parent="KeepassDXStyle.Raised.ImageButton">
         <item name="android:colorForeground">@color/secondary_selector</item>
         <item name="tint">@color/secondary_selector</item>
         <item name="android:background">?android:attr/actionBarItemBackground</item>
@@ -534,7 +545,7 @@
     </style>
 
     <!-- Icon Style -->
-    <style name="KeepassDXStyle.Icon" parent="KeepassDXStyle.v21.ImageButton">
+    <style name="KeepassDXStyle.Icon" parent="KeepassDXStyle.Raised.ImageButton">
         <item name="android:background">@drawable/background_icon</item>
         <item name="backgroundTint">?android:attr/windowBackground</item>
     </style>

@@ -4,10 +4,15 @@ plugins {
 
 android {
     namespace = "com.kunzisoft.keepass.icon.material"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        minSdk = 19
+        minSdk = 31
     }
 
     resourcePrefix = "material_"

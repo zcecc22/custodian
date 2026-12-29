@@ -121,8 +121,8 @@ class DatabaseKDB : DatabaseVersioned<Int, UUID, GroupKDB, EntryKDB>() {
         val transformedKey = AESTransformer.transformKey(
             transformSeed,
             masterKey,
-            kdfEngine?.getKeyRounds()
-        ) ?: ByteArray(0)
+            kdfEngine?.getKeyRounds() ?: throw IOException("Invalid rounds")
+        )
         // Write checksum Checksum
         finalKey = HashManager.sha256(masterSeed, transformedKey)
         transformedKey.clear()

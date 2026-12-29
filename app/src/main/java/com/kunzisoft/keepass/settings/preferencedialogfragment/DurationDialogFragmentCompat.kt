@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.settings.preferencedialogfragment
 import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
 import android.util.Log
@@ -73,8 +72,7 @@ class DurationDialogFragmentCompat : InputPreferenceDialogFragmentCompat() {
         super.onResume()
 
         (context?.applicationContext?.getSystemService(Context.ALARM_SERVICE) as AlarmManager?)?.let { alarmManager ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                && !alarmManager.canScheduleExactAlarms()) {
+            if (!alarmManager.canScheduleExactAlarms()) {
                 setExplanationText(R.string.warning_exact_alarm)
                 setExplanationButton(R.string.permission) {
                     // Open the exact alarm permission screen

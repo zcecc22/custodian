@@ -27,7 +27,6 @@ import android.content.Context
 import android.content.Context.ALARM_SERVICE
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
 import com.kunzisoft.keepass.R
@@ -69,18 +68,13 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
                                     action = LOCK_ACTION
                                     setPackage(context.packageName)
                                 },
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                    PendingIntent.FLAG_IMMUTABLE
-                                } else {
-                                    0
-                                }
+                                PendingIntent.FLAG_IMMUTABLE
                             )
                             this.mLockPendingIntent = lockPendingIntent
                             // Launch the effective action after a small time
                             val first: Long = System.currentTimeMillis() + context.getString(R.string.timeout_screen_off).toLong()
                             (context.getSystemService(ALARM_SERVICE) as AlarmManager?)?.let { alarmManager ->
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-                                    && !alarmManager.canScheduleExactAlarms()) {
+                                if (!alarmManager.canScheduleExactAlarms()) {
                                     alarmManager.set(
                                         AlarmManager.RTC_WAKEUP,
                                         first,

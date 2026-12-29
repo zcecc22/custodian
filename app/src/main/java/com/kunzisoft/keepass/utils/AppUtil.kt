@@ -17,7 +17,7 @@ import com.kunzisoft.encrypt.Signature.getApplicationFingerprints
 import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedApp
-import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.retrieveAllPrivilegedApps
+import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.retrieveCustomPrivilegedApps
 import com.kunzisoft.keepass.database.crypto.kdf.KdfLimits
 import com.kunzisoft.keepass.database.crypto.kdf.Limits
 import com.kunzisoft.keepass.education.Education
@@ -65,19 +65,7 @@ object AppUtil {
                     Intent(Intent.ACTION_VIEW)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .setData(
-                            if (sourcesURL != null
-                                && !BuildConfig.CLOSED_STORE
-                            ) {
-                                sourcesURL
-                            } else {
-                                this.getString(
-                                    if (BuildConfig.CLOSED_STORE)
-                                        R.string.play_store_url
-                                    else
-                                        R.string.f_droid_url,
-                                    packageName
-                                )
-                            }.toUri()
+                            (sourcesURL ?: getString(R.string.f_droid_url, packageName)).toUri()
                         )
                 )
             } else {
@@ -92,11 +80,7 @@ object AppUtil {
      * Opens the contribution link
      */
     fun Context.openContributionLink() {
-        if (BuildConfig.CLOSED_STORE) {
-            openExternalApp(getString(R.string.keepro_app_id))
-        } else {
-            openUrl(R.string.contribution_url)
-        }
+        openUrl(R.string.contribution_url)
     }
 
     fun Context.isKeeProAppInstalled(): Boolean = isExternalAppInstalled(
@@ -139,12 +123,9 @@ object AppUtil {
                 intent,
                 PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong())
             )
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL)
         } else {
             @Suppress("DEPRECATION")
-            packageManager.queryIntentActivities(intent, 0)
+            packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL)
         }
 
         val processedPackageNames = mutableSetOf<String>()
@@ -184,12 +165,7 @@ object AppUtil {
     private fun PackageManager.retrievePackageInfo(
         packageName: String
     ): PackageInfo {
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
-        } else {
-            @Suppress("DEPRECATION")
-            PackageManager.GET_SIGNATURES
-        }
+        val flags = PackageManager.GET_SIGNING_CERTIFICATES
         return getPackageInfo(packageName, flags)
     }
 
@@ -371,7 +347,7 @@ object AppUtil {
                 applicationContext.packageManager,
                 callingPackage
             )
-            retrieveAllPrivilegedApps(applicationContext).any {
+            retrieveCustomPrivilegedApps(applicationContext).any {
                 it.packageName == callerPrivilegedApp?.packageName
                         && it.fingerprints.containsAll(callerPrivilegedApp.fingerprints)
             }
@@ -482,7 +458,21 @@ object AppUtil {
      * @return Safe memory limit in bytes.
      */
     fun Context.getSafeMemoryLimit(type: Limits.LimitOperationType): ULong {
-        return applicationContext.getSafeMemoryLimit(type.maxMemory, type.ratioAvailableMemory)
+        val deviceLimit = applicationContext.getSafeMemoryLimit(type.maxMemory, type.ratioAvailableMemory)
+        return when (type) {
+            // Argon2 works on the Java heap, far smaller than the device's memory
+            Limits.LimitOperationType.KDF -> min(deviceLimit, getFreeHeap(type.ratioAvailableMemory))
+            Limits.LimitOperationType.BINARY -> deviceLimit
+        }
+    }
+
+    /**
+     * Memory the Java heap can still give, in bytes, counting what it may yet grow by.
+     */
+    private fun getFreeHeap(ratio: Float): ULong {
+        val runtime = Runtime.getRuntime()
+        val used = runtime.totalMemory() - runtime.freeMemory()
+        return ((runtime.maxMemory() - used).coerceAtLeast(0L) * ratio.toDouble()).toULong()
     }
 
     /**
@@ -523,11 +513,7 @@ object AppUtil {
         memoryWanted: ULong,
         operationType: Limits.LimitOperationType,
     ): Boolean {
-        return applicationContext.isMemorySufficient(
-            memoryWanted,
-            maxMemory = operationType.maxMemory,
-            maxRatio = operationType.ratioAvailableMemory
-        )
+        return memoryWanted <= applicationContext.getSafeMemoryLimit(operationType)
     }
 
     /**

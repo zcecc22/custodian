@@ -59,7 +59,7 @@ class AesKdf : KdfEngine() {
 
         val rounds = getValidatedRounds()
 
-        return AESTransformer.transformKey(seed, currentMasterKey, rounds) ?: ByteArray(0)
+        return AESTransformer.transformKey(seed, currentMasterKey, rounds)
     }
 
     private fun getValidatedRounds(): ULong {

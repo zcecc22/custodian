@@ -1,8 +1,6 @@
 package com.kunzisoft.keepass.biometric
 
-import android.os.Build
 import android.security.keystore.KeyProperties
-import androidx.annotation.RequiresApi
 import java.security.spec.AlgorithmParameterSpec
 import javax.crypto.spec.GCMParameterSpec
 import javax.crypto.spec.IvParameterSpec
@@ -10,7 +8,6 @@ import javax.crypto.spec.IvParameterSpec
 /**
  * Cipher algorithm parameters used for biometric and device credential unlock.
  */
-@RequiresApi(api = Build.VERSION_CODES.M)
 enum class DeviceUnlockCipherAlgorithm(
     val keyAlias: String,
     val algorithm: String,

@@ -2,7 +2,6 @@ package com.kunzisoft.keepass.view
 
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
 import android.os.Parcelable.Creator
@@ -56,14 +55,12 @@ class KeyFileSelectionView @JvmOverloads constructor(context: Context,
         }
         set(value) {
             mUri = value
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                value?.let { keyFileUri ->
-                    val mimeType = context?.contentResolver?.getType(keyFileUri)
-                    error = if (mimeType?.contains("image") == true) {
-                        context.getString(R.string.warning_keyfile_integrity)
-                    } else {
-                        null
-                    }
+            value?.let { keyFileUri ->
+                val mimeType = context?.contentResolver?.getType(keyFileUri)
+                error = if (mimeType?.contains("image") == true) {
+                    context.getString(R.string.warning_keyfile_integrity)
+                } else {
+                    null
                 }
             }
             keyFileNameView.text = value?.let {

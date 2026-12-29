@@ -1,21 +1,29 @@
 pluginManagement {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
     }
 }
-@Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        // The colour picker only; both go with it.
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.Kunzisoft") }
+        }
     }
 }
 
-rootProject.name = "KeePassDX"
+rootProject.name = "Custodian"
 include(":app")
 include(":database")
 include(":crypto")

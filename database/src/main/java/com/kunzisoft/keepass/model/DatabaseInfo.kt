@@ -383,11 +383,10 @@ open class DatabaseInfo: Database() {
         val entriesIds = mutableListOf<EntryId>()
         getGroupById(parentId)
             ?.getChildren(nodeFilter.filter)
-            ?.mapNotNull {
+            ?.forEach {
                 when (it) {
                     is Group -> groupsIds.add(it.nodeId)
                     is Entry -> entriesIds.add(it.nodeId)
-                    else -> null
                 }
             }
         return Nodes(

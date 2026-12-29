@@ -86,7 +86,8 @@ class Argon2Kdf(private val type: Type) : KdfEngine() {
 
         val argonType = if (type == Type.ARGON2_ID) Argon2Type.ARGON2_ID else Argon2Type.ARGON2_D
 
-        return Argon2Transformer.transformKey(
+        return try {
+            Argon2Transformer.transformKey(
                 argonType,
                 masterKey,
                 salt,
@@ -94,7 +95,11 @@ class Argon2Kdf(private val type: Type) : KdfEngine() {
                 memory,
                 iterations,
                 version
-        )
+            )
+        } catch (_: OutOfMemoryError) {
+            // checkLimits() measured the heap before: something else has taken it since
+            throw KDFMemoryDatabaseException()
+        }
     }
 
     private data class ValidatedParams(
@@ -252,7 +257,7 @@ class Argon2Kdf(private val type: Type) : KdfEngine() {
         private val DEFAULT_MEMORY: ULong = (MEMORY_BLOCK_SIZE * 1024u * 16u).toULong() // 16 MiB
         private val MIN_MEMORY: ULong = (MEMORY_BLOCK_SIZE * 8u).toULong() // 8 MiB
         private val MAX_MEMORY: ULong = UInt.MAX_VALUE.toULong()  // 4 GiB
-        private const val MEMORY_BLOCK_SIZE: UInt = 1024u // to pass arguments to JNI
+        private const val MEMORY_BLOCK_SIZE: UInt = 1024u // Argon2 counts memory in KiB
 
         private const val DEFAULT_PARALLELISM: UInt = 4u
         private const val MIN_PARALLELISM: UInt = 1u

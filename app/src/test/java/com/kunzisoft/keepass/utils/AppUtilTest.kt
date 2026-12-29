@@ -59,8 +59,8 @@ class AppUtilTest {
         memoryInfo.availMem = 1000L
         shadowOf(activityManager).setMemoryInfo(memoryInfo)
 
-        // KDF type: maxMemory = Long.MAX_VALUE, ratio = 0.98f
-        assertEquals(980uL, context.getSafeMemoryLimit(Limits.LimitOperationType.KDF))
+        // KDF type: maxMemory = Long.MAX_VALUE, ratio = 0.9f
+        assertEquals(900uL, context.getSafeMemoryLimit(Limits.LimitOperationType.KDF))
 
         // BINARY type: maxMemory = MAX_BINARY_BYTE, ratio = 0.2f (1/5)
         // 1000 * 0.2 = 200
@@ -91,9 +91,20 @@ class AppUtilTest {
         memoryInfo.availMem = 1000L
         shadowOf(activityManager).setMemoryInfo(memoryInfo)
 
-        // KDF: ratio 0.98, limit 500
+        // KDF: ratio 0.9, limit 900
         assertTrue(context.isMemorySufficient(400u, Limits.LimitOperationType.KDF))
         assertFalse(context.isMemorySufficient(990u, Limits.LimitOperationType.KDF))
+    }
+
+    @Test
+    fun testKdfMemoryIsLimitedByTheJavaHeap() {
+        val memoryInfo = ActivityManager.MemoryInfo()
+        memoryInfo.availMem = Long.MAX_VALUE
+        shadowOf(activityManager).setMemoryInfo(memoryInfo)
+
+        val heap = Runtime.getRuntime().maxMemory().toULong()
+        assertFalse(context.isMemorySufficient(heap, Limits.LimitOperationType.KDF))
+        assertTrue(context.getSafeMemoryLimit(Limits.LimitOperationType.KDF) < heap)
     }
 
     @Test

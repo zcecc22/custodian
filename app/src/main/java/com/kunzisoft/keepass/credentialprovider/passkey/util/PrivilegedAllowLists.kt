@@ -36,8 +36,6 @@ import java.io.InputStream
 object PrivilegedAllowLists {
 
     private const val FILE_NAME_PRIVILEGED_APPS_CUSTOM = "passkeys_privileged_apps_custom.json"
-    private const val FILE_NAME_PRIVILEGED_APPS_COMMUNITY = "passkeys_privileged_apps_community.json"
-    private const val FILE_NAME_PRIVILEGED_APPS_GOOGLE = "passkeys_privileged_apps_google.json"
 
     private val PRIVILEGED_LIST_ENCODING = Charsets.UTF_8
 
@@ -50,7 +48,7 @@ object PrivilegedAllowLists {
     }
 
     /**
-     * Get the origin from a predefined privileged allow list
+     * Get the origin from a privileged allow list
      *
      * @param callingAppInfo CallingAppInfo to verify and retrieve the specific Origin
      * @param inputStream File input stream containing the origin list as JSON
@@ -64,7 +62,7 @@ object PrivilegedAllowLists {
     }
 
     /**
-     * Get the origin from the predefined privileged allow lists
+     * Get the origin if the user has approved the calling app
      *
      * @param callingAppInfo CallingAppInfo to verify and retrieve the specific Origin
      * @param context Context for file operations.
@@ -74,50 +72,31 @@ object PrivilegedAllowLists {
         context: Context
     ): String? {
         return try {
-            // Check the custom apps first
             getOriginFromPrivilegedAllowListStream(
                 callingAppInfo = callingAppInfo,
                 File(context.filesDir, FILE_NAME_PRIVILEGED_APPS_CUSTOM)
                     .inputStream()
             )
         } catch (e: Exception) {
-            // Then the Google list if allowed
-            if (BuildConfig.CLOSED_STORE) {
-                try {
-                    // Check the Google list if allowed
-                    // http://www.gstatic.com/gpm-passkeys-privileged-apps/apps.json
-                    getOriginFromPrivilegedAllowListStream(
-                        callingAppInfo = callingAppInfo,
-                        inputStream = context.assets.open(FILE_NAME_PRIVILEGED_APPS_GOOGLE)
+            when (e) {
+                is FileNotFoundException -> {
+                    val attemptApp = AndroidPrivilegedApp(
+                        packageName = callingAppInfo.packageName,
+                        fingerprints = callingAppInfo.signingInfo
+                            .getAllFingerprints() ?: emptySet()
                     )
-                } catch (_: Exception) {
-                    // Then the community apps list
-                    getOriginFromPrivilegedAllowListStream(
-                        callingAppInfo = callingAppInfo,
-                        inputStream = context.assets.open(FILE_NAME_PRIVILEGED_APPS_COMMUNITY)
+                    throw PrivilegedException(
+                        temptingApp = attemptApp,
+                        message = "$attemptApp is not in the allow list"
                     )
                 }
-            } else {
-                when (e) {
-                    is FileNotFoundException -> {
-                        val attemptApp = AndroidPrivilegedApp(
-                            packageName = callingAppInfo.packageName,
-                            fingerprints = callingAppInfo.signingInfo
-                                .getAllFingerprints() ?: emptySet()
-                        )
-                        throw PrivilegedException(
-                            temptingApp = attemptApp,
-                            message = "$attemptApp is not in the allow list"
-                        )
-                    }
-                    else -> throw e
-                }
+                else -> throw e
             }
         }
     }
 
     /**
-     * Retrieves a list of predefined AndroidPrivilegedApp objects from an asset JSON file.
+     * Retrieves a list of AndroidPrivilegedApp objects from a JSON file.
      *
      * @param inputStream File input stream containing the origin list as JSON
      */
@@ -126,27 +105,6 @@ object PrivilegedAllowLists {
     ): List<AndroidPrivilegedApp> {
         val jsonObject = JSONObject(retrieveContentFromStream(inputStream))
         return AndroidPrivilegedApp.extractPrivilegedApps(jsonObject)
-    }
-
-    /**
-     * Retrieves a list of predefined AndroidPrivilegedApp objects from a context
-     *
-     * @param context Context for file operations.
-     */
-    fun retrievePredefinedPrivilegedApps(
-        context: Context
-    ): List<AndroidPrivilegedApp> {
-        return try {
-            val predefinedApps = mutableListOf<AndroidPrivilegedApp>()
-            predefinedApps.addAll(retrievePrivilegedApps(context.assets.open(FILE_NAME_PRIVILEGED_APPS_COMMUNITY)))
-            if (BuildConfig.CLOSED_STORE) {
-                predefinedApps.addAll(retrievePrivilegedApps(context.assets.open(FILE_NAME_PRIVILEGED_APPS_GOOGLE)))
-            }
-            predefinedApps
-        } catch (e: Exception) {
-            Log.e(PrivilegedAllowLists::class.simpleName, "Error retrieving privileged apps", e)
-            emptyList()
-        }
     }
 
     /**
@@ -163,15 +121,6 @@ object PrivilegedAllowLists {
             Log.i(PrivilegedAllowLists::class.simpleName, "No custom privileged apps", e)
             emptyList()
         }
-    }
-
-    /**
-     * Retrieves a list of all predefined and custom AndroidPrivilegedApp objects.
-     */
-    fun retrieveAllPrivilegedApps(
-        context: Context
-    ): List<AndroidPrivilegedApp> {
-        return retrievePredefinedPrivilegedApps(context) + retrieveCustomPrivilegedApps(context)
     }
 
     /**
@@ -197,7 +146,7 @@ object PrivilegedAllowLists {
                 context.packageManager,
                 callingPackage
             ) ?: return
-            val allPrivileged = retrieveAllPrivilegedApps(context)
+            val allPrivileged = retrieveCustomPrivilegedApps(context)
             val isPrivileged = allPrivileged.any { privilegedApp ->
                 privilegedApp.packageName == callerPrivilegedApp.packageName
                         && privilegedApp.fingerprints.containsAll(callerPrivilegedApp.fingerprints)

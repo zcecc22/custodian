@@ -33,6 +33,7 @@ import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.kunzisoft.keepass.utils.copyToCharArray
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.hardware.HardwareKey
@@ -184,9 +185,7 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
     fun getMainCredential(): MainCredential {
         return MainCredential().apply {
             this.password = if (checkboxPasswordView.isChecked) {
-                val charArray = CharArray(passwordTextView.length())
-                passwordTextView.text.getChars(0, passwordTextView.length(), charArray, 0)
-                charArray
+                passwordTextView.text.copyToCharArray()
             } else null
             this.keyFileUri = if (checkboxKeyFileView.isChecked)
                 keyFileSelectionView.uri else null
@@ -210,8 +209,7 @@ class MainCredentialView @JvmOverloads constructor(context: Context,
     fun retrieveCredentialForStorage(listener: CredentialStorageListener): ByteArray? {
         return when (mCredentialStorage) {
             CredentialStorage.PASSWORD -> {
-                val password = CharArray(passwordTextView.length())
-                passwordTextView.text.getChars(0, passwordTextView.length(), password, 0)
+                val password = passwordTextView.text.copyToCharArray()
                 val res = listener.passwordToStore(password)
                 password.clear()
                 res

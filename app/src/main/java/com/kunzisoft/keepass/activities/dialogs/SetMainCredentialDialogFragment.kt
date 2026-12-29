@@ -36,6 +36,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.kunzisoft.keepass.utils.copyToCharArray
 import com.google.android.material.textfield.TextInputLayout
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper
@@ -223,8 +224,7 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
                         hardwareKey = hardwareKeySelectionView.hardwareKey
                     )
 
-                    val repeatPassword = CharArray(passwordRepeatView.length())
-                    passwordRepeatView.text.getChars(0, passwordRepeatView.length(), repeatPassword, 0)
+                    val repeatPassword = passwordRepeatView.text.copyToCharArray()
 
                     mSetMainCredentialViewModel.validateAndApprove(
                         passwordChecked = passwordCheckBox.isChecked,

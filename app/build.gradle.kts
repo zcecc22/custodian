@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.ksp)
 }
@@ -9,102 +8,59 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// The release workflow passes -Pcustodian.versionName from the tag (v1.2.3 -> 1.2.3). versionCode is
+// derived from it so it always increases with the version: major*1_000_000 + minor*1_000 + patch.
+// Local builds without the property are 0.1.0-dev / 1, below every release.
+val releaseVersionName: String? = project.findProperty("custodian.versionName") as String?
+val releaseVersionCode: Int =
+    releaseVersionName?.let { name ->
+        val (major, minor, patch) =
+            Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""").matchEntire(name)?.destructured
+                ?: throw GradleException(
+                    "custodian.versionName must be MAJOR.MINOR.PATCH with each part 0-999, got '$name'"
+                )
+        (major.toInt() * 1_000_000 + minor.toInt() * 1_000 + patch.toInt()).also {
+            if (it < 2) throw GradleException("custodian.versionName must be above 0.0.1, got '$name'")
+        }
+    } ?: 1
+
 android {
     namespace = "com.kunzisoft.keepass"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
+    buildToolsVersion = "37.0.0"
 
     val gmsPackage = "com.google.android.gms"
     val credManagerPackage = "com.android.credentialmanager"
 
     defaultConfig {
-        applicationId = "com.kunzisoft.keepass"
-        minSdk = 19
-        targetSdk = 36
-        versionCode = 46300
-        versionName = "4.6.3"
-        multiDexEnabled = true
+        applicationId = "xyz.frentzel.custodian"
+        minSdk = 31
+        targetSdk = 37
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName ?: "0.1.0-dev"
 
-        testApplicationId = "com.kunzisoft.keepass.tests"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "GOOGLE_PLAY_SERVICES_PACKAGE", "\"$gmsPackage\"")
         buildConfigField("String", "CREDENTIAL_MANAGER_SERVICES_PACKAGE", "\"$credManagerPackage\"")
         buildConfigField("String[]", "ICON_PACKS", "{\"classic\",\"material\"}")
-        
-        manifestPlaceholders["googleAndroidBackupAPIKey"] = "unused"
+
         manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-        }
     }
 
     buildFeatures {
         buildConfig = true
     }
 
+    // A dependency list only Google can read: nobody else could check it.
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
-    }
-
-    flavorDimensions += "version"
-    productFlavors {
-        create("libre") {
-            dimension = "version"
-            applicationIdSuffix = ".libre"
-            buildConfigField("String", "BUILD_VERSION", "\"libre\"")
-            buildConfigField("boolean", "CLOSED_STORE", "false")
-            buildConfigField(
-                "String[]", "STYLES_DISABLED",
-                "{\"KeepassDXStyle_Red\"," +
-                    "\"KeepassDXStyle_Red_Night\"," +
-                    "\"KeepassDXStyle_Reply\"," +
-                    "\"KeepassDXStyle_Reply_Night\"," +
-                    "\"KeepassDXStyle_Purple\"," +
-                    "\"KeepassDXStyle_Purple_Dark\"," +
-                    "\"KeepassDXStyle_Dynamic_Light\"," +
-                    "\"KeepassDXStyle_Dynamic_Night\"}"
-            )
-            buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
-        }
-        create("free") {
-            dimension = "version"
-            applicationIdSuffix = ".free"
-            buildConfigField("String", "BUILD_VERSION", "\"free\"")
-            buildConfigField("boolean", "CLOSED_STORE", "true")
-            buildConfigField(
-                "String[]", "STYLES_DISABLED",
-                "{\"KeepassDXStyle_Blue\"," +
-                    "\"KeepassDXStyle_Blue_Night\"," +
-                    "\"KeepassDXStyle_Red\"," +
-                    "\"KeepassDXStyle_Red_Night\"," +
-                    "\"KeepassDXStyle_Reply\"," +
-                    "\"KeepassDXStyle_Reply_Night\"," +
-                    "\"KeepassDXStyle_Purple\"," +
-                    "\"KeepassDXStyle_Purple_Dark\"," +
-                    "\"KeepassDXStyle_Dynamic_Light\"," +
-                    "\"KeepassDXStyle_Dynamic_Night\"}"
-            )
-            buildConfigField("String[]", "ICON_PACKS_DISABLED", "{}")
-            manifestPlaceholders["googleAndroidBackupAPIKey"] = "AEdPqrEAAAAIbRfbV8fHLItXo8OcHwrO0sSNblqhPwkc0DPTqg"
-        }
-    }
-
-    sourceSets {
-        getByName("libre") {
-            res.srcDirs("src/libre/res")
-        }
-        getByName("free") {
-            res.srcDirs("src/free/res")
-        }
-    }
-
-    testOptions {
-        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -112,29 +68,33 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     packaging {
         resources {
-            pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
-            // Same MIT license file in bcprov, bcutil and bcpkix since 1.85
+            // The same MIT licence file is in each Bouncy Castle jar
             pickFirsts.add("META-INF/LICENSE.md")
+            pickFirsts.add("META-INF/versions/9/OSGI-INF/MANIFEST.MF")
         }
     }
 
-    @Suppress("UnstableApiUsage")
+    lint {
+        warningsAsErrors = true
+        baseline = file("lint-baseline.xml")
+        // They change whenever upstream publishes
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
+    }
+
     androidResources {
         generateLocaleConfig = true
     }
 }
 
 dependencies {
-    implementation(libs.kotlin.stdlib)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.androidx.multidex)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.cardview)
