@@ -38,20 +38,16 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.scale
 import androidx.core.widget.ImageViewCompat
+import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.element.binary.BinaryCache
 import com.kunzisoft.keepass.database.element.binary.BinaryData
 import com.kunzisoft.keepass.database.element.icon.IconImageCustom
 import com.kunzisoft.keepass.database.element.icon.IconImageDraw
-import com.kunzisoft.keepass.icon.IconPack
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.lang.ref.WeakReference
 import java.util.UUID
 
 /**
- * Factory class who build database icons dynamically, can assign an icon of IconPack, or a custom icon to an ImageView with a tint
+ * Factory class who build database icons dynamically, can assign a standard icon, or a custom icon to an ImageView with a tint
  */
 class IconDrawableFactory(
     private val retrieveBinaryCache: () -> BinaryCache?,
@@ -71,11 +67,6 @@ class IconDrawableFactory(
     private val standardIconMap = mutableMapOf<CacheKey, WeakReference<Drawable>>()
 
     /**
-     * To load an icon pack only if current one is different
-     */
-    private var mCurrentIconPack: IconPack? = null
-
-    /**
      * Get the [SuperDrawable] [iconDraw] (from cache, or build it and add it to the cache if not exists yet), then tint it with [tintColor] if needed
      */
     private fun getIconSuperDrawable(
@@ -92,17 +83,15 @@ class IconDrawableFactory(
                 return SuperDrawable(it)
             }
         }
-        val iconPack = IconPackChooser.getSelectedIconPack(context)
-        if (mCurrentIconPack != iconPack) {
-            this.mCurrentIconPack = iconPack
-            this.clearCache()
-        }
-        iconPack?.iconToResId(icon.standard.id)?.let { iconId ->
-            return SuperDrawable(getIconDrawable(context.resources, iconId, width, tintColor),
-                iconPack.tintable())
-        } ?: run {
-            return SuperDrawable(PatternIcon(IconPackChooser.defaultIconSize).blankDrawable)
-        }
+        return SuperDrawable(
+            getIconDrawable(
+                context.resources,
+                StandardIcons.iconToResId(icon.standard.id),
+                width,
+                tintColor
+            ),
+            tintable = true
+        )
     }
 
     /**
@@ -113,7 +102,7 @@ class IconDrawableFactory(
         icon: IconImageCustom,
         iconCustomBinary: BinaryData?,
     ): Drawable? {
-        val patternIcon = PatternIcon(IconPackChooser.defaultIconSize)
+        val patternIcon = PatternIcon(resources.getDimensionPixelSize(R.dimen.icon_size))
         retrieveBinaryCache()?.let { binaryCache ->
             val draw: Drawable? = customIconMap[icon.uuid]?.get()
             if (draw == null) {
@@ -165,7 +154,7 @@ class IconDrawableFactory(
         }
 
         if (draw == null) {
-            draw = PatternIcon(IconPackChooser.defaultIconSize).blankDrawable
+            draw = PatternIcon(resources.getDimensionPixelSize(R.dimen.icon_size)).blankDrawable
         }
         draw.isFilterBitmap = false
 

@@ -27,6 +27,3 @@ rootProject.name = "Custodian"
 include(":app")
 include(":database")
 include(":crypto")
-include(":icon-pack")
-include(":icon-pack:classic")
-include(":icon-pack:material")

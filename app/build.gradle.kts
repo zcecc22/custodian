@@ -47,7 +47,6 @@ android {
 
         buildConfigField("String", "GOOGLE_PLAY_SERVICES_PACKAGE", "\"$gmsPackage\"")
         buildConfigField("String", "CREDENTIAL_MANAGER_SERVICES_PACKAGE", "\"$credManagerPackage\"")
-        buildConfigField("String[]", "ICON_PACKS", "{\"classic\",\"material\"}")
 
         manifestPlaceholders["googlePlayServicesPackage"] = gmsPackage
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
@@ -126,7 +125,6 @@ dependencies {
     implementation(libs.androidx.credentials)
     // Modules import
     implementation(project(":database"))
-    implementation(project(":icon-pack"))
     // Tests
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

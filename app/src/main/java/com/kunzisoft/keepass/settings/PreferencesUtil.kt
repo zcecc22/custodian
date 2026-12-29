@@ -601,13 +601,6 @@ object PreferencesUtil {
         }
     }
 
-    fun getIconPackSelectedId(context: Context): String? {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(
-            context.getString(R.string.setting_icon_pack_choose_key),
-            context.getString(R.string.setting_icon_pack_choose_default))
-    }
-
     fun emptyPasswordAllowed(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return prefs.getBoolean(context.getString(R.string.allow_no_password_key),

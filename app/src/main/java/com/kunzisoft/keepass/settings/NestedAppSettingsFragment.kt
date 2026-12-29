@@ -35,8 +35,6 @@ import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService.Companion.showAutofillDeviceSettings
 import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
-import com.kunzisoft.keepass.icons.IconPackChooser
-import com.kunzisoft.keepass.settings.preference.IconPackListPreference
 import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistAppIdPreferenceDialogFragmentCompat
 import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
 import com.kunzisoft.keepass.settings.preferencedialogfragment.DurationDialogFragmentCompat
@@ -340,10 +338,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 true
             }
 
-            findPreference<IconPackListPreference>(getString(R.string.setting_icon_pack_choose_key))?.setOnPreferenceChangeListener { _, newValue ->
-                IconPackChooser.setSelectedIconPack(newValue as String)
-                true
-            }
         }
     }
 
@@ -352,7 +346,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
         when (preference.key) {
             getString(R.string.setting_style_key),
             getString(R.string.setting_style_brightness_key),
-            getString(R.string.setting_icon_pack_choose_key),
             getString(R.string.show_entry_colors_key),
             getString(R.string.hide_expired_entries_key),
             getString(R.string.hide_templates_key),
