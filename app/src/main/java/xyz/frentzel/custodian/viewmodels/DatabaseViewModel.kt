@@ -43,6 +43,8 @@ import xyz.frentzel.custodian.model.GroupInfo
 import xyz.frentzel.custodian.model.SnapFileDatabaseInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService
 import xyz.frentzel.custodian.tasks.ActionRunnable
+import xyz.frentzel.custodian.utils.EventFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,8 +59,8 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     val database: ContextualDatabase?
         get() = databaseState.value
 
-    private val mActionState = MutableStateFlow<ActionState>(ActionState.Wait)
-    val actionState: StateFlow<ActionState> = mActionState.asStateFlow()
+    private val mActionState = EventFlow<ActionState>(ActionState.Wait)
+    val actionState: Flow<ActionState> = mActionState.flow
 
     private val mDatabaseMetadata = MutableStateFlow<DatabaseMetadata?>(null)
     val databaseMetadata: StateFlow<DatabaseMetadata?> = mDatabaseMetadata.asStateFlow()
@@ -69,7 +71,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         mDatabaseTaskProvider.onDatabaseRetrieved = { databaseRetrieved ->
             val databaseWasReloaded = databaseRetrieved?.wasReloaded == true
             if (databaseWasReloaded) {
-                mActionState.value = ActionState.OnDatabaseReloaded
+                mActionState.emit(ActionState.OnDatabaseReloaded)
             }
             if (database == null || database != databaseRetrieved || databaseWasReloaded) {
                 databaseRetrieved?.wasReloaded = false
@@ -77,7 +79,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
             }
         }
         mDatabaseTaskProvider.onStartActionRequested = { bundle, actionTask ->
-            mActionState.value = ActionState.OnDatabaseActionRequested(bundle, actionTask)
+            mActionState.emit(ActionState.OnDatabaseActionRequested(bundle, actionTask))
         }
         mDatabaseTaskProvider.databaseInfoListener = object : DatabaseTaskNotificationService.DatabaseInfoListener {
             override fun onDatabaseInfoChanged(
@@ -85,11 +87,11 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 newDatabaseInfo: SnapFileDatabaseInfo,
                 readOnlyDatabase: Boolean
             ) {
-                mActionState.value = ActionState.OnDatabaseInfoChanged(
+                mActionState.emit(ActionState.OnDatabaseInfoChanged(
                     previousDatabaseInfo,
                     newDatabaseInfo,
                     readOnlyDatabase
-                )
+                ))
                 mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(
                     path = newDatabaseInfo.fileUri?.toString()
                 )
@@ -100,18 +102,18 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 database: ContextualDatabase,
                 progressMessage: ProgressMessage
             ) {
-                mActionState.value = ActionState.OnDatabaseActionStarted(database, progressMessage)
+                mActionState.emit(ActionState.OnDatabaseActionStarted(database, progressMessage))
             }
 
             override fun onActionUpdated(
                 database: ContextualDatabase,
                 progressMessage: ProgressMessage
             ) {
-                mActionState.value = ActionState.OnDatabaseActionUpdated(database, progressMessage)
+                mActionState.emit(ActionState.OnDatabaseActionUpdated(database, progressMessage))
             }
 
             override fun onActionStopped(database: ContextualDatabase?) {
-                mActionState.value = ActionState.OnDatabaseActionStopped(database)
+                mActionState.emit(ActionState.OnDatabaseActionStopped(database))
             }
 
             override fun onActionFinished(
@@ -119,7 +121,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 actionTask: String,
                 result: ActionRunnable.Result
             ) {
-                mActionState.value = ActionState.OnDatabaseActionFinished(database, actionTask, result)
+                mActionState.emit(ActionState.OnDatabaseActionFinished(database, actionTask, result))
                 when (actionTask) {
                     DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_NAME_TASK -> {
                         mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(name = database.name)
@@ -185,7 +187,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                 if (validCredential) {
                     assignMainCredential(databaseUri, mainCredential)
                 } else {
-                    mActionState.value = ActionState.ShowPasswordEncodingDialog(databaseUri, mainCredential)
+                    mActionState.emit(ActionState.ShowPasswordEncodingDialog(databaseUri, mainCredential))
                 }
             }
         }
@@ -214,7 +216,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
 
     fun reloadDatabase(fixDuplicateUuid: Boolean, forceReload: Boolean = false) {
         if (!forceReload && database?.dataModifiedSinceLastLoading == true) {
-            mActionState.value = ActionState.ShowDatabaseInfoReloadedDialog(fixDuplicateUuid)
+            mActionState.emit(ActionState.ShowDatabaseInfoReloadedDialog(fixDuplicateUuid))
         } else {
             mDatabaseTaskProvider.startDatabaseReload(fixDuplicateUuid)
         }
@@ -229,7 +231,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     }
 
     fun cancelAction() {
-        mActionState.value = ActionState.Wait
+        mActionState.emit(ActionState.Wait)
     }
 
     /*

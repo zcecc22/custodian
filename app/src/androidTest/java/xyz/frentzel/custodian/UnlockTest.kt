@@ -50,13 +50,19 @@ class UnlockTest {
         ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).firstOrNull()
     }
 
+    /** Texts that came and went, such as an error message, for a failed test to report. */
+    private val seen = linkedSetOf<String>()
+
     private fun <T : Any> waitFor(what: String, seconds: Int = 60, probe: () -> T?): T {
         val end = SystemClock.elapsedRealtime() + seconds * 1000
         while (SystemClock.elapsedRealtime() < end) {
             probe()?.let { return it }
+            resumed()?.let { activity -> seen += onMain { texts(activity.window.decorView) } }
             SystemClock.sleep(100)
         }
-        throw AssertionError("waited $seconds s for $what, on screen: ${resumed()}")
+        val activity = resumed()
+        val shown = onMain { activity?.let { texts(it.window.decorView) } }
+        throw AssertionError("waited $seconds s for $what, on screen: $activity with $shown, seen: $seen")
     }
 
     private fun texts(view: View): List<String> = when (view) {
@@ -78,6 +84,23 @@ class UnlockTest {
             )
         }
         return file
+    }
+
+    @Test
+    fun savedDatabaseOpens() {
+        val opened = Database().apply {
+            loadData(
+                databaseStream = newDatabase().inputStream(),
+                masterCredential = MasterCredential(PASSWORD.toCharArray()),
+                readOnly = false,
+                allowUserVerification = false,
+                cacheDirectory = app.cacheDir,
+                limits = Limits(isMemorySufficient = { _, _ -> true }, parallelism = 2),
+                fixDuplicateUUID = false,
+                progressTaskUpdater = null
+            )
+        }
+        assertEquals(listOf(TITLE), opened.rootGroup!!.getChildEntries().map { it.title })
     }
 
     @Test
