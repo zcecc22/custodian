@@ -130,7 +130,7 @@ object AutofillHelper {
         if (remoteViewsIcon != null) {
             try {
                 database.iconDrawableFactory.getBitmapFromIcon(context,
-                        remoteViewsIcon, ContextCompat.getColor(context, R.color.green))?.let { bitmap ->
+                        remoteViewsIcon, ContextCompat.getColor(context, R.color.selenized_cyan))?.let { bitmap ->
                     remoteViews.setImageViewBitmap(R.id.autofill_entry_icon, bitmap)
                 }
             } catch (e: Exception) {

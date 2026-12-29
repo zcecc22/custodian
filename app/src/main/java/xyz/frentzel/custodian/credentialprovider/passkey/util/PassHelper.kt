@@ -59,7 +59,7 @@ object PassHelper {
     private const val EXTRA_AUTHENTICATION_CODE = "xyz.frentzel.custodian.extra.authenticationCode"
 
     private const val SEPARATOR = "_"
-    private const val NAME_OF_HMAC_KEY = "KeePassDXCredentialProviderHMACKey"
+    private const val NAME_OF_HMAC_KEY = "xyz.frentzel.custodian.credentialProviderHMAC"
     private const val KEYSTORE_TYPE = "AndroidKeyStore"
 
     private val PLACEHOLDER_FOR_NEW_NODE_ID = "0".repeat(32)

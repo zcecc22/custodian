@@ -47,7 +47,7 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="@string/entry_attachments"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 
 			<androidx.recyclerview.widget.RecyclerView
 				android:id="@+id/entry_attachments_list"

@@ -17,7 +17,7 @@ import xyz.frentzel.custodian.credentialprovider.TypeMode
 import xyz.frentzel.custodian.credentialprovider.autofill.AutofillComponent
 import xyz.frentzel.custodian.credentialprovider.autofill.AutofillHelper
 import xyz.frentzel.custodian.credentialprovider.autofill.AutofillHelper.retrieveAutofillComponent
-import xyz.frentzel.custodian.credentialprovider.autofill.KeeAutofillService
+import xyz.frentzel.custodian.credentialprovider.autofill.CustodianAutofillService
 import xyz.frentzel.custodian.credentialprovider.passkey.data.AndroidPrivilegedApp
 import xyz.frentzel.custodian.credentialprovider.passkey.util.PrivilegedAllowLists
 import xyz.frentzel.custodian.database.ContextualDatabase
@@ -104,7 +104,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
             if (autofillComponent == null) {
                 throw IOException("Autofill component is null")
             }
-            if (KeeAutofillService.autofillAllowedFor(
+            if (CustodianAutofillService.autofillAllowedFor(
                     applicationId = searchInfo.applicationId,
                     webDomain = searchInfo.webDomain,
                     context = getApplication()
@@ -206,7 +206,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
         registerInfo: RegisterInfo
     ) {
         val searchInfo = registerInfo.searchInfo
-        if (KeeAutofillService.autofillAllowedFor(
+        if (CustodianAutofillService.autofillAllowedFor(
                 applicationId = searchInfo.applicationId,
                 webDomain = searchInfo.webDomain,
                 context = getApplication()

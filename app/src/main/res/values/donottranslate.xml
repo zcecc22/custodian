@@ -25,25 +25,25 @@
     *******************
     -->
 
-    <string name="app_name" translatable="false">KeePassDX</string>
+    <string name="app_name" translatable="false">Custodian</string>
+    <string name="app_full_name" translatable="false">Custodian Password Manager</string>
 
     <string name="f_droid_url" translatable="false">https://f-droid.org/en/packages/%1$s</string>
-    <string name="homepage_url" translatable="false">https://www.keepassdx.com</string>
-    <string name="external_icon_url" translatable="false">https://www.keepassdx.com/#icons</string>
-    <string name="issues_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/issues</string>
-    <string name="credentials_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/Credentials</string>
-    <string name="otp_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/OTP</string>
-    <string name="device_unlock_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/Device-Unlocking</string>
-    <string name="clipboard_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/Clipboard</string>
-    <string name="passkeys_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/Passkeys</string>
-    <string name="user_verification_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/User-Verification</string>
-    <string name="autofill_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/Autofill</string>
-    <string name="file_manager_explanation_url" translatable="false">https://github.com/Kunzisoft/KeePassDX/wiki/File-Manager-and-Sync</string>
+    <string name="homepage_url" translatable="false">https://github.com/zcecc22/custodian</string>
+    <string name="issues_url" translatable="false">https://github.com/zcecc22/custodian/issues</string>
+    <string name="credentials_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#credentials</string>
+    <string name="otp_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#one-time-passwords</string>
+    <string name="device_unlock_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#device-unlocking</string>
+    <string name="clipboard_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#clipboard</string>
+    <string name="passkeys_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#passkeys</string>
+    <string name="user_verification_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#user-verification</string>
+    <string name="autofill_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#autofill</string>
+    <string name="file_manager_explanation_url" translatable="false">https://github.com/zcecc22/custodian/blob/main/docs/HELP.md#files-and-sync</string>
 
     <!-- File Path -->
-    <string name="database_file_name_default" translatable="false">keepass</string>
+    <string name="database_file_name_default" translatable="false">custodian</string>
     <string name="database_file_extension_default" translatable="false">.kdbx</string>
-    <string name="database_default_name" translatable="false">KeePassDX Database</string>
+    <string name="database_default_name" translatable="false">Custodian Database</string>
 
     <!--
     *******************
@@ -155,8 +155,6 @@
     <!-- Appearance Settings -->
     <string name="settings_appearance_key" translatable="false">settings_appearance_key</string>
 
-    <string name="setting_style_key" translatable="false">setting_style_key</string>
-    <string name="setting_style_brightness_key" translatable="false">setting_style_brightness_key</string>
     <string name="hide_expired_entries_key" translatable="false">hide_expired_entries_key</string>
     <bool name="hide_expired_entries_default" translatable="false">false</bool>
     <string name="hide_templates_key" translatable="false">hide_templates_key</string>
@@ -280,43 +278,6 @@
     <dimen name="icon_size" translatable="false">32dp</dimen>
 
     <!-- Style -->
-    <string name="list_style_name_light" translatable="false">KeepassDXStyle_Light</string>
-    <string name="list_style_name_night" translatable="false">KeepassDXStyle_Night</string>
-    <string name="list_style_name_white" translatable="false">KeepassDXStyle_White</string>
-    <string name="list_style_name_black" translatable="false">KeepassDXStyle_Black</string>
-    <string name="list_style_name_clear" translatable="false">KeepassDXStyle_Clear</string>
-    <string name="list_style_name_dark" translatable="false">KeepassDXStyle_Dark</string>
-    <string name="list_style_name_simple" translatable="false">KeepassDXStyle_Simple</string>
-    <string name="list_style_name_simple_night" translatable="false">KeepassDXStyle_Simple_Night</string>
-    <string name="list_style_name_blue" translatable="false">KeepassDXStyle_Blue</string>
-    <string name="list_style_name_blue_night" translatable="false">KeepassDXStyle_Blue_Night</string>
-    <string name="list_style_name_red" translatable="false">KeepassDXStyle_Red</string>
-    <string name="list_style_name_red_night" translatable="false">KeepassDXStyle_Red_Night</string>
-    <string name="list_style_name_reply" translatable="false">KeepassDXStyle_Reply</string>
-    <string name="list_style_name_reply_night" translatable="false">KeepassDXStyle_Reply_Night</string>
-    <string name="list_style_name_purple" translatable="false">KeepassDXStyle_Purple</string>
-    <string name="list_style_name_purple_dark" translatable="false">KeepassDXStyle_Purple_Dark</string>
-    <string name="list_style_name_dynamic_light" translatable="false">KeepassDXStyle_Dynamic_Light</string>
-    <string name="list_style_name_dynamic_night" translatable="false">KeepassDXStyle_Dynamic_Night</string>
-    <string-array name="list_style_values_light">
-        <item translatable="false">@string/list_style_name_light</item>
-        <item translatable="false">@string/list_style_name_white</item>
-        <item translatable="false">@string/list_style_name_clear</item>
-        <item translatable="false">@string/list_style_name_simple</item>
-        <item translatable="false">@string/list_style_name_blue</item>
-        <item translatable="false">@string/list_style_name_red</item>
-        <item translatable="false">@string/list_style_name_reply</item>
-        <item translatable="false">@string/list_style_name_purple</item>
-        <item translatable="false">@string/list_style_name_dynamic_light</item>
-    </string-array>
-    <string name="list_style_brightness_light" translatable="false">KeepassDXStyle_Brightness_Light</string>
-    <string name="list_style_brightness_night" translatable="false">KeepassDXStyle_Brightness_Night</string>
-    <string name="list_style_brightness_follow_system" translatable="false">KeepassDXStyle_Brightness_Follow_System</string>
-    <string-array name="list_style_brightness_values">
-        <item translatable="false">@string/list_style_brightness_light</item>
-        <item translatable="false">@string/list_style_brightness_night</item>
-        <item translatable="false">@string/list_style_brightness_follow_system</item>
-    </string-array>
 
     <string name="value_password_uppercase" translatable="false">value_password_uppercase</string>
     <string name="value_password_lowercase" translatable="false">value_password_lowercase</string>

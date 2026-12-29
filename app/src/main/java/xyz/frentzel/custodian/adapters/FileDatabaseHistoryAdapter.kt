@@ -20,8 +20,6 @@
 package xyz.frentzel.custodian.adapters
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.PorterDuff
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
@@ -34,6 +32,7 @@ import android.widget.ViewSwitcher
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SortedList
 import androidx.recyclerview.widget.SortedListAdapterCallback
+import com.google.android.material.color.MaterialColors
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.model.DatabaseFile
 import xyz.frentzel.custodian.view.collapse
@@ -118,7 +117,8 @@ class FileDatabaseHistoryAdapter(context: Context)
         if (databaseFile.databaseFileExists) {
             holder.fileInformationButton.clearColorFilter()
         } else {
-            holder.fileInformationButton.setColorFilter(Color.RED, PorterDuff.Mode.MULTIPLY)
+            holder.fileInformationButton.setColorFilter(
+                MaterialColors.getColor(holder.fileInformationButton, R.attr.colorError))
         }
 
         // Modification

@@ -38,7 +38,7 @@ open class TextEditFieldView @JvmOverloads constructor(
     protected val valueView = TextInputEditText(
         ContextThemeWrapper(
             getContext(),
-            R.style.KeepassDXStyle_TextInputLayout
+            R.style.CustodianStyle_TextInputLayout
         )
     ).apply {
         layoutParams = LinearLayout.LayoutParams(
@@ -53,7 +53,7 @@ open class TextEditFieldView @JvmOverloads constructor(
     private var actionImageButton = AppCompatImageButton(
             ContextThemeWrapper(
                 context,
-                R.style.KeepassDXStyle_ImageButton_Simple
+                R.style.CustodianStyle_ImageButton_Simple
             ), null, 0).apply {
         layoutParams = LayoutParams(
                 LayoutParams.WRAP_CONTENT,

@@ -39,7 +39,6 @@
 				android:layout_height="match_parent"
 				android:orientation="vertical"
 				android:padding="@dimen/default_margin"
-				android:background="@drawable/background_repeat"
 				android:gravity="center">
 
 				<!-- Icon -->
@@ -50,7 +49,7 @@
 					android:layout_gravity="center"
 					android:layout_margin="4dp"
 					android:src="@drawable/ic_blank_32dp"
-					style="@style/KeepassDXStyle.Icon"/>
+					style="@style/CustodianStyle.Icon"/>
 
 				<!-- Tags -->
 				<androidx.recyclerview.widget.RecyclerView
@@ -68,7 +67,7 @@
 					android:layout_height="wrap_content"
 					android:gravity="center"
 					tools:text="Title"
-					style="@style/KeepassDXStyle.Title.Large.OnSurface" />
+					style="@style/CustodianStyle.Title.Large.OnSurface" />
 			</LinearLayout>
 		</FrameLayout>
 
@@ -85,13 +84,13 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="@string/entry_notes"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/group_note"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:inputType="textMultiLine"
-				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
 
 			<!-- Expiration -->
 			<xyz.frentzel.custodian.view.DateTimeFieldView
@@ -105,12 +104,12 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="@string/entry_created"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/group_created"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
 
 			<!-- Modified -->
 			<androidx.appcompat.widget.AppCompatTextView
@@ -118,12 +117,12 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="@string/entry_modified"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/group_modified"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
 
 			<!-- Search -->
 			<androidx.appcompat.widget.AppCompatTextView
@@ -131,12 +130,12 @@
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="@string/searchable"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/group_searchable"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
 
 			<!-- TODO Auto-type -->
 			<androidx.appcompat.widget.AppCompatTextView
@@ -145,13 +144,13 @@
 				android:layout_height="wrap_content"
 				android:text="@string/auto_type"
 				android:visibility="gone"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+				style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/group_auto_type"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:visibility="gone"
-				style="@style/KeepassDXStyle.TextAppearance.TextNode" />
+				style="@style/CustodianStyle.TextAppearance.TextNode" />
 
 		</LinearLayout>
 	</LinearLayout>

@@ -21,7 +21,7 @@
     <string name="info">Info</string>
     <string name="feedback">Feedback</string>
     <string name="homepage">Homepage</string>
-    <string name="about_description">Android implementation of the KeePass password manager.</string>
+    <string name="about_description">A small password manager for KeePass databases.</string>
     <string name="add_entry">Add entry</string>
     <string name="add_group">Add group</string>
     <string name="master_key">Master key</string>
@@ -67,8 +67,8 @@
     <string name="decrypting_db">Decrypting database content…</string>
     <string name="default_checkbox">Use as default database</string>
     <string name="digits">Digits</string>
-    <string name="html_about_licence">KeePassDX © %1$d Kunzisoft is &lt;strong&gt;open source&lt;/strong&gt;, &lt;strong&gt;without advertising&lt;/strong&gt;, &lt;strong&gt;independent&lt;/strong&gt; and maintained entirely by &lt;strong&gt;voluntary&lt;/strong&gt; development.
-\nIt is provided as is, under &lt;strong&gt;GPLv3&lt;/strong&gt; license, without any warranty.</string>
+    <string name="html_about_licence">Custodian Password Manager is free software under the &lt;strong&gt;GPLv3&lt;/strong&gt; licence, provided as is, without any warranty.&lt;br/&gt;&lt;br/&gt;
+It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is based on KeePassDroid by Brian Pellin. It is not affiliated with these projects.</string>
     <string name="html_about_privacy">&lt;strong&gt;No user data is retrieved&lt;/strong&gt;, this application does not connect to any server, works only locally and fully respects the privacy of users.</string>
     <string name="entry_accessed">Accessed</string>
     <string name="entry_cancel">Cancel</string>
@@ -204,7 +204,7 @@
     <string name="menu_app_settings">App settings</string>
     <string name="menu_app_settings_summary">Search, lock, history, properties</string>
     <string name="menu_form_filling_settings">Form filling</string>
-    <string name="menu_form_filling_settings_summary">Keyboard, autofill, clipboard</string>
+    <string name="menu_form_filling_settings_summary">Autofill, passkeys, clipboard</string>
     <string name="menu_device_unlock_settings">Device unlocking</string>
     <string name="menu_device_unlock_settings_summary">Biometry, device credential</string>
     <string name="menu_database_settings">Database settings</string>
@@ -232,7 +232,6 @@
     <string name="menu_empty_recycle_bin">Empty the recycle bin</string>
     <string name="menu_restore_entry_history">Restore history</string>
     <string name="menu_delete_entry_history">Delete history</string>
-    <string name="menu_external_icon">External icon</string>
     <string name="never">Never</string>
     <string name="no_results">No search results</string>
     <string name="no_url_handler">Install a web browser to open this URL.</string>
@@ -332,8 +331,8 @@
     <string name="unavailable">Unavailable</string>
     <string name="credential_before_click_device_unlock_button">Type in the password, and then click this button.</string>
     <string name="database_history">History</string>
-    <string name="menu_appearance_settings">Appearance</string>
-    <string name="menu_appearance_settings_summary">Themes, colors, icons, fonts, attributes</string>
+    <string name="menu_appearance_settings">Lists</string>
+    <string name="menu_appearance_settings_summary">Hidden entries and templates</string>
     <string name="general">General</string>
     <string name="credential_provider">Credential provider</string>
     <string name="set_credential_provider_service_title">Credential provider service</string>
@@ -360,7 +359,7 @@
     <string name="passkeys_backup_state_summary">Indicate that credentials are backed up and protected against the loss of a single device</string>
     <string name="autofill">Autofill</string>
     <string name="credential_provider_service_subtitle">Passkeys, Autofill credential provider</string>
-    <string name="autofill_sign_in_prompt">Sign in with KeePassDX</string>
+    <string name="autofill_sign_in_prompt">Sign in with Custodian</string>
     <string name="autofill_explanation_summary">Configure autofilling to quickly fill out forms in other apps</string>
     <string name="autofill_select_entry">Select entry…</string>
     <string name="autofill_preference_title">Autofill settings</string>
@@ -433,7 +432,6 @@
     <string name="database_description_title">Database description</string>
     <string name="database_default_username_title">Default username</string>
     <string name="database_version_title">Database version</string>
-    <string name="application_appearance">Interface</string>
     <string name="other">Other</string>
     <string name="compression_none">None</string>
     <string name="compression_gzip">Gzip</string>
@@ -486,37 +484,6 @@
     <string name="consider_chars_filter">Consider characters</string>
     <string name="ignore_chars_filter">Ignore characters</string>
     <string name="screenshot_mode_banner_text">Screenshot mode</string>
-    <string name="style_choose_title">App theme</string>
-    <string name="style_choose_summary">Theme used in the app</string>
-    <string name="style_name_forest">Forest</string>
-    <string name="style_name_divine">Divine</string>
-    <string name="style_name_classic">Classic</string>
-    <string name="style_name_simple">Simple</string>
-    <string name="style_name_moon">Moon</string>
-    <string name="style_name_sun">Sun</string>
-    <string name="style_name_reply">Reply</string>
-    <string name="style_name_kunzite">Kunzite</string>
-    <string name="style_name_follow_system">Follow the system</string>
-    <string-array name="list_style_names">
-        <item>@string/style_name_forest</item>
-        <item>@string/style_name_divine</item>
-        <item>@string/style_name_classic</item>
-        <item>@string/style_name_simple</item>
-        <item>@string/style_name_moon</item>
-        <item>@string/style_name_sun</item>
-        <item>@string/style_name_reply</item>
-        <item>@string/style_name_kunzite</item>
-        <item>@string/style_name_follow_system</item>
-    </string-array>
-    <string name="style_brightness_title">Theme brightness</string>
-    <string name="style_brightness_summary">Select light or dark themes</string>
-    <string name="style_name_light">Light</string>
-    <string name="style_name_dark">Dark</string>
-    <string-array name="list_style_brightness_names">
-        <item>@string/style_name_light</item>
-        <item>@string/style_name_dark</item>
-        <item>@string/style_name_follow_system</item>
-    </string-array>
     <string name="icon_section_standard">Standard</string>
     <string name="icon_section_custom">Custom</string>
     <string name="hide_expired_entries_title">Hide expired entries</string>
@@ -524,8 +491,8 @@
     <string name="hide_templates_title">Hide templates</string>
     <string name="hide_templates_summary">Templates are not shown</string>
     <string name="passkey">Passkey</string>
-    <string name="credential_provider_service_name">KeePassDX Credential Provider</string>
-    <string name="credential_provider_database_username">KeePassDX Database</string>
+    <string name="credential_provider_service_name">Custodian</string>
+    <string name="credential_provider_database_username">Custodian Database</string>
     <string name="credential_provider_locked_database_description">Select to unlock</string>
     <string name="passkey_creation_description">Save passkey in new entry</string>
     <string name="passkey_selection_description">Select an existing passkey</string>

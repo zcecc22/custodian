@@ -29,11 +29,10 @@ import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.text.HtmlCompat
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.activities.stylish.StylishActivity
+import xyz.frentzel.custodian.activities.legacy.SecureActivity
 import xyz.frentzel.custodian.utils.getPackageInfoCompat
-import java.time.Year
 
-class AboutActivity : StylishActivity() {
+class AboutActivity : SecureActivity() {
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,7 +59,7 @@ class AboutActivity : StylishActivity() {
 
         findViewById<TextView>(R.id.activity_about_licence_text).apply {
             movementMethod = LinkMovementMethod.getInstance()
-            text = HtmlCompat.fromHtml(getString(R.string.html_about_licence, Year.now().value),
+            text = HtmlCompat.fromHtml(getString(R.string.html_about_licence),
                     HtmlCompat.FROM_HTML_MODE_LEGACY)
             textDirection = View.TEXT_DIRECTION_ANY_RTL
             

@@ -67,8 +67,6 @@ class PasswordLauncherActivity : AuthenticationLauncherActivity() {
             passwordLauncherViewModel.manageRegistrationResult(it)
         }
 
-    override fun applyCustomStyle(): Boolean = false
-
     override fun finishActivityIfReloadRequested(): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

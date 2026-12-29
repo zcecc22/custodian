@@ -41,7 +41,7 @@ class PasskeyTextFieldView @JvmOverloads constructor(
     private var passkeyImageId = ViewCompat.generateViewId()
 
     private var passkeyImage = AppCompatImageView(
-        ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0).apply {
+        ContextThemeWrapper(context, R.style.CustodianStyle_ImageButton_Simple), null, 0).apply {
         layoutParams = LayoutParams(
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT)
@@ -51,7 +51,7 @@ class PasskeyTextFieldView @JvmOverloads constructor(
 
     private val relyingPartyView = AppCompatTextView(context).apply {
         setTextAppearance(context,
-            R.style.KeepassDXStyle_TextAppearance_TextNodePrimary)
+            R.style.CustodianStyle_TextAppearance_TextNodePrimary)
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT
@@ -76,7 +76,7 @@ class PasskeyTextFieldView @JvmOverloads constructor(
     }
     private val usernameView = AppCompatTextView(context).apply {
         setTextAppearance(context,
-            R.style.KeepassDXStyle_TextAppearance_TextNodeSecondary)
+            R.style.CustodianStyle_TextAppearance_TextNodeSecondary)
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT).also {

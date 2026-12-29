@@ -21,7 +21,6 @@ import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.dialogs.DatabaseChangedDialogFragment
 import xyz.frentzel.custodian.activities.dialogs.DatabaseChangedDialogFragment.Companion.DATABASE_CHANGED_DIALOG_TAG
 import xyz.frentzel.custodian.activities.dialogs.PasswordEncodingDialogFragment
-import xyz.frentzel.custodian.activities.stylish.StylishActivity
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper.setActivityResult
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.DatabaseTaskProvider.Companion.startDatabaseService
@@ -35,7 +34,7 @@ import xyz.frentzel.custodian.view.showActionErrorIfNeeded
 import xyz.frentzel.custodian.viewmodels.DatabaseViewModel
 import kotlinx.coroutines.launch
 
-abstract class DatabaseActivity : StylishActivity(), DatabaseRetrieval {
+abstract class DatabaseActivity : SecureActivity(), DatabaseRetrieval {
 
     protected val mDatabaseViewModel: DatabaseViewModel by viewModels()
     protected val mDatabase: ContextualDatabase?

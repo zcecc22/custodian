@@ -64,6 +64,10 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        // ./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*' -Pcustodian.screenshots
+        if (project.hasProperty("custodian.screenshots")) {
+            unitTests.all { it.systemProperty("custodian.screenshots", "true") }
+        }
     }
 
     packaging {

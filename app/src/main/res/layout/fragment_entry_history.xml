@@ -36,7 +36,7 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:text="@string/entry_history"
-			style="@style/KeepassDXStyle.TextAppearance.LabelTextStyle" />
+			style="@style/CustodianStyle.TextAppearance.LabelTextStyle" />
 
 		<LinearLayout
 			android:orientation="horizontal"
@@ -49,7 +49,7 @@
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/entry_history_last_modified"
 				android:text="@string/entry_modified"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTableTextStyle"
+				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
 				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
@@ -58,7 +58,7 @@
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/entry_history_title"
 				android:text="@string/entry_title"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTableTextStyle"
+				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
 				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
@@ -67,7 +67,7 @@
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/entry_history_username"
 				android:text="@string/entry_user_name"
-				style="@style/KeepassDXStyle.TextAppearance.LabelTableTextStyle"
+				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
 				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"

@@ -76,8 +76,6 @@ class PasskeyLauncherActivity : AuthenticationLauncherActivity() {
             passkeyLauncherViewModel.manageRegistrationResult(it)
         }
 
-    override fun applyCustomStyle(): Boolean = false
-
     override fun finishActivityIfReloadRequested(): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {

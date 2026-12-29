@@ -45,7 +45,7 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
     }
     private val valueView = TextInputEditText(
         ContextThemeWrapper(context,
-            R.style.KeepassDXStyle_TextInputLayout)
+            R.style.CustodianStyle_TextInputLayout)
     ).apply {
         layoutParams = LinearLayout.LayoutParams(
             LayoutParams.MATCH_PARENT,
@@ -82,7 +82,7 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
         )
     }
     private var actionImageButton = AppCompatImageButton(
-            ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0).apply {
+            ContextThemeWrapper(context, R.style.CustodianStyle_ImageButton_Simple), null, 0).apply {
         layoutParams = LayoutParams(
                 LayoutParams.WRAP_CONTENT,
                 LayoutParams.WRAP_CONTENT).also {

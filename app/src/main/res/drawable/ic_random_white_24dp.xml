@@ -6,7 +6,7 @@
     android:viewportHeight="24">
 
     <path
-        android:fillColor="#ffffff"
+        android:fillColor="@color/icon"
         android:pathData="M9.77344,3.13281 C9.4515,3.1329,9.12601,3.22745,8.83789,3.42188 L1.73828,8.21289
 C1.25807,8.53693,1.00007,9.06311,1,9.59961
 C0.999958,9.92151,1.09268,10.247,1.28711,10.5352 L6.07813,17.6328

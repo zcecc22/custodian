@@ -19,251 +19,153 @@
 -->
 <resources>
 
-    <!-- Light WhiteBar Style -->
-    <style name="KeepassDXStyle.Light" parent="KeepassDXStyle.Light.Base">
-        <item name="preferenceTheme">@style/KeepassDXStyle.Preference.Theme</item>
-        <item name="android:statusBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:navigationBarColor">?attr/colorSurface</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-    </style>
-    <style name="KeepassDXStyle.Light.Base" parent="Theme.Material3.Light">
-
-        <item name="colorPrimary">@color/forest_theme_light_primary</item>
-        <item name="colorPrimaryDark">@color/forest_theme_light_primaryDark</item>
-        <item name="colorOnPrimary">@color/forest_theme_light_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/forest_theme_light_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/forest_theme_light_onPrimaryContainer</item>
-        <item name="colorSecondary">@color/forest_theme_light_secondary</item>
-        <item name="colorOnSecondary">@color/forest_theme_light_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/forest_theme_light_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/forest_theme_light_onSecondaryContainer</item>
-        <item name="colorTertiary">@color/forest_theme_light_tertiary</item>
-        <item name="colorOnTertiary">@color/forest_theme_light_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/forest_theme_light_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/forest_theme_light_onTertiaryContainer</item>
-        <item name="colorError">@color/forest_theme_light_error</item>
-        <item name="colorErrorContainer">@color/forest_theme_light_errorContainer</item>
-        <item name="colorOnError">@color/forest_theme_light_onError</item>
-        <item name="colorOnErrorContainer">@color/forest_theme_light_onErrorContainer</item>
-        <item name="android:colorBackground">@color/forest_theme_light_background</item>
-        <item name="colorOnBackground">@color/forest_theme_light_onBackground</item>
-        <item name="colorSurface">@color/forest_theme_light_surface</item>
-        <item name="colorOnSurface">@color/forest_theme_light_onSurface</item>
-        <item name="colorSurfaceContainerLowest">@color/forest_theme_light_surfaceContainerLowest</item>
-        <item name="colorSurfaceContainerLow">@color/forest_theme_light_surfaceContainerLow</item>
-        <item name="colorSurfaceContainer">@color/forest_theme_light_surfaceContainer</item>
-        <item name="colorSurfaceContainerHigh">@color/forest_theme_light_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerHighest">@color/forest_theme_light_surfaceContainerHighest</item>
-        <item name="colorSurfaceVariant">@color/forest_theme_light_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/forest_theme_light_onSurfaceVariant</item>
-        <item name="colorOutline">@color/forest_theme_light_outline</item>
-        <item name="colorOnSurfaceInverse">@color/forest_theme_light_inverseOnSurface</item>
-        <item name="colorSurfaceInverse">@color/forest_theme_light_inverseSurface</item>
-        <item name="colorPrimaryInverse">@color/forest_theme_light_inversePrimary</item>
-        <item name="android:textColorHighlight">@color/forest_theme_light_surfaceVariant</item>
-
-        <item name="windowNoTitle">true</item>
-        <item name="windowActionBar">false</item>
-        <item name="android:fitsSystemWindows">false</item>
-
-        <item name="android:imageButtonStyle">@style/KeepassDXStyle.ImageButton</item>
-        <item name="imageButtonStyle">@style/KeepassDXStyle.ImageButton</item>
-
-        <item name="android:checkboxStyle">@style/KeepassDXStyle.CheckBox</item>
-
-        <item name="android:textAppearance">@style/KeepassDXStyle.Text</item>
-        <item name="android:textAppearanceMedium">@style/KeepassDXStyle.Text</item>
-
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textColorPrimary">@color/forest_theme_light_primary</item>
-        <item name="android:editTextColor">?attr/colorOnSurface</item>
-        <item name="android:textViewStyle">@style/KeepassDXStyle.TextView</item>
-
-        <!-- Dialog -->
-        <item name="android:alertDialogTheme">@style/KeepassDXStyle.Light.Dialog</item>
-        <item name="alertDialogTheme">@style/KeepassDXStyle.Light.Dialog</item>
-        <item name="dialogBackgroundColor">?attr/colorSurfaceContainerHigh</item>
-
-        <!-- CardView -->
-        <item name="materialCardViewStyle">@style/KeepassDXStyle.Cardview</item>
-
-        <!-- Toolbar -->
-        <item name="collapsingToolbarLayoutStyle">@style/KeepassDXStyle.CollapsingLayout</item>
-        <item name="toolbarStyle">@style/KeepassDXStyle.Toolbar</item>
-        <item name="toolbarSpecialStyle">@style/KeepassDXStyle.Toolbar.Special</item>
-        <item name="toolbarActionStyle">@style/KeepassDXStyle.Toolbar.Action</item>
-        <item name="expandedTitleTextAppearance">@style/KeepassDXStyle.Title.Large.OnSurface</item>
-        <item name="collapsedTitleTextAppearance">@style/KeepassDXStyle.Title.OnSurface</item>
-
-        <!-- Tab -->
-        <item name="tabStyle">@style/KeepassDXStyle.TabLayout</item>
-
-        <!-- Preference -->
-        <item name="preferenceStyle">@style/KeepassDXStyle.Preference.Style</item>
-        <item name="dialogPreferenceStyle">@style/KeepassDXStyle.Preference.Dialog.Style</item>
-        <item name="preferenceCategoryStyle">@style/KeepassDXStyle.Preference.Category.Style</item>
-
-        <!-- Switch -->
-        <item name="android:switchPreferenceStyle">@style/KeepassDXStyle.SwitchPreference</item>
-        <item name="switchPreferenceStyle">@style/KeepassDXStyle.SwitchPreference</item>
-        <item name="switchPreferenceCompatStyle">@style/KeepassDXStyle.SwitchPreference</item>
-
-        <!-- Edit Text -->
-        <item name="textInputStyle">@style/KeepassDXStyle.TextInputLayout</item>
-
-        <!-- Snackbar -->
-        <item name="snackbarStyle">@style/KeepassDXStyle.SnackBar</item>
-    </style>
-
-    <!-- Night application theme -->
-    <style name="KeepassDXStyle.Night" parent="KeepassDXStyle.Night.Base">
-        <item name="preferenceTheme">@style/KeepassDXStyle.Preference.Theme</item>
+    <!-- The application theme: Selenized Dark, with cyan as the one accent -->
+    <style name="Theme.Custodian" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="preferenceTheme">@style/CustodianStyle.Preference.Theme</item>
         <item name="android:statusBarColor">?attr/colorSurface</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">?attr/colorSurface</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
-    </style>
-    <style name="KeepassDXStyle.Night.Base" parent="Theme.Material3.Dark">
 
-        <item name="colorPrimary">@color/forest_theme_night_primary</item>
-        <item name="colorPrimaryDark">@color/forest_theme_night_primaryDark</item>
-        <item name="colorOnPrimary">@color/forest_theme_night_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/forest_theme_night_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/forest_theme_night_onPrimaryContainer</item>
-        <item name="colorSecondary">@color/forest_theme_night_secondary</item>
-        <item name="colorOnSecondary">@color/forest_theme_night_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/forest_theme_night_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/forest_theme_night_onSecondaryContainer</item>
-        <item name="colorTertiary">@color/forest_theme_night_tertiary</item>
-        <item name="colorOnTertiary">@color/forest_theme_night_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/forest_theme_night_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/forest_theme_night_onTertiaryContainer</item>
-        <item name="colorError">@color/forest_theme_night_error</item>
-        <item name="colorErrorContainer">@color/forest_theme_night_errorContainer</item>
-        <item name="colorOnError">@color/forest_theme_night_onError</item>
-        <item name="colorOnErrorContainer">@color/forest_theme_night_onErrorContainer</item>
-        <item name="android:colorBackground">@color/forest_theme_night_background</item>
-        <item name="colorOnBackground">@color/forest_theme_night_onBackground</item>
-        <item name="colorSurface">@color/forest_theme_night_surface</item>
-        <item name="colorOnSurface">@color/forest_theme_night_onSurface</item>
-        <item name="colorSurfaceContainerLowest">@color/forest_theme_night_surfaceContainerLowest</item>
-        <item name="colorSurfaceContainerLow">@color/forest_theme_night_surfaceContainerLow</item>
-        <item name="colorSurfaceContainer">@color/forest_theme_night_surfaceContainer</item>
-        <item name="colorSurfaceContainerHigh">@color/forest_theme_night_surfaceContainerHigh</item>
-        <item name="colorSurfaceContainerHighest">@color/forest_theme_night_surfaceContainerHighest</item>
-        <item name="colorSurfaceVariant">@color/forest_theme_night_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/forest_theme_night_onSurfaceVariant</item>
-        <item name="colorOutline">@color/forest_theme_night_outline</item>
-        <item name="colorOnSurfaceInverse">@color/forest_theme_night_inverseOnSurface</item>
-        <item name="colorSurfaceInverse">@color/forest_theme_night_inverseSurface</item>
-        <item name="colorPrimaryInverse">@color/forest_theme_night_inversePrimary</item>
-        <item name="android:textColorHighlight">@color/forest_theme_night_surfaceVariant</item>
+        <item name="colorPrimary">@color/selenized_cyan</item>
+        <item name="colorPrimaryDark">@color/selenized_bg0</item>
+        <item name="colorOnPrimary">@color/selenized_bg0</item>
+        <item name="colorPrimaryContainer">@color/selenized_bg2</item>
+        <item name="colorOnPrimaryContainer">@color/selenized_cyan</item>
+        <item name="colorSecondary">@color/selenized_cyan</item>
+        <item name="colorOnSecondary">@color/selenized_bg0</item>
+        <item name="colorSecondaryContainer">@color/selenized_bg2</item>
+        <item name="colorOnSecondaryContainer">@color/selenized_fg1</item>
+        <item name="colorTertiary">@color/selenized_cyan</item>
+        <item name="colorOnTertiary">@color/selenized_bg0</item>
+        <item name="colorTertiaryContainer">@color/selenized_bg2</item>
+        <item name="colorOnTertiaryContainer">@color/selenized_cyan</item>
+        <item name="colorError">@color/selenized_red</item>
+        <item name="colorErrorContainer">@color/selenized_bg2</item>
+        <item name="colorOnError">@color/selenized_bg0</item>
+        <item name="colorOnErrorContainer">@color/selenized_fg1</item>
+        <item name="android:colorBackground">@color/selenized_bg0</item>
+        <item name="colorOnBackground">@color/selenized_fg0</item>
+        <item name="colorSurface">@color/selenized_bg0</item>
+        <item name="colorOnSurface">@color/selenized_fg0</item>
+        <item name="colorSurfaceContainerLowest">@color/selenized_bg0</item>
+        <item name="colorSurfaceContainerLow">@color/selenized_bg1</item>
+        <item name="colorSurfaceContainer">@color/selenized_bg1</item>
+        <item name="colorSurfaceContainerHigh">@color/selenized_bg1</item>
+        <item name="colorSurfaceContainerHighest">@color/selenized_bg2</item>
+        <item name="colorSurfaceVariant">@color/selenized_bg1</item>
+        <item name="colorOnSurfaceVariant">@color/selenized_fg0</item>
+        <item name="colorOutlineVariant">@color/selenized_bg2</item>
+        <item name="colorOutline">@color/selenized_dim0</item>
+        <item name="colorOnSurfaceInverse">@color/selenized_bg0</item>
+        <item name="colorSurfaceInverse">@color/selenized_fg0</item>
+        <item name="colorPrimaryInverse">@color/selenized_bg0</item>
+        <item name="android:textColorHighlight">@color/selenized_bg2</item>
 
         <item name="windowNoTitle">true</item>
         <item name="windowActionBar">false</item>
         <item name="android:fitsSystemWindows">false</item>
 
-        <item name="android:imageButtonStyle">@style/KeepassDXStyle.ImageButton</item>
-        <item name="imageButtonStyle">@style/KeepassDXStyle.ImageButton</item>
+        <item name="android:imageButtonStyle">@style/CustodianStyle.ImageButton</item>
+        <item name="imageButtonStyle">@style/CustodianStyle.ImageButton</item>
 
-        <item name="android:checkboxStyle">@style/KeepassDXStyle.CheckBox</item>
+        <item name="android:checkboxStyle">@style/CustodianStyle.CheckBox</item>
 
-        <item name="android:textAppearance">@style/KeepassDXStyle.Text</item>
-        <item name="android:textAppearanceMedium">@style/KeepassDXStyle.Text</item>
+        <item name="android:textAppearance">@style/CustodianStyle.Text</item>
+        <item name="android:textAppearanceMedium">@style/CustodianStyle.Text</item>
 
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textColorPrimary">@color/forest_theme_night_primary</item>
+        <item name="android:textColorPrimary">@color/selenized_fg1</item>
+        <item name="android:textColorSecondary">@color/selenized_fg0</item>
         <item name="android:editTextColor">?attr/colorOnSurface</item>
-        <item name="android:textViewStyle">@style/KeepassDXStyle.TextView</item>
+        <item name="android:textViewStyle">@style/CustodianStyle.TextView</item>
 
         <!-- Dialog -->
-        <item name="android:alertDialogTheme">@style/KeepassDXStyle.Night.Dialog</item>
-        <item name="alertDialogTheme">@style/KeepassDXStyle.Night.Dialog</item>
+        <item name="android:alertDialogTheme">@style/CustodianStyle.Dialog</item>
+        <item name="alertDialogTheme">@style/CustodianStyle.Dialog</item>
         <item name="dialogBackgroundColor">?attr/colorSurfaceContainerHigh</item>
 
         <!-- CardView -->
-        <item name="materialCardViewStyle">@style/KeepassDXStyle.Cardview</item>
+        <item name="materialCardViewStyle">@style/CustodianStyle.Cardview</item>
 
         <!-- Toolbar -->
-        <item name="collapsingToolbarLayoutStyle">@style/KeepassDXStyle.CollapsingLayout</item>
-        <item name="toolbarStyle">@style/KeepassDXStyle.Toolbar</item>
-        <item name="toolbarSpecialStyle">@style/KeepassDXStyle.Toolbar.Special</item>
-        <item name="toolbarActionStyle">@style/KeepassDXStyle.Toolbar.Action</item>
-        <item name="expandedTitleTextAppearance">@style/KeepassDXStyle.Title.Large.OnSurface</item>
-        <item name="collapsedTitleTextAppearance">@style/KeepassDXStyle.Title.OnSurface</item>
+        <item name="collapsingToolbarLayoutStyle">@style/CustodianStyle.CollapsingLayout</item>
+        <item name="toolbarStyle">@style/CustodianStyle.Toolbar</item>
+        <item name="toolbarSpecialStyle">@style/CustodianStyle.Toolbar.Special</item>
+        <item name="toolbarActionStyle">@style/CustodianStyle.Toolbar.Action</item>
+        <item name="expandedTitleTextAppearance">@style/CustodianStyle.Title.Large.OnSurface</item>
+        <item name="collapsedTitleTextAppearance">@style/CustodianStyle.Title.OnSurface</item>
 
         <!-- Tab -->
-        <item name="tabStyle">@style/KeepassDXStyle.TabLayout</item>
+        <item name="tabStyle">@style/CustodianStyle.TabLayout</item>
 
         <!-- Preference -->
-        <item name="preferenceStyle">@style/KeepassDXStyle.Preference.Style</item>
-        <item name="dialogPreferenceStyle">@style/KeepassDXStyle.Preference.Dialog.Style</item>
-        <item name="preferenceCategoryStyle">@style/KeepassDXStyle.Preference.Category.Style</item>
+        <item name="preferenceStyle">@style/CustodianStyle.Preference.Style</item>
+        <item name="dialogPreferenceStyle">@style/CustodianStyle.Preference.Dialog.Style</item>
+        <item name="preferenceCategoryStyle">@style/CustodianStyle.Preference.Category.Style</item>
 
         <!-- Switch -->
-        <item name="android:switchPreferenceStyle">@style/KeepassDXStyle.SwitchPreference</item>
-        <item name="switchPreferenceStyle">@style/KeepassDXStyle.SwitchPreference</item>
-        <item name="switchPreferenceCompatStyle">@style/KeepassDXStyle.SwitchPreference</item>
+        <item name="android:switchPreferenceStyle">@style/CustodianStyle.SwitchPreference</item>
+        <item name="switchPreferenceStyle">@style/CustodianStyle.SwitchPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/CustodianStyle.SwitchPreference</item>
 
         <!-- Edit Text -->
-        <item name="textInputStyle">@style/KeepassDXStyle.TextInputLayout</item>
+        <item name="textInputStyle">@style/CustodianStyle.TextInputLayout</item>
 
         <!-- Snackbar -->
-        <item name="snackbarStyle">@style/KeepassDXStyle.SnackBar</item>
+        <item name="snackbarStyle">@style/CustodianStyle.SnackBar</item>
     </style>
 
     <!-- Toolbar Style -->
-    <style name="KeepassDXStyle.Toolbar.Base" parent="Widget.Material3.Toolbar.Surface" />
-    <style name="KeepassDXStyle.Toolbar" parent="KeepassDXStyle.Toolbar.Base">
+    <style name="CustodianStyle.Toolbar.Base" parent="Widget.Material3.Toolbar.Surface" />
+    <style name="CustodianStyle.Toolbar" parent="CustodianStyle.Toolbar.Base">
         <item name="android:elevation">0dp</item>
         <item name="elevation">0dp</item>
     </style>
-    <style name="KeepassDXStyle.CollapsingLayout" parent="Widget.Design.CollapsingToolbar">
+    <style name="CustodianStyle.CollapsingLayout" parent="Widget.Design.CollapsingToolbar">
         <item name="android:background">?attr/colorSurface</item>
         <item name="background">?attr/colorSurface</item>
         <item name="contentScrim">?attr/colorSurface</item>
     </style>
-    <style name="KeepassDXStyle.Toolbar.Transparent" parent="Widget.Material3.Toolbar">
-        <item name="android:background">@color/transparent</item>
-        <item name="background">@color/transparent</item>
+    <style name="CustodianStyle.Toolbar.Transparent" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="background">@android:color/transparent</item>
     </style>
     <!-- Special Toolbar Style -->
-    <style name="KeepassDXStyle.Toolbar.Special" parent="KeepassDXStyle.Toolbar">
-        <item name="titleTextAppearance">@style/KeepassDXStyle.Text</item>
+    <style name="CustodianStyle.Toolbar.Special" parent="CustodianStyle.Toolbar">
+        <item name="titleTextAppearance">@style/CustodianStyle.Text</item>
         <item name="titleTextColor">?attr/colorOnSurface</item>
-        <item name="subtitleTextAppearance">@style/KeepassDXStyle.Text.Tiny</item>
+        <item name="subtitleTextAppearance">@style/CustodianStyle.Text.Tiny</item>
         <item name="subtitleTextColor">?attr/colorSecondary</item>
         <item name="android:background">?attr/colorSurfaceContainer</item>
     </style>
     <!-- Action Style -->
-    <style name="KeepassDXStyle.Toolbar.Action" parent="KeepassDXStyle.Toolbar" />
+    <style name="CustodianStyle.Toolbar.Action" parent="CustodianStyle.Toolbar" />
 
     <!-- Edit Text -->
-    <style name="KeepassDXStyle.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox"/>
-    <style name="KeepassDXStyle.TextInputLayout.ExposedMenu" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"/>
+    <style name="CustodianStyle.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox"/>
+    <style name="CustodianStyle.TextInputLayout.ExposedMenu" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"/>
 
     <!-- Tab -->
-    <style name="KeepassDXStyle.TabLayout" parent="@style/Widget.Material3.TabLayout" />
+    <style name="CustodianStyle.TabLayout" parent="@style/Widget.Material3.TabLayout" />
 
     <!-- Preference -->
-    <style name="KeepassDXStyle.Preference.Theme" parent="@style/PreferenceThemeOverlay">
+    <style name="CustodianStyle.Preference.Theme" parent="@style/PreferenceThemeOverlay">
         <item name="android:tint">?attr/colorOnSurface</item>
     </style>
-    <style name="KeepassDXStyle.Preference.Style" parent="@style/Preference.Material">
+    <style name="CustodianStyle.Preference.Style" parent="@style/Preference.Material">
         <item name="android:layout">@layout/preference_material</item>
         <item name="allowDividerAbove">false</item>
         <item name="allowDividerBelow">false</item>
         <item name="iconSpaceReserved">false</item>
     </style>
-    <style name="KeepassDXStyle.Preference.Dialog.Style" parent="@style/Preference.DialogPreference.Material">
+    <style name="CustodianStyle.Preference.Dialog.Style" parent="@style/Preference.DialogPreference.Material">
         <item name="allowDividerAbove">false</item>
         <item name="allowDividerBelow">false</item>
         <item name="iconSpaceReserved">false</item>
     </style>
-    <style name="KeepassDXStyle.Preference.Category.Style" parent="@style/Preference.Category.Material">
+    <style name="CustodianStyle.Preference.Category.Style" parent="@style/Preference.Category.Material">
         <item name="android:layout">@layout/preference_category_material</item>
         <item name="allowDividerAbove">false</item>
         <item name="allowDividerBelow">false</item>
@@ -271,7 +173,7 @@
     </style>
 
     <!-- Switch -->
-    <style name="KeepassDXStyle.SwitchPreference" parent="@style/Preference.SwitchPreferenceCompat.Material">
+    <style name="CustodianStyle.SwitchPreference" parent="@style/Preference.SwitchPreferenceCompat.Material">
         <item name="widgetLayout">@layout/preference_material_switch</item>
         <item name="allowDividerAbove">false</item>
         <item name="allowDividerBelow">false</item>
@@ -279,13 +181,13 @@
     </style>
 
     <!-- Chip -->
-    <style name="KeepassDXStyle.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+    <style name="CustodianStyle.Chip.Filter" parent="Widget.Material3.Chip.Filter">
         <item name="chipCornerRadius">8dp</item>
         <item name="chipIconVisible">false</item>
         <item name="closeIconSize">24dp</item>
         <item name="ensureMinTouchTargetSize">false</item>
     </style>
-    <style name="KeepassDXStyle.Chip.Filter.Icon" parent="Widget.Material3.Chip.Filter">
+    <style name="CustodianStyle.Chip.Filter.Icon" parent="Widget.Material3.Chip.Filter">
         <item name="chipCornerRadius">8dp</item>
         <item name="chipIconVisible">true</item>
         <item name="chipIconTint">@color/text_secondary_color</item>
@@ -296,36 +198,22 @@
     </style>
 
     <!-- Dialog -->
-    <style name="KeepassDXStyle.Light.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+    <style name="CustodianStyle.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
         <item name="android:colorBackground">?attr/dialogBackgroundColor</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="dialogCornerRadius">@dimen/dialog_radius</item>
-        <item name="buttonBarNegativeButtonStyle">@style/KeepassDXStyle.Light.Dialog.NegativeButtonStyle</item>
-        <item name="buttonBarPositiveButtonStyle">@style/KeepassDXStyle.Light.Dialog.PositiveButtonStyle</item>
+        <item name="buttonBarNegativeButtonStyle">@style/CustodianStyle.Dialog.NegativeButtonStyle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/CustodianStyle.Dialog.PositiveButtonStyle</item>
     </style>
-    <style name="KeepassDXStyle.Light.Dialog.NegativeButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-    <style name="KeepassDXStyle.Light.Dialog.PositiveButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
-        <item name="android:textColor">?attr/colorOnSurface</item>
-    </style>
-
-    <style name="KeepassDXStyle.Night.Dialog" parent="ThemeOverlay.Material3.Dialog.Alert">
-        <item name="android:colorBackground">?attr/dialogBackgroundColor</item>
-        <item name="android:windowSoftInputMode">adjustResize</item>
-        <item name="dialogCornerRadius">@dimen/dialog_radius</item>
-        <item name="buttonBarNegativeButtonStyle">@style/KeepassDXStyle.Night.Dialog.NegativeButtonStyle</item>
-        <item name="buttonBarPositiveButtonStyle">@style/KeepassDXStyle.Night.Dialog.PositiveButtonStyle</item>
-    </style>
-    <style name="KeepassDXStyle.Night.Dialog.NegativeButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
+    <style name="CustodianStyle.Dialog.NegativeButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
-    <style name="KeepassDXStyle.Night.Dialog.PositiveButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
+    <style name="CustodianStyle.Dialog.PositiveButtonStyle" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:textColor">?attr/colorPrimary</item>
     </style>
 
     <!-- CardView -->
-    <style name="KeepassDXStyle.Cardview" parent="Widget.Material3.CardView.Filled">
+    <style name="CustodianStyle.Cardview" parent="Widget.Material3.CardView.Filled">
         <item name="android:layout_marginTop">@dimen/card_view_margin_vertical</item>
         <item name="android:layout_marginBottom">@dimen/card_view_margin_vertical</item>
         <item name="android:layout_marginStart">@dimen/card_view_margin_horizontal</item>
@@ -336,67 +224,67 @@
         <item name="android:padding">@dimen/card_view_padding</item>
         <item name="cardCornerRadius">@dimen/card_radius</item>
     </style>
-    <style name="KeepassDXStyle.Cardview.Surface" parent="KeepassDXStyle.Cardview">
+    <style name="CustodianStyle.Cardview.Surface" parent="CustodianStyle.Cardview">
         <item name="cardBackgroundColor">?attr/colorSurface</item>
     </style>
-    <style name="KeepassDXStyle.Cardview.Surface.Small" parent="Widget.Material3.CardView.Filled">
+    <style name="CustodianStyle.Cardview.Surface.Small" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">@dimen/small_card_radius</item>
         <item name="cardBackgroundColor">?attr/colorSurface</item>
     </style>
-    <style name="KeepassDXStyle.Cardview.SurfaceContainer.Small" parent="Widget.Material3.CardView.Filled">
+    <style name="CustodianStyle.Cardview.SurfaceContainer.Small" parent="Widget.Material3.CardView.Filled">
         <item name="cardCornerRadius">@dimen/small_card_radius</item>
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
     </style>
-    <style name="KeepassDXStyle.Cardview.SurfaceContainer" parent="KeepassDXStyle.Cardview">
+    <style name="CustodianStyle.Cardview.SurfaceContainer" parent="CustodianStyle.Cardview">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
     </style>
-    <style name="KeepassDXStyle.Cardview.SurfaceContainer.High" parent="KeepassDXStyle.Cardview">
+    <style name="CustodianStyle.Cardview.SurfaceContainer.High" parent="CustodianStyle.Cardview">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
     </style>
 
     <!-- CheckBox -->
-    <style name="KeepassDXStyle.CheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
+    <style name="CustodianStyle.CheckBox" parent="Widget.AppCompat.CompoundButton.CheckBox">
         <item name="android:textColor">?android:attr/textColor</item>
     </style>
 
     <!-- Text Style -->
-    <style name="KeepassDXStyle.TextView" parent="KeepassDXStyle.TextView.Base">
+    <style name="CustodianStyle.TextView" parent="CustodianStyle.TextView.Base">
         <item name="android:textAlignment">viewStart</item>
     </style>
-    <style name="KeepassDXStyle.TextView.Base" parent="Widget.AppCompat.TextView"/>
+    <style name="CustodianStyle.TextView.Base" parent="Widget.AppCompat.TextView"/>
 
-    <style name="KeepassDXStyle.Text" parent="android:style/TextAppearance">
+    <style name="CustodianStyle.Text" parent="android:style/TextAppearance">
         <item name="android:textColor">?android:attr/textColor</item>
     </style>
-    <style name="KeepassDXStyle.Title" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Title" parent="CustodianStyle.Text">
         <item name="android:textSize">20sp</item>
     </style>
-    <style name="KeepassDXStyle.SubTitle" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.SubTitle" parent="CustodianStyle.Text">
         <item name="android:textSize">14sp</item>
     </style>
-    <style name="KeepassDXStyle.Text.Tiny" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Text.Tiny" parent="CustodianStyle.Text">
         <item name="android:textSize">12sp</item>
     </style>
 
-    <style name="KeepassDXStyle.Text.OnSurface" parent="android:style/TextAppearance">
+    <style name="CustodianStyle.Text.OnSurface" parent="android:style/TextAppearance">
         <item name="android:textColor">@color/on_surface_selector</item>
     </style>
-    <style name="KeepassDXStyle.Title.OnSurface" parent="KeepassDXStyle.Text.OnSurface">
+    <style name="CustodianStyle.Title.OnSurface" parent="CustodianStyle.Text.OnSurface">
         <item name="android:textSize">20sp</item>
     </style>
-    <style name="KeepassDXStyle.Text.Large.OnSurface" parent="KeepassDXStyle.Text.OnSurface">
+    <style name="CustodianStyle.Text.Large.OnSurface" parent="CustodianStyle.Text.OnSurface">
         <item name="android:textSize">16sp</item>
     </style>
-    <style name="KeepassDXStyle.Title.Large.OnSurface" parent="KeepassDXStyle.Text.OnSurface">
+    <style name="CustodianStyle.Title.Large.OnSurface" parent="CustodianStyle.Text.OnSurface">
         <item name="android:textSize">28sp</item>
     </style>
-    <style name="KeepassDXStyle.Text.Info.OnSurface" parent="KeepassDXStyle.Text.OnSurface">
+    <style name="CustodianStyle.Text.Info.OnSurface" parent="CustodianStyle.Text.OnSurface">
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">italic</item>
     </style>
 
     <!-- Badge -->
-    <style name="KeepassDXStyle.Text.Badge" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Text.Badge" parent="CustodianStyle.Text">
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">?attr/colorOnSecondary</item>
         <item name="android:background">@drawable/background_rounded_square</item>
@@ -404,69 +292,69 @@
     </style>
 
     <!-- Indicator -->
-    <style name="KeepassDXStyle.Text.Indicator" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Text.Indicator" parent="CustodianStyle.Text">
         <item name="android:textSize">11sp</item>
         <item name="android:textColor">?attr/colorSecondary</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Preferences -->
-    <style name="KeepassDXStyle.Text.Preferences.Explanation" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Text.Preferences.Explanation" parent="CustodianStyle.Text">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?attr/colorSecondary</item>
     </style>
 
     <!-- Nodes Text Style -->
-    <style name="KeepassDXStyle.Title.Entry" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Title.Entry" parent="CustodianStyle.Text">
         <item name="android:textColor">@color/text_primary_color</item>
         <item name="android:tint">@color/text_primary_color</item>
         <item name="android:textSize">16sp</item>
     </style>
-    <style name="KeepassDXStyle.SubTitle.Entry" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.SubTitle.Entry" parent="CustodianStyle.Text">
         <item name="android:textColor">@color/text_secondary_color</item>
         <item name="android:tint">@color/text_secondary_color</item>
         <item name="android:textSize">13sp</item>
     </style>
-    <style name="KeepassDXStyle.Meta.Entry" parent="KeepassDXStyle.Text.Tiny">
+    <style name="CustodianStyle.Meta.Entry" parent="CustodianStyle.Text.Tiny">
         <item name="android:textColor">@color/text_primary_color</item>
         <item name="android:tint">@color/text_primary_color</item>
         <item name="android:textSize">11sp</item>
     </style>
-    <style name="KeepassDXStyle.Meta.Entry.Important" parent="KeepassDXStyle.Meta.Entry">
+    <style name="CustodianStyle.Meta.Entry.Important" parent="CustodianStyle.Meta.Entry">
         <item name="android:textStyle">italic|bold</item>
     </style>
-    <style name="KeepassDXStyle.Info.Entry" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Info.Entry" parent="CustodianStyle.Text">
         <item name="android:textColor">@color/text_secondary_color</item>
         <item name="android:tint">@color/text_secondary_color</item>
         <item name="android:textSize">16sp</item>
     </style>
-    <style name="KeepassDXStyle.Icon.Entry" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Icon.Entry" parent="CustodianStyle.Text">
         <item name="tint">@color/text_secondary_color</item>
     </style>
-    <style name="KeepassDXStyle.Title.Group" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.Title.Group" parent="CustodianStyle.Text">
         <item name="android:textColor">@color/text_primary_color</item>
         <item name="android:tint">@color/text_primary_color</item>
         <item name="android:textSize">16sp</item>
     </style>
 
     <!-- Button Style -->
-    <style name="KeepassDXStyle.Button.Primary" parent="Widget.Material3.Button">
+    <style name="CustodianStyle.Button.Primary" parent="Widget.Material3.Button">
         <item name="android:layout_margin">8dp</item>
     </style>
-    <style name="KeepassDXStyle.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+    <style name="CustodianStyle.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:layout_margin">8dp</item>
     </style>
-    <style name="KeepassDXStyle.Base.ImageButton" parent="Widget.AppCompat.ImageButton" />
-    <style name="KeepassDXStyle.Raised.ImageButton" parent="KeepassDXStyle.Base.ImageButton">
+    <style name="CustodianStyle.Base.ImageButton" parent="Widget.AppCompat.ImageButton" />
+    <style name="CustodianStyle.Raised.ImageButton" parent="CustodianStyle.Base.ImageButton">
         <item name="android:gravity">center</item>
         <item name="android:elevation">4dp</item>
     </style>
-    <style name="KeepassDXStyle.ImageButton" parent="KeepassDXStyle.Raised.ImageButton">
+    <style name="CustodianStyle.ImageButton" parent="CustodianStyle.Raised.ImageButton">
         <item name="android:colorForeground">?attr/colorOnSecondary</item>
         <item name="android:background">@drawable/background_image_button</item>
         <item name="backgroundTint">?attr/colorSecondary</item>
     </style>
-    <style name="KeepassDXStyle.ImageButton.Simple" parent="KeepassDXStyle.Raised.ImageButton">
+    <style name="CustodianStyle.ImageButton.Simple" parent="CustodianStyle.Raised.ImageButton">
         <item name="android:colorForeground">@color/secondary_selector</item>
         <item name="tint">@color/secondary_selector</item>
         <item name="android:background">?android:attr/actionBarItemBackground</item>
@@ -475,37 +363,37 @@
         <item name="android:layout_width">48dp</item>
         <item name="android:layout_height">48dp</item>
     </style>
-    <style name="KeepassDXStyle.ImageButton.OnSurface" parent="KeepassDXStyle.ImageButton.Simple">
+    <style name="CustodianStyle.ImageButton.OnSurface" parent="CustodianStyle.ImageButton.Simple">
         <item name="android:colorForeground">?attr/colorOnSurface</item>
         <item name="tint">?attr/colorOnSurface</item>
     </style>
 
     <!-- Item Style -->
-    <style name="KeepassDXStyle.Selectable.Item" parent="KeepassDXStyle.Light">
+    <style name="CustodianStyle.Selectable.Item" parent="">
         <item name="android:background">@drawable/background_item_selection</item>
         <item name="background">@drawable/background_item_selection</item>
     </style>
 
     <!-- Icon Style -->
-    <style name="KeepassDXStyle.Icon" parent="KeepassDXStyle.Raised.ImageButton">
+    <style name="CustodianStyle.Icon" parent="CustodianStyle.Raised.ImageButton">
         <item name="android:background">@drawable/background_icon</item>
         <item name="backgroundTint">?android:attr/windowBackground</item>
     </style>
 
     <!-- FAB -->
-    <style name="KeepassDXStyle.Fab" parent="Widget.Material3.FloatingActionButton.Primary" />
-    <style name="KeepassDXStyle.Fab.Special" parent="Widget.Material3.FloatingActionButton.Secondary" >
+    <style name="CustodianStyle.Fab" parent="Widget.Material3.FloatingActionButton.Primary" />
+    <style name="CustodianStyle.Fab.Special" parent="Widget.Material3.FloatingActionButton.Secondary" >
         <item name="fabCustomSize">@dimen/button_small_size</item>
     </style>
 
     <!-- Menu FAB -->
-    <style name="KeepassDXStyle.Fab.Menu" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary" >
+    <style name="CustodianStyle.Fab.Menu" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary" >
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:layout_marginBottom">16dp</item>
     </style>
 
     <!-- Form -->
-	<style name="KeepassDXStyle.TextAppearance.LabelTextStyle" parent="KeepassDXStyle.Text">
+	<style name="CustodianStyle.TextAppearance.LabelTextStyle" parent="CustodianStyle.Text">
         <item name="android:textColor">?attr/colorSecondary</item>
 		<item name="android:textSize">12sp</item>
         <item name="android:paddingLeft">4dp</item>
@@ -513,11 +401,11 @@
         <item name="android:paddingRight">4dp</item>
         <item name="android:paddingEnd">4dp</item>
 	</style>
-    <style name="KeepassDXStyle.TextAppearance.LabelTableTextStyle" parent="KeepassDXStyle.Text">
+    <style name="CustodianStyle.TextAppearance.LabelTableTextStyle" parent="CustodianStyle.Text">
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
     </style>
-	<style name="KeepassDXStyle.TextAppearance.TextNode" parent="KeepassDXStyle.Text">
+	<style name="CustodianStyle.TextAppearance.TextNode" parent="CustodianStyle.Text">
         <item name="android:layout_marginTop">4dp</item>
         <item name="android:layout_marginBottom">4dp</item>
         <item name="android:paddingLeft">8dp</item>
@@ -526,21 +414,21 @@
         <item name="android:paddingEnd">8dp</item>
         <item name="android:textSize">16sp</item>
 	</style>
-    <style name="KeepassDXStyle.TextAppearance.TextNodePrimary" parent="KeepassDXStyle.TextAppearance.TextNode">
+    <style name="CustodianStyle.TextAppearance.TextNodePrimary" parent="CustodianStyle.TextAppearance.TextNode">
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
     </style>
-    <style name="KeepassDXStyle.TextAppearance.TextNodeSecondary" parent="KeepassDXStyle.TextAppearance.TextNode">
+    <style name="CustodianStyle.TextAppearance.TextNodeSecondary" parent="CustodianStyle.TextAppearance.TextNode">
         <item name="android:textSize">14sp</item>
     </style>
 
     <!-- Snackbar -->
-    <style name="KeepassDXStyle.SnackBar" parent="Widget.Material3.Snackbar">
-        <item name="backgroundTint">@color/red</item>
+    <style name="CustodianStyle.SnackBar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">?attr/colorError</item>
     </style>
 
     <!-- Transparent -->
-    <style name="Theme.Transparent" parent="KeepassDXStyle.Night">
+    <style name="Theme.Transparent" parent="Theme.Custodian">
         <item name="android:windowAnimationStyle">@null</item>
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -550,11 +438,5 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:backgroundDimEnabled">false</item>
     </style>
-
-    <!-- Keyboard -->
-
-    <!-- Only to have a specific base to build a dynamic theme properly programmatically -->
-    <style name="KeepassDXStyle.Light.Dynamic" parent="KeepassDXStyle.Light" />
-    <style name="KeepassDXStyle.Night.Dynamic" parent="KeepassDXStyle.Night" />
 
 </resources>

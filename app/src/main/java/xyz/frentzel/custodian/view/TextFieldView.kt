@@ -56,7 +56,7 @@ open class TextFieldView @JvmOverloads constructor(
 
     protected val labelView = AppCompatTextView(context).apply {
         setTextAppearance(context,
-            R.style.KeepassDXStyle_TextAppearance_LabelTextStyle)
+            R.style.CustodianStyle_TextAppearance_LabelTextStyle)
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT
@@ -108,7 +108,7 @@ open class TextFieldView @JvmOverloads constructor(
     }
     protected val valueView = AppCompatTextView(context).apply {
         setTextAppearance(context,
-            R.style.KeepassDXStyle_TextAppearance_TextNode)
+            R.style.CustodianStyle_TextAppearance_TextNode)
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT).also {
@@ -121,7 +121,7 @@ open class TextFieldView @JvmOverloads constructor(
         setTextIsSelectable(true)
     }
     private var showButton = AppCompatImageButton(
-        ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0).apply {
+        ContextThemeWrapper(context, R.style.CustodianStyle_ImageButton_Simple), null, 0).apply {
         layoutParams = LayoutParams(
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT)
@@ -129,7 +129,7 @@ open class TextFieldView @JvmOverloads constructor(
         contentDescription = context.getString(R.string.menu_showpass)
     }
     private var copyButton = AppCompatImageButton(
-        ContextThemeWrapper(context, R.style.KeepassDXStyle_ImageButton_Simple), null, 0).apply {
+        ContextThemeWrapper(context, R.style.CustodianStyle_ImageButton_Simple), null, 0).apply {
         layoutParams = LayoutParams(
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT)

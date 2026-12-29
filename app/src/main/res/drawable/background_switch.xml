@@ -11,7 +11,7 @@
                         android:right="14dp"
                         android:top="4dp"
                         android:bottom="8dp"/>
-                    <solid android:color="@color/orange_lighter"/>
+                    <solid android:color="?attr/colorSecondary"/>
                 </shape>
             </item>
         </layer-list>
@@ -27,7 +27,7 @@
                         android:right="14dp"
                         android:top="4dp"
                         android:bottom="8dp"/>
-                    <solid android:color="@color/orange"/>
+                    <solid android:color="?attr/colorSecondary"/>
                 </shape>
             </item>
         </layer-list>

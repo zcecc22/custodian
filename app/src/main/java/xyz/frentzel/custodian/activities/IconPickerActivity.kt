@@ -49,7 +49,6 @@ import xyz.frentzel.custodian.database.element.icon.IconImage
 import xyz.frentzel.custodian.database.element.icon.IconImageCustom
 import xyz.frentzel.custodian.tasks.BinaryDatabaseManager
 import xyz.frentzel.custodian.utils.DocumentInfo.Companion.getDocumentInfo
-import xyz.frentzel.custodian.utils.UriUtil.openUrl
 import xyz.frentzel.custodian.utils.getParcelableCompat
 import xyz.frentzel.custodian.utils.getParcelableExtraCompat
 import xyz.frentzel.custodian.view.asError
@@ -269,9 +268,6 @@ class IconPickerActivity : DatabaseLockActivity() {
                 mIconsSelected.forEach { iconToRemove ->
                     removeCustomIcon(iconToRemove)
                 }
-            }
-            R.id.menu_external_icon -> {
-                this.openUrl(R.string.external_icon_url)
             }
         }
 

@@ -21,7 +21,6 @@ package xyz.frentzel.custodian.adapters
 
 import android.content.Context
 import android.content.res.TypedArray
-import android.graphics.Color
 import android.text.format.Formatter
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -33,6 +32,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SortedList
 import androidx.recyclerview.widget.SortedListAdapterCallback
 import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.google.android.material.color.MaterialColors
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.ImageViewerActivity
 import xyz.frentzel.custodian.database.element.binary.BinaryCache
@@ -150,7 +150,7 @@ class EntryAttachmentsItemsAdapter(val context: Context)
             }
         }
         holder.binaryFileBroken.apply {
-            setColorFilter(Color.RED)
+            setColorFilter(MaterialColors.getColor(this, R.attr.colorError))
             visibility = if (entryAttachmentState.attachment.binaryData.isCorrupted) {
                 View.VISIBLE
             } else {
@@ -159,7 +159,8 @@ class EntryAttachmentsItemsAdapter(val context: Context)
         }
         holder.binaryFileTitle.text = entryAttachmentState.attachment.name
         if (entryAttachmentState.attachment.binaryData.isCorrupted) {
-            holder.binaryFileTitle.setTextColor(Color.RED)
+            holder.binaryFileTitle.setTextColor(
+                MaterialColors.getColor(holder.binaryFileTitle, R.attr.colorError))
         } else {
             holder.binaryFileTitle.setTextColor(mTitleColor)
         }

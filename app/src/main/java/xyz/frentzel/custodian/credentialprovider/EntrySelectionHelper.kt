@@ -439,7 +439,7 @@ object EntrySelectionHelper {
     ): Icon? {
         try {
             database.iconDrawableFactory.getBitmapFromIcon(context,
-                this.icon, ContextCompat.getColor(context, R.color.green))?.let { bitmap ->
+                this.icon, ContextCompat.getColor(context, R.color.selenized_cyan))?.let { bitmap ->
                 return IconCompat.createWithBitmap(bitmap).toIcon(context)
             }
         } catch (e: Exception) {

@@ -44,8 +44,6 @@ class EntrySelectionLauncherActivity : DatabaseModeActivity() {
 
     private val entrySelectionViewModel: EntrySelectionViewModel by viewModels()
 
-    override fun applyCustomStyle(): Boolean = false
-
     override fun finishActivityIfReloadRequested(): Boolean = false
 
     override fun manageDatabaseInfo(): Boolean = false

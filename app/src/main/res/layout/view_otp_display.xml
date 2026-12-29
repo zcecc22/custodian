@@ -7,7 +7,7 @@
 
     <TextView
         android:id="@+id/otp_token"
-        style="@style/KeepassDXStyle.Info.Entry"
+        style="@style/CustodianStyle.Info.Entry"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:gravity="center_vertical"

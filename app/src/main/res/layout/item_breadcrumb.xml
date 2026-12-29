@@ -26,7 +26,7 @@
     android:layout_marginVertical="@dimen/margin_vertical_breadcrumb"
     android:minHeight="@dimen/min_height_breadcrumb"
     android:background="?android:attr/selectableItemBackground"
-    style="@style/KeepassDXStyle.Cardview.Surface.Small">
+    style="@style/CustodianStyle.Cardview.Surface.Small">
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -59,7 +59,7 @@
                 android:text="@string/root"
                 android:maxLines="2"
                 android:ellipsize="end"
-                style="@style/KeepassDXStyle.Title.Group"/>
+                style="@style/CustodianStyle.Title.Group"/>
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/group_tags_list_view"
                 android:layout_width="match_parent"

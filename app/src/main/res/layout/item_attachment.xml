@@ -55,7 +55,7 @@
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/item_attachment_title"
-            style="@style/KeepassDXStyle.TextAppearance.TextNode"
+            style="@style/CustodianStyle.TextAppearance.TextNode"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_toStartOf="@+id/item_attachment_size_container"
@@ -86,7 +86,7 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/item_attachment_compression"
-                style="@style/KeepassDXStyle.Text.Tiny"
+                style="@style/CustodianStyle.Text.Tiny"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:firstBaselineToTopHeight="0dp"
@@ -107,7 +107,7 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/item_attachment_delete_button"
-                style="@style/KeepassDXStyle.ImageButton.Simple"
+                style="@style/CustodianStyle.ImageButton.Simple"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -126,7 +126,7 @@
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/item_attachment_icon"
-                    style="@style/KeepassDXStyle.ImageButton.Simple"
+                    style="@style/CustodianStyle.ImageButton.Simple"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"

@@ -25,15 +25,13 @@ import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
-import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.dialogs.UnavailableFeatureDialogFragment
-import xyz.frentzel.custodian.activities.stylish.Stylish
 import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
 import xyz.frentzel.custodian.biometric.DeviceUnlockManager
-import xyz.frentzel.custodian.credentialprovider.autofill.KeeAutofillService.Companion.showAutofillDeviceSettings
+import xyz.frentzel.custodian.credentialprovider.autofill.CustodianAutofillService.Companion.showAutofillDeviceSettings
 import xyz.frentzel.custodian.credentialprovider.autofill.isCredentialProviderActivated
 import xyz.frentzel.custodian.settings.preferencedialogfragment.AutofillBlocklistAppIdPreferenceDialogFragmentCompat
 import xyz.frentzel.custodian.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
@@ -322,30 +320,11 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
 
     private fun onCreateAppearancePreferences(rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences_appearance, rootKey)
-
-        activity?.let { activity ->
-            findPreference<ListPreference>(getString(R.string.setting_style_key))?.setOnPreferenceChangeListener { _, newValue ->
-                Stylish.assignStyle(activity, newValue as String)
-                // Relaunch the current activity to redraw theme
-                (activity as? SettingsActivity?)?.reloadActivity()
-                true
-            }
-
-            findPreference<ListPreference>(getString(R.string.setting_style_brightness_key))?.setOnPreferenceChangeListener { _, _ ->
-                (activity as? SettingsActivity?)?.apply {
-                    reloadActivity()
-                }
-                true
-            }
-
-        }
     }
 
     override fun onPreferenceTreeClick(preference: Preference): Boolean {
         // To reload group when appearance settings are modified
         when (preference.key) {
-            getString(R.string.setting_style_key),
-            getString(R.string.setting_style_brightness_key),
             getString(R.string.hide_expired_entries_key),
             getString(R.string.hide_templates_key) -> {
                 DATABASE_PREFERENCE_CHANGED = true

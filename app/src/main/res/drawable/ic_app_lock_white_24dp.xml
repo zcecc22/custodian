@@ -8,7 +8,7 @@
       android:translateX="-12"
       android:translateY="-12">
     <path
-        android:fillColor="#ffffff"
+        android:fillColor="@color/icon"
         android:strokeWidth="1.99999297"
         android:pathData="M36,36 L36,40.2422 L67.7578,72 L72,72 L72,67.7578 L40.2422,36 Z" />
   </group>

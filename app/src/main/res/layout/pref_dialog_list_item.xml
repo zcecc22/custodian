@@ -24,12 +24,12 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center_vertical"
     android:minHeight="@dimen/selectable_min_height"
-    style="@style/KeepassDXStyle.Selectable.Item"
+    style="@style/CustodianStyle.Selectable.Item"
     android:layout_margin="8dp">
     <TextView
         android:id="@+id/pref_dialog_list_text"
         android:layout_margin="8dp"
-        style="@style/KeepassDXStyle.SubTitle.Entry"
+        style="@style/CustodianStyle.SubTitle.Entry"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 </LinearLayout>

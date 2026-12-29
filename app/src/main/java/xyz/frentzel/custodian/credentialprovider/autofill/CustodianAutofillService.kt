@@ -65,7 +65,7 @@ import xyz.frentzel.custodian.view.safetyImageBitmap
 import java.time.DateTimeException
 import java.time.Instant
 
-class KeeAutofillService : AutofillService() {
+class CustodianAutofillService : AutofillService() {
 
     private var mDatabaseTaskProvider: DatabaseTaskProvider? = null
     private var mDatabase: ContextualDatabase? = null
@@ -336,7 +336,7 @@ class KeeAutofillService : AutofillService() {
                                             setTitle(getString(R.string.autofill_sign_in_prompt))
                                             setStartIcon(
                                                 Icon.createWithResource(
-                                                    this@KeeAutofillService,
+                                                    this@CustodianAutofillService,
                                                     R.mipmap.ic_launcher_round
                                                 ).apply {
                                                     setTintBlendMode(BlendMode.DST)
@@ -481,7 +481,7 @@ class KeeAutofillService : AutofillService() {
     }
 
     companion object {
-        private val TAG = KeeAutofillService::class.java.name
+        private val TAG = CustodianAutofillService::class.java.name
 
         fun autofillAllowedFor(
             applicationId: String?,
@@ -528,7 +528,7 @@ class KeeAutofillService : AutofillService() {
             try {
                 startActivity(
                     Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
-                        data = "package:${KeeAutofillService::class.java.canonicalName}".toUri()
+                        data = "package:${CustodianAutofillService::class.java.canonicalName}".toUri()
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                 )

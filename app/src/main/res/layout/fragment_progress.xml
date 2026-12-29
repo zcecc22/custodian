@@ -32,7 +32,7 @@
         android:layout_marginRight="32dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        style="@style/KeepassDXStyle.Title"/>
+        style="@style/CustodianStyle.Title"/>
 
     <TextView
         android:id="@+id/progress_dialog_message"
@@ -43,7 +43,7 @@
         android:layout_marginRight="32dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        style="@style/KeepassDXStyle.SubTitle"/>
+        style="@style/CustodianStyle.SubTitle"/>
 
     <TextView
         android:id="@+id/progress_dialog_warning"
@@ -54,7 +54,7 @@
         android:layout_marginRight="32dp"
         android:layout_marginStart="32dp"
         android:layout_marginEnd="32dp"
-        style="@style/KeepassDXStyle.Text"/>
+        style="@style/CustodianStyle.Text"/>
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress_dialog_bar"

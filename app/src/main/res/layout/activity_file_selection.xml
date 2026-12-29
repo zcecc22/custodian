@@ -43,7 +43,6 @@
             android:id="@+id/activity_file_selection_coordinator_layout"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:background="@drawable/background_repeat"
             android:backgroundTint="?android:attr/textColor"
             app:layout_constraintTop_toBottomOf="@+id/special_mode_view"
             app:layout_constraintBottom_toTopOf="@+id/file_selection_buttons_container">
@@ -75,12 +74,8 @@
                             android:layout_height="wrap_content"
                             android:textSize="32sp"
                             android:textStyle="bold"
-                            android:shadowColor="#AD000000"
-                            android:shadowDx="0"
-                            android:shadowDy="2"
-                            android:shadowRadius="2"
                             android:paddingTop="?attr/actionBarSize"
-                            android:textColor="?attr/colorPrimaryContainer"
+                            android:textColor="?attr/colorPrimary"
                             android:gravity="center"
                             android:text="@string/app_name"/>
                     </LinearLayout>
@@ -130,7 +125,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 android:focusable="true"
-                style="@style/KeepassDXStyle.Button.Secondary"
+                style="@style/CustodianStyle.Button.Secondary"
                 android:text="@string/create_keepass_file"/>
 
             <Button
@@ -146,7 +141,7 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"
                 android:focusable="true"
-                style="@style/KeepassDXStyle.Button.Primary"/>
+                style="@style/CustodianStyle.Button.Primary"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <include layout="@layout/view_screenshot_mode_banner" />

@@ -17,7 +17,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/green"
+    android:background="@color/selenized_bg2"
     android:minHeight="24dp"
     android:orientation="horizontal">
     <ImageView
@@ -33,7 +33,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:textColor="@color/white"
+        android:textColor="@color/selenized_fg1"
         android:layout_gravity="center"
         android:layout_weight="1"
         android:paddingHorizontal="12dp" />

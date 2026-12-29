@@ -59,7 +59,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:src="@drawable/ic_content_delete_white_24dp"
         android:contentDescription="@string/menu_delete"
-        style="@style/KeepassDXStyle.ImageButton.Simple" />
+        style="@style/CustodianStyle.ImageButton.Simple" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/entry_custom_field_protection"

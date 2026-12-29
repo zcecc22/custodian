@@ -345,7 +345,7 @@ class NodesAdapter(
             assignBackgroundColor(holder.container)
             assignBackgroundColor(holder.otpDisplay)
             if (!isSelected) {
-                holder.text.setTextColor(mTextColor)
+                holder.text.setTextColor(mTextColorPrimary)
                 holder.subText?.setTextColor(mTextColorSecondary)
                 holder.otpDisplay?.setTokenTextColor(mTextColorSecondary)
                 holder.otpDisplay?.setProgressIndicatorColor(mColorSecondary)

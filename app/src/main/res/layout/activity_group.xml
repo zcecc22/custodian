@@ -58,7 +58,7 @@
                     android:maxLines="2"
                     android:ellipsize="end"
                     tools:text="Database"
-                    style="@style/KeepassDXStyle.Title.OnSurface" />
+                    style="@style/CustodianStyle.Title.OnSurface" />
             </com.google.android.material.appbar.MaterialToolbar>
 
             <FrameLayout

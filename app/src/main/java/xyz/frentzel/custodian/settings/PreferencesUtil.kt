@@ -27,7 +27,6 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import xyz.frentzel.custodian.BuildConfig
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.activities.stylish.Stylish
 import xyz.frentzel.custodian.biometric.DeviceUnlockManager
 import xyz.frentzel.custodian.database.element.SortNodeEnum
 import xyz.frentzel.custodian.database.search.SearchParameters
@@ -128,30 +127,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return ! prefs.getBoolean(context.getString(R.string.hide_templates_key),
             context.resources.getBoolean(R.bool.hide_templates_default))
-    }
-
-    fun getStyle(context: Context): String {
-        val defaultStyleString = Stylish.defaultStyle(context)
-        val styleString = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(context.getString(R.string.setting_style_key), defaultStyleString)
-            ?: defaultStyleString
-        // Return the system style
-        return Stylish.retrieveEquivalentSystemStyle(context, styleString)
-    }
-
-    fun setStyle(context: Context, styleString: String) {
-        // Store light style to show selection in array list
-        val tempThemeString = Stylish.retrieveEquivalentLightStyle(context, styleString)
-        PreferenceManager.getDefaultSharedPreferences(context).edit {
-            putString(context.getString(R.string.setting_style_key), tempThemeString)
-        }
-        Stylish.load(context)
-    }
-
-    fun getStyleBrightness(context: Context): String? {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(context.getString(R.string.setting_style_brightness_key),
-            context.getString(R.string.list_style_brightness_follow_system))
     }
 
     fun getDefaultPasswordLength(context: Context): Int {

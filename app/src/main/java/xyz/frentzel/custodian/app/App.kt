@@ -23,7 +23,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import android.app.Application
-import xyz.frentzel.custodian.activities.stylish.Stylish
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,7 +36,6 @@ class App : Application() {
 
         ProcessLifecycleOwner.get().lifecycle.addObserver(AppLifecycleObserver)
 
-        Stylish.load(this)
     }
 }
 

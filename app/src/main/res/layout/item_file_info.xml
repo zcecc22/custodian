@@ -38,7 +38,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/KeepassDXStyle.Cardview.SurfaceContainer.Small">
+            style="@style/CustodianStyle.Cardview.SurfaceContainer.Small">
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/file_container_basic_info"
                 android:orientation="horizontal"
@@ -60,7 +60,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toStartOf="@+id/default_file_button"
-                    style="@style/KeepassDXStyle.Text.Large.OnSurface"
+                    style="@style/CustodianStyle.Text.Large.OnSurface"
                     tools:text="DatabaseAlias" />
                 <androidx.appcompat.widget.AppCompatCheckBox
                     android:id="@+id/default_file_button"
@@ -84,14 +84,14 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     android:src="@drawable/ic_arrow_down_white_24dp"
                     android:contentDescription="@string/content_description_file_information"
-                    style="@style/KeepassDXStyle.ImageButton.OnSurface"/>
+                    style="@style/CustodianStyle.ImageButton.OnSurface"/>
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/KeepassDXStyle.Cardview.Surface"
+            style="@style/CustodianStyle.Cardview.Surface"
             android:layout_marginHorizontal="@dimen/card_view_margin_horizontal">
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/file_container_alias_register"
@@ -128,7 +128,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     android:src="@drawable/ic_save_white_24dp"
                     android:contentDescription="@string/content_description_file_information"
-                    style="@style/KeepassDXStyle.ImageButton.OnSurface"/>
+                    style="@style/CustodianStyle.ImageButton.OnSurface"/>
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
     </ViewSwitcher>
@@ -140,7 +140,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            style="@style/KeepassDXStyle.Cardview.SurfaceContainer.High"
+            style="@style/CustodianStyle.Cardview.SurfaceContainer.High"
             android:layout_marginHorizontal="@dimen/card_view_margin_horizontal">
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:orientation="vertical"
@@ -158,7 +158,7 @@
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:tint="?attr/colorOnSurface"
-                    style="@style/KeepassDXStyle.ImageButton.OnSurface"/>
+                    style="@style/CustodianStyle.ImageButton.OnSurface"/>
 
                 <LinearLayout
                     android:id="@+id/file_modification_container"
@@ -213,7 +213,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:tint="?attr/colorOnSurface"
-                    style="@style/KeepassDXStyle.ImageButton.OnSurface"/>
+                    style="@style/CustodianStyle.ImageButton.OnSurface"/>
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/file_path"

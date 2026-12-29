@@ -27,7 +27,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingRight="16dp"
-            style="@style/KeepassDXStyle.TextAppearance.TextNode"
+            style="@style/CustodianStyle.TextAppearance.TextNode"
             tools:text="2020-03-04 05:00" />
     </com.google.android.material.textfield.TextInputLayout>
     <com.google.android.material.materialswitch.MaterialSwitch

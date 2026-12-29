@@ -15,14 +15,12 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.IBinder
 import android.util.Log
-import android.util.TypedValue
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.activities.stylish.Stylish
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,12 +70,7 @@ abstract class NotificationServiceParam<T> : Service() {
             notificationManager?.createNotificationChannel(channel)
         }
 
-        // Get the color
-        setTheme(Stylish.getThemeId(this))
-        val typedValue = TypedValue()
-        val theme = theme
-        theme.resolveAttribute(R.attr.colorPrimary, typedValue, true)
-        colorNotificationAccent = typedValue.data
+        colorNotificationAccent = getColor(R.color.selenized_cyan)
     }
 
     protected fun buildNewNotification(): NotificationCompat.Builder {
@@ -209,7 +202,7 @@ abstract class NotificationServiceParam<T> : Service() {
 
     companion object {
         private const val CHANNEL_ID = "xyz.frentzel.custodian.notification.channel"
-        private const val CHANNEL_NAME = "KeePassDX notification"
+        private const val CHANNEL_NAME = "Custodian notification"
 
         fun checkNotificationsPermission(
             context: Context,

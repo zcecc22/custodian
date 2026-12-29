@@ -61,6 +61,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.credentialprovider.passkey.data.AndroidPrivilegedApp
@@ -132,8 +133,9 @@ fun TextView.customLink(listener: (View) -> Unit) {
 
 fun Snackbar.asError(): Snackbar {
     this.view.apply {
-        setBackgroundColor(Color.RED)
-        findViewById<TextView>(R.id.snackbar_text).setTextColor(Color.WHITE)
+        setBackgroundColor(MaterialColors.getColor(this, R.attr.colorError))
+        findViewById<TextView>(R.id.snackbar_text).setTextColor(
+            MaterialColors.getColor(this, R.attr.colorOnError))
     }
     return this
 }
@@ -262,12 +264,12 @@ fun Context.safetyImageDrawable(isSafe: Boolean, defaultBackground: Boolean = tr
     val drawableRes = safetyImageResource(isSafe)
     val colorRes = if (isSafe) {
         if (defaultBackground) {
-            R.color.green
+            R.color.selenized_green
         } else {
-            R.color.white
+            R.color.selenized_fg1
         }
     } else {
-        R.color.orange
+        R.color.selenized_yellow
     }
     ContextCompat.getDrawable(this, drawableRes)?.let { drawable ->
         val mutated = drawable.mutate()

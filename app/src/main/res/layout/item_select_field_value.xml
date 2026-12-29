@@ -31,6 +31,6 @@
         android:paddingLeft="@dimen/default_margin"
         android:paddingEnd="@dimen/default_margin"
         android:paddingRight="@dimen/default_margin"
-        style="@style/KeepassDXStyle.Title"
+        style="@style/CustodianStyle.Title"
         tools:text="Test" />
 </FrameLayout>

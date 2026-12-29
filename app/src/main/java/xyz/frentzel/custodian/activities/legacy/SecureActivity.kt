@@ -17,7 +17,7 @@
  *  along with KeePassDX.  If not, see <http://www.gnu.org/licenses/>.
  *
  */
-package xyz.frentzel.custodian.activities.stylish
+package xyz.frentzel.custodian.activities.legacy
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -28,24 +28,18 @@ import android.util.Log
 import android.view.View
 import android.view.View.GONE
 import android.view.View.VISIBLE
-import androidx.annotation.StyleRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.PreferenceManager
-import com.google.android.material.color.DynamicColors
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.settings.NestedAppSettingsFragment.Companion.DATABASE_PREFERENCE_CHANGED
 import xyz.frentzel.custodian.settings.PreferencesUtil
 import xyz.frentzel.custodian.utils.AppUtil
 
 /**
- * Stylish Hide Activity that apply a dynamic style and sets FLAG_SECURE to prevent screenshots / from
- * appearing in the recent app preview
+ * Sets FLAG_SECURE to prevent screenshots and to hide the content in the recent apps
  */
-abstract class StylishActivity : AppCompatActivity() {
+abstract class SecureActivity : AppCompatActivity() {
 
-    @StyleRes
-    private var themeId: Int = 0
-    private var customStyle = true
 
     /* (non-Javadoc) Workaround for HTC Linkify issues
      * @see android.app.Activity#startActivity(android.content.Intent)
@@ -63,7 +57,6 @@ abstract class StylishActivity : AppCompatActivity() {
         }
     }
 
-    open fun applyCustomStyle(): Boolean = true
 
     open fun finishActivityIfReloadRequested(): Boolean = false
 
@@ -90,17 +83,6 @@ abstract class StylishActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        customStyle = applyCustomStyle()
-        if (customStyle) {
-            // Preconfigured themes
-            this.themeId = Stylish.getThemeId(this)
-            setTheme(themeId)
-            if (Stylish.isDynamic(this)) {
-                // Material You theme
-                DynamicColors.applyToActivityIfAvailable(this)
-            }
-        }
-
         PreferenceManager.getDefaultSharedPreferences(this)
             .registerOnSharedPreferenceChangeListener(onScreenshotModePrefListener)
     }
@@ -118,10 +100,9 @@ abstract class StylishActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
 
-        if ((customStyle && Stylish.getThemeId(this) != this.themeId)
-            || DATABASE_PREFERENCE_CHANGED) {
+        if (DATABASE_PREFERENCE_CHANGED) {
             DATABASE_PREFERENCE_CHANGED = false
-            Log.d(this.javaClass.name, "Theme change detected, restarting activity")
+            Log.d(this.javaClass.name, "Preference change detected, restarting activity")
             if (reloadAllowed())
                 window.decorView.post { reloadActivity() }
         }

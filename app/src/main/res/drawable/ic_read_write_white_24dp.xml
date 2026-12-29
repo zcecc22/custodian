@@ -6,7 +6,7 @@
     android:viewportHeight="24">
     <group>
         <path
-            android:fillColor="#ffffff"
+            android:fillColor="@color/icon"
             android:strokeWidth="1.01553178"
             android:pathData="M 16.566406,5.0078125 C 15.782726,5.1133592 15.352352,5.8416456
 14.802734,6.3261719 14.631179,6.503043 14.326338,6.6788074 14.664062,6.8554688 L
