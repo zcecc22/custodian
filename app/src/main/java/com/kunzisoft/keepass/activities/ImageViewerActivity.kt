@@ -30,7 +30,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.appcompat.widget.Toolbar
-import com.igreenwood.loupe.Loupe
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.database.ContextualDatabase
@@ -66,36 +65,9 @@ class ImageViewerActivity : DatabaseLockActivity() {
         imageView = findViewById(R.id.image_viewer_image)
         progressView = findViewById(R.id.image_viewer_progress)
 
-        Loupe.create(imageView, imageContainerView!!) {
-            onViewTouchedListener = View.OnTouchListener { _, _ ->
-                // to reset timeout when Loupe image view touched
-                resetAppTimeout()
-                false
-            }
-            onViewTranslateListener = object : Loupe.OnViewTranslateListener {
-
-                override fun onStart(view: ImageView) {
-                    // called when the view starts moving
-                }
-
-                override fun onViewTranslate(view: ImageView, amount: Float) {
-                    // called whenever the view position changed
-                }
-
-                override fun onRestore(view: ImageView) {
-                    // called when the view drag gesture ended
-                }
-
-                override fun onDismiss(view: ImageView) {
-                    // called when the view drag gesture ended
-                    finish()
-                }
-            }
-        }
     }
 
-    // Null to manually manage events
-    override fun viewToInvalidateTimeout(): View? = null
+    override fun viewToInvalidateTimeout(): View? = imageContainerView
 
     override fun finishActivityIfReloadRequested(): Boolean = true
 
@@ -111,10 +83,10 @@ class ImageViewerActivity : DatabaseLockActivity() {
                 val size = attachment.binaryData.getSize()
                 supportActionBar?.subtitle = Formatter.formatFileSize(this, size)
 
-                // Approximately, to not OOM and allow a zoom
+                // The image is fitted to the screen, larger would only waste memory
                 val mImagePreviewMaxWidth = max(
-                    resources.displayMetrics.widthPixels * 2,
-                    resources.displayMetrics.heightPixels * 2
+                    resources.displayMetrics.widthPixels,
+                    resources.displayMetrics.heightPixels
                 )
 
                 BinaryDatabaseManager.loadBitmap(

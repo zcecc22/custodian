@@ -20,18 +20,8 @@
 package com.kunzisoft.keepass.view
 
 import android.content.Context
-import android.graphics.Color
-import android.text.SpannableString
-import android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-import android.text.style.ImageSpan
 import android.util.AttributeSet
-import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
-import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.password.PasswordEntropy
-import com.kunzisoft.keepass.password.PasswordGenerator
-import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.password.PasswordColors
 
 
 open class PasswordTextFieldView @JvmOverloads constructor(
@@ -40,75 +30,10 @@ open class PasswordTextFieldView @JvmOverloads constructor(
     defStyle: Int = 0
 ) : TextFieldView(context, attrs, defStyle) {
 
-    private var mPasswordEntropyCalculator: PasswordEntropy = PasswordEntropy {
-        valueView.text?.toString()?.let { firstPassword ->
-            getEntropyStrength(firstPassword)
-        }
-    }
-    private var isColorizedPasswordActivated = PreferencesUtil.colorizePassword(context)
-
-    protected var indicatorDrawable = ContextCompat.getDrawable(
-        context,
-        R.drawable.ic_shield_white_24dp
-    )?.apply {
-        val lineHeight = labelView.lineHeight
-        setBounds(0,0,lineHeight, lineHeight)
-        DrawableCompat.setTint(this, Color.TRANSPARENT)
-    }
-
-    override var label: String
-        get() {
-            return labelView.text.toString().removeSuffix(ICON_STRING_SPACES)
-        }
-        set(value) {
-            indicatorDrawable?.let { drawable ->
-                val spannableString = SpannableString("$value$ICON_STRING_SPACES")
-                val startPosition = spannableString.split(ICON_STRING)[0].length
-                val endPosition = startPosition + ICON_STRING.length
-                spannableString
-                    .setSpan(
-                        ImageSpan(drawable),
-                        startPosition,
-                        endPosition,
-                        SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                labelView.text = spannableString
-            } ?: kotlin.run {
-                labelView.text = value
-            }
-        }
-
-    override fun setLabel(@StringRes labelId: Int) {
-        label = resources.getString(labelId)
-    }
-
     override var value: CharArray
         get() = super.value
         set(value) {
-            if (isColorizedPasswordActivated) {
-                valueView.text = PasswordGenerator.getColorizedPassword(value)
-            } else {
-                valueView.setCharArray(value)
-            }
+            valueView.text = PasswordColors.getColorizedPassword(context, value)
             changeProtectedValueParameters()
         }
-
-    protected open fun getEntropyStrength(passwordText: String) {
-        mPasswordEntropyCalculator.getEntropyStrength(passwordText) { entropyStrength ->
-            labelView.apply {
-                post {
-                    val strengthColor = entropyStrength.strength.color
-                    indicatorDrawable?.let { drawable ->
-                        DrawableCompat.setTint(drawable, strengthColor)
-                    }
-                    invalidate()
-                }
-            }
-        }
-    }
-
-    companion object {
-        private const val ICON_STRING = "[icon]"
-        private const val ICON_STRING_SPACES = "  $ICON_STRING"
-    }
 }

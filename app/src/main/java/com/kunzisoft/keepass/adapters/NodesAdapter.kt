@@ -76,7 +76,6 @@ class NodesAdapter(
     private var mNumberChildrenTextDefaultDimension: Float = 0F
     private var mIconDefaultDimension: Float = 0F
 
-    private var mShowEntryColors: Boolean = true
     private var mShowUserNames: Boolean = true
     private var mShowNumberEntries: Boolean = true
     private var mShowTags: Boolean = false
@@ -155,7 +154,6 @@ class NodesAdapter(
             )
         )
 
-        this.mShowEntryColors = PreferencesUtil.showEntryColors(context)
         this.mShowUserNames = PreferencesUtil.showUsernamesListEntries(context)
         this.mShowNumberEntries = PreferencesUtil.showNumberEntries(context)
         this.mShowTags = PreferencesUtil.showTags(context)
@@ -192,8 +190,6 @@ class NodesAdapter(
             if (oldItem is SortedEntryInfo && newItem is SortedEntryInfo) {
                 typeContentTheSame = oldItem.getVisualTitle() == newItem.getVisualTitle()
                         && oldItem.username == newItem.username
-                        && oldItem.backgroundColor == newItem.backgroundColor
-                        && oldItem.foregroundColor == newItem.foregroundColor
                         && oldItem.otpModel == newItem.otpModel
                         && oldItem.containsAttachment() == newItem.containsAttachment()
             } else if (oldItem is SortedGroupInfo && newItem is SortedGroupInfo) {
@@ -357,7 +353,7 @@ class NodesAdapter(
         }
 
         // Assign icon colors
-        var iconColor = if (holder.container.isSelected)
+        val iconColor = if (holder.container.isSelected)
             mColorOnSecondary
         else when (node) {
             is GroupInfo -> mTextColor
@@ -393,30 +389,17 @@ class NodesAdapter(
                 if (node.passkey != null) View.VISIBLE else View.GONE
 
             // Assign colors
-            assignBackgroundColor(holder.container, node)
-            assignBackgroundColor(holder.otpDisplay, node)
-            val foregroundColor = if (mShowEntryColors) node.foregroundColor else null
+            assignBackgroundColor(holder.container)
+            assignBackgroundColor(holder.otpDisplay)
             if (!isSelected) {
-                if (foregroundColor != null) {
-                    holder.text.setTextColor(foregroundColor)
-                    holder.subText?.setTextColor(foregroundColor)
-                    holder.otpDisplay?.setTokenTextColor(foregroundColor)
-                    holder.otpDisplay?.setProgressIndicatorColor(foregroundColor)
-                    holder.attachmentIcon?.setColorFilter(foregroundColor)
-                    holder.passkeyIcon?.setColorFilter(foregroundColor)
-                    holder.meta.setTextColor(foregroundColor)
-                    holder.path?.setTextColor(foregroundColor)
-                    iconColor = foregroundColor
-                } else {
-                    holder.text.setTextColor(mTextColor)
-                    holder.subText?.setTextColor(mTextColorSecondary)
-                    holder.otpDisplay?.setTokenTextColor(mTextColorSecondary)
-                    holder.otpDisplay?.setProgressIndicatorColor(mColorSecondary)
-                    holder.attachmentIcon?.setColorFilter(mTextColorSecondary)
-                    holder.passkeyIcon?.setColorFilter(mTextColorSecondary)
-                    holder.meta.setTextColor(mTextColor)
-                    holder.path?.setTextColor(mTextColor)
-                }
+                holder.text.setTextColor(mTextColor)
+                holder.subText?.setTextColor(mTextColorSecondary)
+                holder.otpDisplay?.setTokenTextColor(mTextColorSecondary)
+                holder.otpDisplay?.setProgressIndicatorColor(mColorSecondary)
+                holder.attachmentIcon?.setColorFilter(mTextColorSecondary)
+                holder.passkeyIcon?.setColorFilter(mTextColorSecondary)
+                holder.meta.setTextColor(mTextColor)
+                holder.path?.setTextColor(mTextColor)
             } else {
                 holder.text.setTextColor(mColorOnSecondary)
                 holder.subText?.setTextColor(mColorOnSecondary)
@@ -462,14 +445,13 @@ class NodesAdapter(
         }
     }
 
-    private fun assignBackgroundColor(view: View?, entry: EntryInfo) {
+    private fun assignBackgroundColor(view: View?) {
         view?.let {
             ViewCompat.setBackgroundTintList(
                 view,
                 ColorStateList.valueOf(
                     if (!view.isSelected) {
-                        (if (mShowEntryColors) entry.backgroundColor else null)
-                            ?: mColorSurfaceContainer
+                        mColorSurfaceContainer
                     } else {
                         mColorSecondary
                     }

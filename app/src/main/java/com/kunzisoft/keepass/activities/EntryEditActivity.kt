@@ -45,7 +45,6 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker.Builder
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.activities.dialogs.ColorPickerDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.DiscardChangesDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.EntryCustomFieldDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.FileTooBigDialogFragment
@@ -103,7 +102,6 @@ import com.kunzisoft.keepass.view.showError
 import com.kunzisoft.keepass.view.updateButtonPaddingEnd
 import com.kunzisoft.keepass.view.updateButtonPaddingStart
 import com.kunzisoft.keepass.viewmodels.AttachmentsViewModel
-import com.kunzisoft.keepass.viewmodels.ColorPickerViewModel
 import com.kunzisoft.keepass.viewmodels.EntryEditViewModel
 import com.kunzisoft.keepass.viewmodels.NodeEditViewModel
 import com.kunzisoft.keepass.viewmodels.UserVerificationViewModel
@@ -127,7 +125,6 @@ class EntryEditActivity : DatabaseLockActivity() {
     private val mAttachmentsViewModel: AttachmentsViewModel by viewModels()
     private var mTemplatesSelectorAdapter: TemplatesSelectorAdapter? = null
 
-    private val mColorPickerViewModel: ColorPickerViewModel by viewModels()
     private val mUserVerificationViewModel: UserVerificationViewModel by viewModels()
 
     // To manage attachments
@@ -360,10 +357,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                                 )
                             }
                             is NodeEditViewModel.NodeEditEvent.OnIconSelected -> {}
-                            is NodeEditViewModel.NodeEditEvent.RequestColorSelection -> {
-                                ColorPickerDialogFragment.newInstance(event.color)
-                                    .show(supportFragmentManager, "ColorPickerFragment")
-                            }
                             is NodeEditViewModel.NodeEditEvent.RequestDateTimeSelection -> {
                                 if (event.dateInstant.type == DateInstant.Type.TIME) {
                                     // Launch the time picker
@@ -385,11 +378,6 @@ class EntryEditActivity : DatabaseLockActivity() {
                             }
                             else -> {}
                         }
-                    }
-                }
-                launch {
-                    mColorPickerViewModel.colorPicked.collect { color ->
-                        mEntryEditViewModel.selectColor(color)
                     }
                 }
                 launch {

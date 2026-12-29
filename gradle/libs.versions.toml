@@ -14,15 +14,12 @@ room = "2.8.5"
 preference-ktx = "1.2.0"
 cardview = "1.0.0"
 constraintlayout = "2.1.4"
-viewpager2 = "1.1.0-beta02"
 documentfile = "1.0.1"
 biometric = "1.1.0"
 media = "1.6.0"
 fragment-ktx = "1.6.0"
 tokenautocomplete = "4.0.0-beta05"
 autofill = "1.1.0"
-chroma = "2.6"
-nbvcxz = "1.5.1"
 credentials = "1.2.2"
 bouncycastle = "1.87"
 junit = "4.13.2"
@@ -35,7 +32,6 @@ androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version
 androidx-preference-ktx = { group = "androidx.preference", name = "preference-ktx", version.ref = "preference-ktx" }
 androidx-cardview = { group = "androidx.cardview", name = "cardview", version.ref = "cardview" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
-androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
 androidx-documentfile = { group = "androidx.documentfile", name = "documentfile", version.ref = "documentfile" }
 androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
 androidx-media = { group = "androidx.media", name = "media", version.ref = "media" }
@@ -49,9 +45,7 @@ androidx-room-runtime = { group = "androidx.room", name = "room-runtime", versio
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 androidx-autofill = { group = "androidx.autofill", name = "autofill", version.ref = "autofill" }
 joda-time = { group = "joda-time", name = "joda-time", version.ref = "joda-time" }
-chroma = { group = "com.github.Kunzisoft", name = "AndroidClearChroma", version.ref = "chroma" }
 commons-io = { group = "commons-io", name = "commons-io", version.ref = "commons-io" }
-nbvcxz = { group = "me.gosimple", name = "nbvcxz", version.ref = "nbvcxz" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 bouncycastle-pkix = { group = "org.bouncycastle", name = "bcpkix-jdk18on", version.ref = "bouncycastle" }
 androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "android-test" }

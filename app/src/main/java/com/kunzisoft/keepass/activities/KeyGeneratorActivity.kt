@@ -17,7 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.activities.fragments.KeyGeneratorFragment
+import com.kunzisoft.keepass.activities.fragments.PasswordGeneratorFragment
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.view.updateButtonPaddingStart
@@ -60,12 +60,10 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
             keyGeneratorViewModel.validateKeyGenerated()
         }
 
-        supportFragmentManager.commit {
-            replace(R.id.key_generator_fragment, KeyGeneratorFragment.getInstance(
-                    // Default selection tab
-                    KeyGeneratorFragment.KeyGeneratorTab.PASSWORD
-                ), KEY_GENERATED_FRAGMENT_TAG
-            )
+        if (savedInstanceState == null) {
+            supportFragmentManager.commit {
+                replace(R.id.key_generator_fragment, PasswordGeneratorFragment())
+            }
         }
 
         lifecycleScope.launch {
@@ -124,7 +122,6 @@ class KeyGeneratorActivity : DatabaseLockActivity() {
 
     companion object {
         private const val KEY_GENERATED = "KEY_GENERATED"
-        private const val KEY_GENERATED_FRAGMENT_TAG = "KEY_GENERATED_FRAGMENT_TAG"
 
         fun registerForGeneratedKeyResult(
             activity: FragmentActivity,

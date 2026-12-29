@@ -12,14 +12,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 
 /**
- * Abstract ViewModel for node editing common properties (icon, color, date).
+ * Abstract ViewModel for node editing common properties (icon, date).
  */
 abstract class NodeEditViewModel : ViewModel() {
 
     private val _nodeEditEvents = MutableSharedFlow<NodeEditEvent>(replay = 0)
     val nodeEditEvents: SharedFlow<NodeEditEvent> = _nodeEditEvents.asSharedFlow()
 
-    private var mColorRequest: ColorRequest = ColorRequest.BACKGROUND
 
     fun requestIconSelection(oldIconImage: IconImage) {
         viewModelScope.launch {
@@ -30,29 +29,6 @@ abstract class NodeEditViewModel : ViewModel() {
     fun selectIcon(iconImage: IconImage) {
         viewModelScope.launch {
             _nodeEditEvents.emit(NodeEditEvent.OnIconSelected(iconImage))
-        }
-    }
-
-    fun requestBackgroundColorSelection(initialColor: Int?) {
-        mColorRequest = ColorRequest.BACKGROUND
-        viewModelScope.launch {
-            _nodeEditEvents.emit(NodeEditEvent.RequestColorSelection(initialColor))
-        }
-    }
-
-    fun requestForegroundColorSelection(initialColor: Int?) {
-        mColorRequest = ColorRequest.FOREGROUND
-        viewModelScope.launch {
-            _nodeEditEvents.emit(NodeEditEvent.RequestColorSelection(initialColor))
-        }
-    }
-
-    fun selectColor(color: Int?) {
-        viewModelScope.launch {
-            when (mColorRequest) {
-                ColorRequest.BACKGROUND -> _nodeEditEvents.emit(NodeEditEvent.OnBackgroundColorSelected(color))
-                ColorRequest.FOREGROUND -> _nodeEditEvents.emit(NodeEditEvent.OnForegroundColorSelected(color))
-            }
         }
     }
 
@@ -74,10 +50,6 @@ abstract class NodeEditViewModel : ViewModel() {
         }
     }
 
-    private enum class ColorRequest {
-        BACKGROUND, FOREGROUND
-    }
-
     sealed class NodeEditEvent {
         data class RequestIconSelection(
             val icon: IconImage,
@@ -85,18 +57,6 @@ abstract class NodeEditViewModel : ViewModel() {
 
         data class OnIconSelected(
             val icon: IconImage
-        ) : NodeEditEvent()
-
-        data class RequestColorSelection(
-            val color: Int?
-        ) : NodeEditEvent()
-
-        data class OnBackgroundColorSelected(
-            val color: Int?
-        ) : NodeEditEvent()
-
-        data class OnForegroundColorSelected(
-            val color: Int?
         ) : NodeEditEvent()
 
         data class RequestDateTimeSelection(

@@ -33,9 +33,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
 import androidx.appcompat.widget.Toolbar
 import androidx.coordinatorlayout.widget.CoordinatorLayout
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -47,6 +44,7 @@ import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.tabs.TabLayout
+import com.google.android.material.color.MaterialColors
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.createFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateFile
@@ -75,8 +73,6 @@ import com.kunzisoft.keepass.timeout.timeoutCopyToClipboard
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import com.kunzisoft.keepass.view.WindowInsetPosition
 import com.kunzisoft.keepass.view.applyWindowInsets
-import com.kunzisoft.keepass.view.changeControlColor
-import com.kunzisoft.keepass.view.changeTitleColor
 import com.kunzisoft.keepass.view.hideByFading
 import com.kunzisoft.keepass.view.setTransparentNavigationBar
 import com.kunzisoft.keepass.view.showByFading
@@ -177,20 +173,6 @@ class EntryActivity : DatabaseLockActivity() {
         collapsingToolbarLayout?.title = " "
         toolbar?.title = " "
 
-        // Set the theme to retrieve the toolbar color
-        theme.obtainStyledAttributes(intArrayOf(R.attr.colorSecondary)).also { taColorSecondary ->
-            mEntryViewModel.colorSecondary = taColorSecondary.getColor(0, Color.BLACK)
-        }.recycle()
-        theme.obtainStyledAttributes(intArrayOf(R.attr.colorSurface)).also { taColorSurface ->
-            mEntryViewModel.colorSurface = taColorSurface.getColor(0, Color.BLACK)
-        }.recycle()
-        theme.obtainStyledAttributes(intArrayOf(R.attr.colorOnSurface)).also { taColorOnSurface ->
-            mEntryViewModel.colorOnSurface = taColorOnSurface.getColor(0, Color.BLACK)
-        }.recycle()
-        theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground)).also { taColorBackground ->
-            mEntryViewModel.colorBackground = taColorBackground.getColor(0, Color.BLACK)
-        }.recycle()
-
         // Init Tags adapter
         tagsAdapter = TagsAdapter(this)
         tagsListView?.apply {
@@ -252,24 +234,17 @@ class EntryActivity : DatabaseLockActivity() {
                         tagsListView?.visibility = if (tags.isEmpty()) View.GONE else View.VISIBLE
                         tagsAdapter?.setTags(tags)
                         // Icon
-                        titleIconView?.background?.colorFilter = BlendModeColorFilterCompat
-                            .createBlendModeColorFilterCompat(entryState.iconBackgroundColor, BlendModeCompat.SRC_IN)
                         entryInfo?.icon?.let { icon ->
+                            val colorSecondary = MaterialColors.getColor(
+                                this@EntryActivity, R.attr.colorSecondary, Color.WHITE)
                             titleIconView?.let { iconView ->
                                 mDatabase?.iconDrawableFactory?.assignDatabaseIcon(
                                     imageView = iconView,
                                     icon = icon,
-                                    tintColor = entryState.iconColor
+                                    tintColor = colorSecondary
                                 )
                             }
                         }
-                        // Toolbar customization
-                        val toolbarColor = entryState.toolbarColor
-                        val onToolbarColor = entryState.onToolbarColor
-                        collapsingToolbarLayout?.setBackgroundColor(toolbarColor)
-                        collapsingToolbarLayout?.contentScrim = (toolbarColor).toDrawable()
-                        toolbar?.changeControlColor(onToolbarColor)
-                        collapsingToolbarLayout?.changeTitleColor(onToolbarColor)
                         // Manage FAB visibility
                         editFab?.visibility = if (!entryState.isReadOnly
                             && entryState.showFloatingActionButton) View.VISIBLE else View.GONE
@@ -495,7 +470,6 @@ class EntryActivity : DatabaseLockActivity() {
             || mSpecialMode != SpecialMode.DEFAULT) {
             menu?.findItem(R.id.menu_reload_database)?.isVisible = false
         }
-        mEntryViewModel.applyToolbarColors()
         return super.onPrepareOptionsMenu(menu)
     }
 

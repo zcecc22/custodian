@@ -49,7 +49,6 @@
     <string name="content_description_repeat_toggle_password_visibility">Repeat toggle password visibility</string>
     <string name="content_description_entry_icon">Entry icon</string>
     <string name="content_description_database_color">Database color</string>
-    <string name="content_description_entry_background_color">Entry background color</string>
     <string name="content_description_nav_header">Navigation header</string>
     <string name="navigation_drawer_open">Navigation drawer open</string>
     <string name="navigation_drawer_close">Navigation drawer close</string>
@@ -190,15 +189,12 @@
     <string name="hint_icon_name">Icon name</string>
     <string name="hint_pass">Password</string>
     <string name="password">Password</string>
-    <string name="passphrase">Passphrase</string>
     <string name="invalid_credentials">Unable to decrypt the file data with the credentials.</string>
     <string name="invalid_algorithm">Wrong algorithm.</string>
     <string name="invalid_db_same_uuid">%1$s with the same UUID %2$s already exists.</string>
     <string name="invalid_db_sig">Could not recognize the database format.</string>
     <string name="invalid_db_hmac">Database signature verification failed. This may be caused by file corruption or external app modification.</string>
     <string name="nodes">Nodes</string>
-    <string name="colorize_password_title">Colorize passwords</string>
-    <string name="colorize_password_summary">Colorize password characters by type</string>
     <string name="list_entries_show_username_title">Show usernames</string>
     <string name="list_entries_show_username_summary">Displays usernames in entry lists</string>
     <string name="list_groups_show_number_entries_title">Show number of entries</string>
@@ -454,7 +450,6 @@
     <string name="database_name_title">Database name</string>
     <string name="database_description_title">Database description</string>
     <string name="database_default_username_title">Default username</string>
-    <string name="database_custom_color_title">Custom database color</string>
     <string name="database_version_title">Database version</string>
     <string name="text_appearance">Text</string>
     <string name="application_appearance">Interface</string>
@@ -507,24 +502,11 @@
     <string name="unit_kibibyte">KiB</string>
     <string name="unit_mebibyte">MiB</string>
     <string name="unit_gibibyte">GiB</string>
-    <string name="entropy">Entropy: %1$s bit</string>
-    <string name="entropy_high">Entropy: High</string>
-    <string name="entropy_calculate">Entropy: Calculate…</string>
     <string name="at_least_one_char">At least one character from each</string>
     <string name="exclude_ambiguous_chars">Exclude ambiguous characters</string>
     <string name="consider_chars_filter">Consider characters</string>
-    <string name="word_separator">Separator</string>
     <string name="ignore_chars_filter">Ignore characters</string>
-    <string name="lower_case">lower case</string>
-    <string name="upper_case">UPPER CASE</string>
-    <string name="title_case">Title Case</string>
-    <string name="character_count">Character count: %1$d</string>
     <string name="screenshot_mode_banner_text">Screenshot mode</string>
-    <string-array name="word_case_array">
-        <item>@string/lower_case</item>
-        <item>@string/upper_case</item>
-        <item>@string/title_case</item>
-    </string-array>
     <string-array name="list_size_options">
         <item>Small</item>
         <item>Medium</item>
@@ -563,8 +545,6 @@
     </string-array>
     <string name="icon_section_standard">Standard</string>
     <string name="icon_section_custom">Custom</string>
-    <string name="show_entry_colors_title">Entry colors</string>
-    <string name="show_entry_colors_summary">Displays foreground and background colors for an entry</string>
     <string name="hide_expired_entries_title">Hide expired entries</string>
     <string name="hide_expired_entries_summary">Expired entries are not shown</string>
     <string name="hide_templates_title">Hide templates</string>
@@ -595,4 +575,5 @@
     <string name="user_verification_database_credential">Enter the first four characters of your database password</string>
     <string name="first_chars">First chars</string>
     <string name="check">Check</string>
+    <string name="password_strength_bits">%1$d bits</string>
 </resources>

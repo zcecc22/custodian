@@ -22,7 +22,6 @@ import android.app.Activity
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.PorterDuff
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -139,7 +138,6 @@ class GroupActivity : DatabaseLockActivity() {
     private var lockView: View? = null
     private var toolbar: Toolbar? = null
     private var databaseModifiedView: ImageView? = null
-    private var databaseColorView: ImageView? = null
     private var databaseNameView: TextView? = null
     private var toolbarAction: ToolbarAction? = null
     private var numberChildrenView: TextView? = null
@@ -296,7 +294,6 @@ class GroupActivity : DatabaseLockActivity() {
         addNodeButtonView = findViewById(R.id.add_node_button)
         toolbar = findViewById(R.id.toolbar)
         databaseModifiedView = findViewById(R.id.database_modified)
-        databaseColorView = findViewById(R.id.database_color)
         databaseNameView = findViewById(R.id.database_name)
         breadcrumbListView = findViewById(R.id.breadcrumb_list)
         searchView = findViewById(R.id.search_content_view)
@@ -424,18 +421,6 @@ class GroupActivity : DatabaseLockActivity() {
                             val databaseIsModified = metadata.isModified
                             databaseNavView?.setDatabaseModifiedSinceLastLoading(databaseIsModified)
                             databaseModifiedView?.isVisible = databaseIsModified
-
-                            val databaseColor = metadata.color
-                            databaseNavView?.setDatabaseColor(databaseColor)
-                            if (databaseColor != null) {
-                                databaseColorView?.visibility = View.VISIBLE
-                                databaseColorView?.setColorFilter(
-                                    databaseColor,
-                                    PorterDuff.Mode.SRC_IN
-                                )
-                            } else {
-                                databaseColorView?.visibility = View.GONE
-                            }
                         }
                     }
                 }
@@ -644,12 +629,6 @@ class GroupActivity : DatabaseLockActivity() {
                                     previousIcon = event.icon,
                                     resultLauncher = mIconSelectionActivityResultLauncher
                                 )
-                            }
-                            is NodeEditViewModel.NodeEditEvent.OnBackgroundColorSelected -> {
-                                // TODO Group background color
-                            }
-                            is NodeEditViewModel.NodeEditEvent.OnForegroundColorSelected -> {
-                                // TODO Group foreground color
                             }
                             is NodeEditViewModel.NodeEditEvent.RequestDateTimeSelection -> {
                                 if (event.dateInstant.type == DateInstant.Type.TIME) {

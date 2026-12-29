@@ -161,14 +161,10 @@
 
     <string name="setting_style_key" translatable="false">setting_style_key</string>
     <string name="setting_style_brightness_key" translatable="false">setting_style_brightness_key</string>
-    <string name="show_entry_colors_key" translatable="false">show_entry_colors_key</string>
-    <bool name="show_entry_colors_default" translatable="false">true</bool>
     <string name="hide_expired_entries_key" translatable="false">hide_expired_entries_key</string>
     <bool name="hide_expired_entries_default" translatable="false">false</bool>
     <string name="hide_templates_key" translatable="false">hide_templates_key</string>
     <bool name="hide_templates_default" translatable="false">true</bool>
-    <string name="colorize_password_key" translatable="false">colorize_password_key</string>
-    <bool name="colorize_password_default" translatable="false">true</bool>
     <string name="list_entries_show_username_key" translatable="false">list_entries_show_username_key</string>
     <bool name="list_entries_show_username_default" translatable="false">true</bool>
     <string name="list_groups_show_number_entries_key" translatable="false">list_groups_show_number_entries_key</string>
@@ -195,13 +191,6 @@
     <string name="password_generator_consider_chars_default" translatable="false" />
     <string name="password_generator_ignore_chars_key" translatable="false">password_generator_ignore_chars_key</string>
     <string name="password_generator_ignore_chars_default" translatable="false" />
-    <string name="passphrase_generator_word_count_key" translatable="false">passphrase_generator_word_count_key</string>
-    <integer name="passphrase_generator_word_count_min" translatable="false">1</integer>
-    <integer name="passphrase_generator_word_count_default" translatable="false">8</integer>
-    <integer name="passphrase_generator_word_count_max" translatable="false">20</integer>
-    <string name="passphrase_generator_word_case_key" translatable="false">passphrase_generator_word_case_key</string>
-    <string name="passphrase_generator_separator_key" translatable="false">passphrase_generator_separator_key</string>
-    <string name="passphrase_generator_separator_default" translatable="false" />
 
     <!-- Search settings -->
     <string name="search_option_case_sensitive_key" translatable="false">search_option_case_sensitive_key</string>

@@ -28,6 +28,7 @@ import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -47,6 +48,7 @@ import kotlinx.coroutines.launch
 class PasswordGeneratorFragment : DatabaseFragment() {
 
     private lateinit var passwordEditView: PasswordEditView
+    private lateinit var passwordStrengthView: TextView
 
     private lateinit var sliderLength: Slider
     private lateinit var lengthEditView: EditText
@@ -80,6 +82,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         passwordEditView = view.findViewById(R.id.password_view)
+        passwordStrengthView = view.findViewById(R.id.password_strength)
         val passwordCopyView: ImageView? = view.findViewById(R.id.password_copy_button)
 
         sliderLength = view.findViewById(R.id.slider_length)
@@ -201,12 +204,12 @@ class PasswordGeneratorFragment : DatabaseFragment() {
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    mKeyGeneratorViewModel.passwordGeneratedValidated.collect {
+                    mKeyGeneratorViewModel.keyGeneratedValidated.collect {
                         mKeyGeneratorViewModel.setKeyGenerated(passwordEditView.passwordCharArray)
                     }
                 }
                 launch {
-                    mKeyGeneratorViewModel.requirePasswordGeneration.collect {
+                    mKeyGeneratorViewModel.requireKeyGeneration.collect {
                         generatePassword()
                     }
                 }
@@ -303,7 +306,7 @@ class PasswordGeneratorFragment : DatabaseFragment() {
 
     private fun generatePassword() {
         try {
-            val password = PasswordGenerator(resources).generatePassword(
+            val generated = PasswordGenerator(resources).generatePassword(
                 length = getPasswordLength(),
                 upperCase = uppercaseCompound.isChecked,
                 lowerCase = lowercaseCompound.isChecked,
@@ -319,8 +322,10 @@ class PasswordGeneratorFragment : DatabaseFragment() {
                 atLeastOneFromEach = atLeastOneCompound.isChecked,
                 excludeAmbiguousChar = excludeAmbiguousCompound.isChecked
             )
-            passwordEditView.passwordCharArray = password
-            password.clear()
+            passwordEditView.passwordCharArray = generated.password
+            generated.password.clear()
+            passwordStrengthView.text =
+                getString(R.string.password_strength_bits, generated.strengthInBits)
         } catch (e: Exception) {
             Log.e(TAG, "Unable to generate a password", e)
         }

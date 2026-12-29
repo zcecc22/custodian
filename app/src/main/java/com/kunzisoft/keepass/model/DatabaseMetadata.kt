@@ -25,6 +25,5 @@ data class DatabaseMetadata(
     val name: String?,
     val path: String?,
     val version: String?,
-    val color: Int?,
     val isModified: Boolean
 )

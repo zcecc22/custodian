@@ -99,7 +99,6 @@ dependencies {
     implementation(libs.androidx.preference.ktx)
     implementation(libs.androidx.cardview)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.documentfile)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.media)
@@ -118,10 +117,8 @@ dependencies {
     // Utilities
     implementation(libs.androidx.autofill)
     implementation(libs.joda.time)
-    implementation(libs.chroma)
     implementation(libs.commons.io)
     // Credentials
-    implementation(libs.nbvcxz)
     implementation(libs.androidx.credentials)
     // Modules import
     implementation(project(":database"))

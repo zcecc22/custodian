@@ -20,9 +20,6 @@
 package com.kunzisoft.keepass.viewmodels
 
 import android.app.Application
-import android.graphics.Color
-import androidx.annotation.ColorInt
-import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.kunzisoft.keepass.database.ContextualDatabase
@@ -32,7 +29,6 @@ import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.FieldProtection
 import com.kunzisoft.keepass.otp.OtpElement
 import com.kunzisoft.keepass.otp.OtpType
-import com.kunzisoft.keepass.settings.PreferencesUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,20 +55,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         private set
     private var mEntryInfo: EntryInfo? = null
 
-    @ColorInt
-    var colorSecondary: Int = 0
-    @ColorInt
-    var colorSurface: Int = 0
-    @ColorInt
-    var colorOnSurface: Int = 0
-    @ColorInt
-    var colorBackground: Int = 0
-    @ColorInt
-    private var backgroundColor: Int? = null
-    @ColorInt
-    private var foregroundColor: Int? = null
-
-    private var showEntryColors: Boolean = false
 
     private val _entryUIState = MutableStateFlow(EntryViewState())
     val entryUIState: StateFlow<EntryViewState> = _entryUIState.asStateFlow()
@@ -85,11 +67,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
 
     private val _onFieldProtectionUpdated = MutableSharedFlow<FieldProtection>(replay = 0)
     val onFieldProtectionUpdated: SharedFlow<FieldProtection> = _onFieldProtectionUpdated.asSharedFlow()
-
-    init {
-        // Init preferences
-        showEntryColors = PreferencesUtil.showEntryColors(application)
-    }
 
     fun loadDatabase(database: ContextualDatabase?) {
         this.mDatabase = database
@@ -125,14 +102,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
                             withContext(Dispatchers.Main) {
                                 _entryEvents.emit(EntryEvent.EntryLoaded(entryInfo))
 
-                                // Assign colors
-                                val background =
-                                    if (showEntryColors) entryInfo.backgroundColor else null
-                                val foreground =
-                                    if (showEntryColors) entryInfo.foregroundColor else null
-                                backgroundColor = background
-                                foregroundColor = foreground
-
                                 // To show Entry UI
                                 _entryUIState.update {
                                     it.copy(
@@ -143,13 +112,7 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
                                         showHistoryView = isHistory,
                                         entryHistory = if (!isHistory)
                                             database.getHistoryEntryInfoFrom(mainEntryId) ?: listOf()
-                                        else listOf(),
-                                        toolbarColor = background ?: colorSurface,
-                                        onToolbarColor = foreground ?: colorOnSurface,
-                                        iconColor = foreground ?: colorSecondary,
-                                        iconBackgroundColor = background?.let { bg ->
-                                            ColorUtils.blendARGB(bg, Color.WHITE, 0.1f)
-                                        } ?: colorBackground
+                                        else listOf()
                                     )
                                 }
                             }
@@ -213,19 +176,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
     fun onSectionSelected(section: EntrySection) {
         viewModelScope.launch {
             _entryEvents.emit(EntryEvent.SectionSelected(section))
-        }
-    }
-
-    fun applyToolbarColors() {
-        _entryUIState.update {
-            it.copy(
-                toolbarColor = backgroundColor ?: colorSurface,
-                onToolbarColor = foregroundColor ?: colorOnSurface,
-                iconColor = foregroundColor ?: colorSecondary,
-                iconBackgroundColor = backgroundColor?.let { background ->
-                    ColorUtils.blendARGB(background, Color.WHITE, 0.1f)
-                } ?: colorBackground
-            )
         }
     }
 
@@ -299,10 +249,6 @@ class EntryViewModel(application: Application): AndroidViewModel(application) {
         val isReadOnly: Boolean = true,
         val showFloatingActionButton: Boolean = false,
         val showHistoryView: Boolean = false,
-        val toolbarColor: Int = 0,
-        val onToolbarColor: Int = 0,
-        val iconColor: Int = 0,
-        val iconBackgroundColor: Int = 0,
         val entryHistory: List<EntryInfo> = listOf(),
     )
 

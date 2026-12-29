@@ -39,7 +39,6 @@ class TemplatesSelectorAdapter(
             templateView = inflater
                 .cloneInContext(context)
                 .inflate(R.layout.item_template, parent, false)
-            holder.background = templateView?.findViewById(R.id.template_background)
             holder.icon = templateView?.findViewById(R.id.template_image)
             holder.name = templateView?.findViewById(R.id.template_name)
             templateView?.tag = holder
@@ -47,13 +46,11 @@ class TemplatesSelectorAdapter(
             holder = templateView.tag as TemplateSelectorViewHolder
         }
 
-        holder.background?.setBackgroundColor(template.backgroundColor ?: Color.TRANSPARENT)
-        val textColor = template.foregroundColor ?: mTextColor
         holder.icon?.let { icon ->
-            iconDrawableFactory?.assignDatabaseIcon(icon, template.icon, textColor)
+            iconDrawableFactory?.assignDatabaseIcon(icon, template.icon, mTextColor)
         }
         holder.name?.apply {
-            setTextColor(textColor)
+            setTextColor(mTextColor)
             text = TemplateField.getLocalizedName(context, template.title)
         }
 
@@ -73,7 +70,6 @@ class TemplatesSelectorAdapter(
     }
 
     inner class TemplateSelectorViewHolder {
-        var background: View? = null
         var icon: ImageView? = null
         var name: TextView? = null
     }

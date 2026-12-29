@@ -56,34 +56,6 @@ class KeyGeneratorViewModel : ViewModel() {
      */
     val requireKeyGeneration: SharedFlow<Unit> = _requireKeyGeneration.asSharedFlow()
 
-    private val _passwordGeneratedValidated = MutableSharedFlow<Unit>()
-
-    /**
-     * SharedFlow triggered when the generated password is validated.
-     */
-    val passwordGeneratedValidated: SharedFlow<Unit> = _passwordGeneratedValidated.asSharedFlow()
-
-    private val _requirePasswordGeneration = MutableSharedFlow<Unit>()
-
-    /**
-     * SharedFlow triggered when a password generation is required.
-     */
-    val requirePasswordGeneration: SharedFlow<Unit> = _requirePasswordGeneration.asSharedFlow()
-
-    private val _passphraseGeneratedValidated = MutableSharedFlow<Unit>()
-
-    /**
-     * SharedFlow triggered when the generated passphrase is validated.
-     */
-    val passphraseGeneratedValidated: SharedFlow<Unit> = _passphraseGeneratedValidated.asSharedFlow()
-
-    private val _requirePassphraseGeneration = MutableSharedFlow<Unit>()
-
-    /**
-     * SharedFlow triggered when a passphrase generation is required.
-     */
-    val requirePassphraseGeneration: SharedFlow<Unit> = _requirePassphraseGeneration.asSharedFlow()
-
     /**
      * Set the generated key.
      */
@@ -101,47 +73,11 @@ class KeyGeneratorViewModel : ViewModel() {
     }
 
     /**
-     * Validate the generated password.
-     */
-    fun validatePasswordGenerated() {
-        viewModelScope.launch {
-            _passwordGeneratedValidated.emit(Unit)
-        }
-    }
-
-    /**
-     * Validate the generated passphrase.
-     */
-    fun validatePassphraseGenerated() {
-        viewModelScope.launch {
-            _passphraseGeneratedValidated.emit(Unit)
-        }
-    }
-
-    /**
      * Require a key generation.
      */
     fun requireKeyGeneration() {
         viewModelScope.launch {
             _requireKeyGeneration.emit(Unit)
-        }
-    }
-
-    /**
-     * Require a password generation.
-     */
-    fun requirePasswordGeneration() {
-        viewModelScope.launch {
-            _requirePasswordGeneration.emit(Unit)
-        }
-    }
-
-    /**
-     * Require a passphrase generation.
-     */
-    fun requirePassphraseGeneration() {
-        viewModelScope.launch {
-            _requirePassphraseGeneration.emit(Unit)
         }
     }
 

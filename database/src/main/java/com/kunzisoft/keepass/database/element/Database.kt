@@ -54,8 +54,6 @@ import com.kunzisoft.keepass.database.file.output.DatabaseOutputKDBX
 import com.kunzisoft.keepass.database.merge.DatabaseKDBXMerger
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
 import com.kunzisoft.keepass.utils.SingletonHolder
-import com.kunzisoft.keepass.utils.StringUtil.toFormattedColorInt
-import com.kunzisoft.keepass.utils.StringUtil.toFormattedColorString
 import com.kunzisoft.keepass.utils.readAllBytes
 import com.kunzisoft.keepass.utils.readBytes4ToUInt
 import java.io.BufferedInputStream
@@ -234,22 +232,6 @@ open class Database {
             mDatabaseKDB?.defaultUserName = username
             mDatabaseKDBX?.defaultUserName = username
             notifyDefaultUserNameChange()
-        }
-
-    var customColor: Int?
-        get() {
-            var colorInt: Int? = null
-            mDatabaseKDBX?.color?.let {
-                try {
-                    colorInt = it.toFormattedColorInt()
-                } catch (_: Exception) {}
-            }
-            return mDatabaseKDB?.color ?: colorInt
-        }
-        set(value) {
-            mDatabaseKDB?.color = value
-            mDatabaseKDBX?.color = value?.toFormattedColorString() ?: ""
-            notifySettingsChange()
         }
 
     val allowOTP: Boolean

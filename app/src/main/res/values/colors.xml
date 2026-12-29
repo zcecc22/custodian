@@ -627,4 +627,10 @@
     <color name="purple_theme_night_inversePrimary">#2E006E</color>
     <color name="purple_theme_night_textPrimary">@color/purple_lighter</color>
 
+
+    <!-- Characters of a password, by type -->
+    <color name="password_digit">#fa5750</color>
+    <color name="password_special">#4695f7</color>
+    <color name="password_separator">#f275be</color>
+    <color name="password_extended">#75b938</color>
 </resources>

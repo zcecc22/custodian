@@ -124,9 +124,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                     DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_NAME_TASK -> {
                         mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(name = database.name)
                     }
-                    DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_COLOR_TASK -> {
-                        mDatabaseMetadata.value = mDatabaseMetadata.value?.copy(color = database.customColor)
-                    }
                 }
             }
         }
@@ -140,7 +137,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
                         name = it.name,
                         path = it.fileUri?.toString(),
                         version = it.version,
-                        color = it.customColor,
                         isModified = it.dataModifiedSinceLastLoading
                     )
                 }
@@ -398,18 +394,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         save: Boolean
     ) {
         mDatabaseTaskProvider.startDatabaseSaveDefaultUsername(
-            oldValue,
-            newValue,
-            save
-        )
-    }
-
-    fun saveColor(
-        oldValue: String,
-        newValue: String,
-        save: Boolean
-    ) {
-        mDatabaseTaskProvider.startDatabaseSaveColor(
             oldValue,
             newValue,
             save

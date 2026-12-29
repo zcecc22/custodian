@@ -3,8 +3,6 @@ package com.kunzisoft.keepass.view
 import android.content.Context
 import android.util.AttributeSet
 import androidx.annotation.IdRes
-import androidx.core.graphics.BlendModeColorFilterCompat
-import androidx.core.graphics.BlendModeCompat
 import androidx.core.view.isVisible
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.database.element.DateInstant
@@ -67,52 +65,6 @@ class TemplateEditView @JvmOverloads constructor(
     fun setIcon(iconImage: IconImage) {
         mEntryInfo?.icon = iconImage
         refreshIcon()
-    }
-
-    fun setOnBackgroundColorClickListener(onClickListener: OnClickListener) {
-        backgroundColorButton.setOnClickListener(onClickListener)
-    }
-
-    fun getBackgroundColor(): Int? {
-        return mEntryInfo?.backgroundColor
-    }
-
-    fun setBackgroundColor(color: Int?) {
-        applyBackgroundColor(color)
-        mEntryInfo?.backgroundColor = color
-    }
-
-    private fun applyBackgroundColor(color: Int?) {
-        if (color != null) {
-            backgroundColorView.background.colorFilter = BlendModeColorFilterCompat
-                .createBlendModeColorFilterCompat(color, BlendModeCompat.SRC_ATOP)
-            backgroundColorView.visibility = VISIBLE
-        } else {
-            backgroundColorView.visibility = GONE
-        }
-    }
-
-    fun setOnForegroundColorClickListener(onClickListener: OnClickListener) {
-        foregroundColorButton.setOnClickListener(onClickListener)
-    }
-
-    fun getForegroundColor(): Int? {
-        return mEntryInfo?.foregroundColor
-    }
-
-    fun setForegroundColor(color: Int?) {
-        applyForegroundColor(color)
-        mEntryInfo?.foregroundColor = color
-    }
-
-    private fun applyForegroundColor(color: Int?) {
-        if (color != null) {
-            foregroundColorView.background.colorFilter = BlendModeColorFilterCompat
-            .createBlendModeColorFilterCompat(color, BlendModeCompat.SRC_ATOP)
-            foregroundColorView.visibility = VISIBLE
-        } else {
-            foregroundColorView.visibility = GONE
-        }
     }
 
     override fun preProcessTemplate() {
@@ -275,8 +227,6 @@ class TemplateEditView @JvmOverloads constructor(
 
     override fun populateViewsWithEntryInfo(showEmptyFields: Boolean): List<ViewField> {
         refreshIcon()
-        applyBackgroundColor(mEntryInfo?.backgroundColor)
-        applyForegroundColor(mEntryInfo?.foregroundColor)
         return super.populateViewsWithEntryInfo(showEmptyFields)
     }
 

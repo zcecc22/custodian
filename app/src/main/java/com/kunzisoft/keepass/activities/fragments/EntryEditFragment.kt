@@ -130,12 +130,6 @@ class EntryEditFragment: DatabaseFragment() {
             setOnIconClickListener {
                 mEntryEditViewModel.requestIconSelection(templateView.getIcon())
             }
-            setOnBackgroundColorClickListener {
-                mEntryEditViewModel.requestBackgroundColorSelection(templateView.getBackgroundColor())
-            }
-            setOnForegroundColorClickListener {
-                mEntryEditViewModel.requestForegroundColorSelection(templateView.getForegroundColor())
-            }
             setOnChangeFieldProtectionClickListener { fieldProtection ->
                 mEntryEditViewModel.requestChangeFieldProtection(fieldProtection)
             }
@@ -266,14 +260,7 @@ class EntryEditFragment: DatabaseFragment() {
                             is NodeEditViewModel.NodeEditEvent.OnIconSelected -> {
                                 templateView.setIcon(event.icon)
                             }
-                            is NodeEditViewModel.NodeEditEvent.RequestColorSelection -> {}
                             is NodeEditViewModel.NodeEditEvent.RequestIconSelection -> {}
-                            is NodeEditViewModel.NodeEditEvent.OnBackgroundColorSelected -> {
-                                templateView.setBackgroundColor(event.color)
-                            }
-                            is NodeEditViewModel.NodeEditEvent.OnForegroundColorSelected -> {
-                                templateView.setForegroundColor(event.color)
-                            }
                             is NodeEditViewModel.NodeEditEvent.RequestDateTimeSelection -> {}
                             is NodeEditViewModel.NodeEditEvent.OnDateSelected -> {
                                 // Save the date

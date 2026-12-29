@@ -21,33 +21,24 @@ package com.kunzisoft.keepass.view
 
 import android.content.Context
 import android.text.Editable
-import android.text.Spannable
-import android.text.SpannableString
 import android.text.TextWatcher
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.TextView
 import com.kunzisoft.keepass.utils.copyToCharArray
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputLayout
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.password.PasswordEntropy
-import com.kunzisoft.keepass.password.PasswordGenerator
-import com.kunzisoft.keepass.settings.PreferencesUtil
+import com.kunzisoft.keepass.password.PasswordColors
 
 class PasswordEditView @JvmOverloads constructor(context: Context,
                                                  attrs: AttributeSet? = null,
                                                  defStyle: Int = 0)
     : FrameLayout(context, attrs, defStyle) {
 
-    private var mPasswordEntropyCalculator: PasswordEntropy? = null
 
     private val passwordInputLayout: TextInputLayout
     private val passwordText: EditText
-    private val passwordStrengthProgress: LinearProgressIndicator
-    private val passwordEntropy: TextView
 
     private var mViewHint: String = ""
     private var mMaxLines: Int = 3
@@ -77,19 +68,6 @@ class PasswordEditView @JvmOverloads constructor(context: Context,
         passwordText = findViewById(R.id.password_edit_text)
         passwordText.maxLines = mMaxLines
         passwordText.applyFontVisibility()
-        passwordStrengthProgress = findViewById(R.id.password_edit_strength_progress)
-        passwordStrengthProgress.apply {
-            setIndicatorColor(PasswordEntropy.Strength.RISKY.color)
-            progress = 0
-            max = 100
-        }
-        passwordEntropy = findViewById(R.id.password_edit_entropy)
-
-        mPasswordEntropyCalculator = PasswordEntropy {
-            passwordText.text?.toString()?.let { firstPassword ->
-                getEntropyStrength(firstPassword)
-            }
-        }
 
         mPasswordTextWatcher = object : TextWatcher {
             override fun beforeTextChanged(charSequence: CharSequence, i: Int, i1: Int, i2: Int) {
@@ -108,27 +86,10 @@ class PasswordEditView @JvmOverloads constructor(context: Context,
                 mPasswordTextWatchers.forEach {
                     it.afterTextChanged(editable)
                 }
-                getEntropyStrength(editable.toString())
-                PasswordGenerator.colorizedPassword(editable)
+                PasswordColors.apply(context, editable)
             }
         }
         passwordText.addTextChangedListener(mPasswordTextWatcher)
-    }
-
-    private fun getEntropyStrength(passwordText: String) {
-        mPasswordEntropyCalculator?.getEntropyStrength(passwordText) { entropyStrength ->
-            passwordStrengthProgress.apply {
-                post {
-                    setIndicatorColor(entropyStrength.strength.color)
-                    setProgressCompat(entropyStrength.estimationPercent, true)
-                }
-            }
-            passwordEntropy.apply {
-                post {
-                    text = PasswordEntropy.getStringEntropy(resources, entropyStrength.entropy)
-                }
-            }
-        }
     }
 
     fun addTextChangedListener(textWatcher: TextWatcher) {
@@ -139,13 +100,6 @@ class PasswordEditView @JvmOverloads constructor(context: Context,
         mPasswordTextWatchers.remove(textWatcher)
     }
 
-    private fun spannableValue(value: CharArray): Spannable {
-        return if (PreferencesUtil.colorizePassword(context))
-            PasswordGenerator.getColorizedPassword(value)
-        else
-            SpannableString(String(value))
-    }
-
     var passwordCharArray: CharArray?
         get() {
             return passwordText.text.copyToCharArray()
@@ -154,7 +108,7 @@ class PasswordEditView @JvmOverloads constructor(context: Context,
             if (value == null) {
                 passwordText.setText("")
             } else {
-                passwordText.setText(spannableValue(value))
+                passwordText.setText(PasswordColors.getColorizedPassword(context, value))
             }
         }
 

@@ -16,10 +16,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // The colour picker only; both go with it.
-        maven("https://jitpack.io") {
-            content { includeGroup("com.github.Kunzisoft") }
-        }
     }
 }
 

@@ -62,10 +62,6 @@ abstract class TemplateAbstractView<
     protected var mFontInVisibility: Boolean = PreferencesUtil.fieldFontIsInVisibility(context)
     protected var headerContainerView: ViewGroup
     protected var entryIconView: ImageView
-    protected var backgroundColorView: View
-    protected var foregroundColorView: View
-    protected var backgroundColorButton: ImageView
-    protected var foregroundColorButton: ImageView
     private var titleContainerView: ViewGroup
     protected var templateContainerView: ViewGroup
     private var customFieldsContainerView: SectionView
@@ -77,10 +73,6 @@ abstract class TemplateAbstractView<
 
         headerContainerView = findViewById(R.id.template_header_container)
         entryIconView = findViewById(R.id.template_icon_button)
-        backgroundColorView = findViewById(R.id.template_background_color)
-        foregroundColorView = findViewById(R.id.template_foreground_color)
-        backgroundColorButton = findViewById(R.id.template_background_color_button)
-        foregroundColorButton = findViewById(R.id.template_foreground_color_button)
         titleContainerView = findViewById(R.id.template_title_container)
         templateContainerView = findViewById(R.id.template_fields_container)
         // To fix card view margin below Marshmallow

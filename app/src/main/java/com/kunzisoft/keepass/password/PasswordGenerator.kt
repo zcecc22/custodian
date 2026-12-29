@@ -20,12 +20,8 @@
 package com.kunzisoft.keepass.password
 
 import android.content.res.Resources
-import android.graphics.Color
-import android.text.Editable
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
 import com.kunzisoft.keepass.R
+import java.math.BigInteger
 import java.security.SecureRandom
 import java.util.Random
 
@@ -47,7 +43,7 @@ class PasswordGenerator(private val resources: Resources) {
         ignoreChars: String,
         atLeastOneFromEach: Boolean,
         excludeAmbiguousChar: Boolean
-    ): CharArray {
+    ): GeneratedPassword {
         // Desired password length is 0 or less
         if (length <= 0) {
             throw IllegalArgumentException(resources.getString(R.string.error_wrong_length))
@@ -74,68 +70,43 @@ class PasswordGenerator(private val resources: Resources) {
             if (excludeAmbiguousChar)
                 this.ignoreChars += AMBIGUOUS_CHARS
             if (upperCase) {
-                addFilter(
-                    UPPERCASE_CHARS,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(UPPERCASE_CHARS, atLeastOneFromEach)
             }
             if (lowerCase) {
-                addFilter(
-                    LOWERCASE_CHARS,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(LOWERCASE_CHARS, atLeastOneFromEach)
             }
             if (digits) {
-                addFilter(
-                    DIGIT_CHARS,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(DIGIT_CHARS, atLeastOneFromEach)
             }
             if (minus) {
-                addFilter(
-                    MINUS_CHAR,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(MINUS_CHAR, atLeastOneFromEach)
             }
             if (underline) {
-                addFilter(
-                    UNDERLINE_CHAR,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(UNDERLINE_CHAR, atLeastOneFromEach)
             }
             if (space) {
-                addFilter(
-                    SPACE_CHAR,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(SPACE_CHAR, atLeastOneFromEach)
             }
             if (specials) {
-                addFilter(
-                    SPECIAL_CHARS,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(SPECIAL_CHARS, atLeastOneFromEach)
             }
             if (brackets) {
-                addFilter(
-                    BRACKET_CHARS,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(BRACKET_CHARS, atLeastOneFromEach)
             }
             if (extended) {
-                addFilter(
-                    extendedChars(),
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(extendedChars(), atLeastOneFromEach)
             }
             if (considerChars.isNotEmpty()) {
-                addFilter(
-                    considerChars,
-                    if (atLeastOneFromEach) 1 else 0
-                )
+                addFilter(considerChars, atLeastOneFromEach)
             }
         }
 
-        return generateRandomCharArray(SecureRandom(), passwordFilters)
+        // Read before the generation, which consumes the minimums
+        val strengthInBits = passwordFilters.strengthInBits()
+        return GeneratedPassword(
+            generateRandomCharArray(SecureRandom(), passwordFilters),
+            strengthInBits
+        )
     }
 
     private fun generateRandomCharArray(random: Random, passwordFilters: PasswordFilters): CharArray {
@@ -147,21 +118,16 @@ class PasswordGenerator(private val resources: Resources) {
 
         // Build the password.
         for (i in 0 until passwordFilters.length) {
-            var selectableChars: String = if (requiredCharactersLeft < passwordFilters.length - i) {
+            val selectableChars = if (requiredCharactersLeft < passwordFilters.length - i) {
                 // choose from any group at random
                 passwordFilters.getSelectableChars()
             } else {
                 // choose only from a group that we need to satisfy a minimum for.
                 passwordFilters.getSelectableCharsForNeed()
             }
-            passwordFilters.ignoreChars.forEach {
-                selectableChars = selectableChars.replace(it.toString(), "")
-            }
 
             // Now that the string is built, get the next random character.
-            val selectableCharsMaxIndex = selectableChars.length
-            val randomSelectableCharsIndex = if (selectableCharsMaxIndex > 0) random.nextInt(selectableCharsMaxIndex) else 0
-            val nextChar = selectableChars[randomSelectableCharsIndex]
+            val nextChar = selectableChars[random.nextInt(selectableChars.length)]
 
             // Put at random position
             val posIndex = random.nextInt(positions.size)
@@ -179,6 +145,11 @@ class PasswordGenerator(private val resources: Resources) {
         return randomCharArray
     }
 
+    /**
+     * @property strengthInBits The number of bits an attacker who knows the options has to guess
+     */
+    class GeneratedPassword(val password: CharArray, val strengthInBits: Int)
+
     private data class Filter(var chars: String,
                               var minCharsNeeded: Int)
 
@@ -187,8 +158,33 @@ class PasswordGenerator(private val resources: Resources) {
         var ignoreChars = ""
         val filters = mutableListOf<Filter>()
 
-        fun addFilter(chars: String, minCharsNeeded: Int) {
-            filters.add(Filter(chars, minCharsNeeded))
+        /**
+         * Each character belongs to one filter only, so all characters are equally likely
+         */
+        fun addFilter(chars: String, atLeastOne: Boolean) {
+            val newChars = chars.toSet()
+                .filterNot { char -> char in ignoreChars || filters.any { char in it.chars } }
+                .joinToString("")
+            if (newChars.isNotEmpty())
+                filters.add(Filter(newChars, if (atLeastOne) 1 else 0))
+        }
+
+        /**
+         * Binary logarithm, rounded down, of the number of passwords that these filters allow.
+         * Passwords without a character of a required filter are excluded (inclusion-exclusion).
+         * 0 if the password is too short to hold all the required characters.
+         */
+        fun strengthInBits(): Int {
+            val total = filters.sumOf { it.chars.length }
+            val required = filters.filter { it.minCharsNeeded > 0 }.map { it.chars.length }
+            if (length < required.size || total == 0) return 0
+            var count = BigInteger.ZERO
+            for (subset in 0 until (1 shl required.size)) {
+                val excluded = required.filterIndexed { index, _ -> subset shr index and 1 == 1 }
+                val term = (total - excluded.sum()).toBigInteger().pow(length)
+                count = if (excluded.size % 2 == 0) count + term else count - term
+            }
+            return maxOf(count.bitLength() - 1, 0)
         }
 
         fun getRequiredCharactersLeft(): Int {
@@ -226,16 +222,16 @@ class PasswordGenerator(private val resources: Resources) {
     companion object {
         private const val UPPERCASE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         private const val LOWERCASE_CHARS = "abcdefghijklmnopqrstuvwxyz"
-        private const val DIGIT_CHARS = "0123456789"
-        private const val MINUS_CHAR = "-"
-        private const val UNDERLINE_CHAR = "_"
+        internal const val DIGIT_CHARS = "0123456789"
+        internal const val MINUS_CHAR = "-"
+        internal const val UNDERLINE_CHAR = "_"
         private const val SPACE_CHAR = " "
-        private const val SPECIAL_CHARS = "&/,^@.#:%\\='$!?*`;+\"|~"
-        private const val BRACKET_CHARS = "[]{}()<>"
+        internal const val SPECIAL_CHARS = "&/,^@.#:%\\='$!?*`;+\"|~"
+        internal const val BRACKET_CHARS = "[]{}()<>"
         private const val AMBIGUOUS_CHARS = "iI|lLoO01"
 
         // From KeePassXC code https://github.com/keepassxreboot/keepassxc/pull/538
-        private fun extendedChars(): String {
+        internal fun extendedChars(): String {
             val charSet = StringBuilder()
             // [U+0080, U+009F] are C1 control characters,
             // U+00A0 is non-breaking space
@@ -254,63 +250,6 @@ class PasswordGenerator(private val resources: Resources) {
             }
             charSet.append('\u00FF')
             return charSet.toString()
-        }
-
-        fun colorizedPassword(editable: Editable?) {
-            editable.toString().forEachIndexed { index, char ->
-                colorFromChar(char)?.let { color ->
-                    editable?.setSpan(
-                        ForegroundColorSpan(color),
-                        index,
-                        index + 1,
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
-            }
-        }
-
-        fun getColorizedPassword(password: CharArray): Spannable {
-            val spannableStringBuilder = SpannableStringBuilder()
-            password.forEach { char ->
-                val color = colorFromChar(char)
-                val start = spannableStringBuilder.length
-                spannableStringBuilder.append(char)
-                if (color != null) {
-                    spannableStringBuilder.setSpan(
-                        ForegroundColorSpan(color),
-                        start,
-                        start + 1,
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                }
-            }
-            return spannableStringBuilder
-        }
-
-        private fun colorFromChar(char: Char): Int? {
-            return when {
-                DIGIT_CHARS.contains(char) -> {
-                    // RED
-                    Color.rgb(246, 79, 62)
-                }
-                SPECIAL_CHARS.contains(char) -> {
-                    // Blue
-                    Color.rgb(39, 166, 228)
-                }
-                MINUS_CHAR.contains(char)||
-                        UNDERLINE_CHAR.contains(char)||
-                        BRACKET_CHARS.contains(char) -> {
-                    // Purple
-                    Color.rgb(185, 38, 209)
-                }
-                extendedChars().contains(char) -> {
-                    // Green
-                    Color.rgb(44, 181, 50)
-                }
-                else -> {
-                    null
-                }
-            }
         }
     }
 }

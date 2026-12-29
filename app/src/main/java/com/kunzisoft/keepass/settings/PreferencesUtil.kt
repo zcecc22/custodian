@@ -31,7 +31,6 @@ import com.kunzisoft.keepass.activities.stylish.Stylish
 import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.database.element.SortNodeEnum
 import com.kunzisoft.keepass.database.search.SearchParameters
-import com.kunzisoft.keepass.password.PassphraseGenerator
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.timeout.TimeoutHelper.NEVER
 
@@ -119,12 +118,6 @@ object PreferencesUtil {
             context.resources.getBoolean(R.bool.subdomain_search_default))
     }
 
-    fun showEntryColors(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.show_entry_colors_key),
-            context.resources.getBoolean(R.bool.show_entry_colors_default))
-    }
-
     fun showExpiredEntries(context: Context): Boolean {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return ! prefs.getBoolean(context.getString(R.string.hide_expired_entries_key),
@@ -135,12 +128,6 @@ object PreferencesUtil {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         return ! prefs.getBoolean(context.getString(R.string.hide_templates_key),
             context.resources.getBoolean(R.bool.hide_templates_default))
-    }
-
-    fun colorizePassword(context: Context): Boolean {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getBoolean(context.getString(R.string.colorize_password_key),
-            context.resources.getBoolean(R.bool.colorize_password_default))
     }
 
     fun showUsernamesListEntries(context: Context): Boolean {
@@ -281,57 +268,6 @@ object PreferencesUtil {
             putString(
                 context.getString(R.string.password_generator_ignore_chars_key),
                 ignoreChars
-            )
-            apply()
-        }
-    }
-
-    fun getDefaultPassphraseWordCount(context: Context): Int {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getInt(context.getString(R.string.passphrase_generator_word_count_key),
-            context.resources.getInteger(R.integer.passphrase_generator_word_count_default))
-    }
-
-    fun setDefaultPassphraseWordCount(context: Context, passphraseWordCount: Int) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().apply {
-            putInt(
-                context.getString(R.string.passphrase_generator_word_count_key),
-                passphraseWordCount
-            )
-            apply()
-        }
-    }
-
-    fun getDefaultPassphraseWordCase(context: Context): PassphraseGenerator.WordCase {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return PassphraseGenerator.WordCase
-            .getByOrdinal(prefs.getInt(context
-                .getString(R.string.passphrase_generator_word_case_key),
-                0)
-            )
-    }
-
-    fun setDefaultPassphraseWordCase(context: Context, wordCase: PassphraseGenerator.WordCase) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().apply {
-            putInt(
-                context.getString(R.string.passphrase_generator_word_case_key),
-                wordCase.ordinal
-            )
-            apply()
-        }
-    }
-
-    fun getDefaultPassphraseSeparator(context: Context): String {
-        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return prefs.getString(context.getString(R.string.passphrase_generator_separator_key),
-            context.getString(R.string.passphrase_generator_separator_default)) ?: ""
-    }
-
-    fun setDefaultPassphraseSeparator(context: Context, separator: String) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().apply {
-            putString(
-                context.getString(R.string.passphrase_generator_separator_key),
-                separator
             )
             apply()
         }

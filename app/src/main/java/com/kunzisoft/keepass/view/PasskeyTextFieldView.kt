@@ -26,10 +26,8 @@ import android.view.ContextThemeWrapper
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.ViewCompat
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.password.PasswordEntropy
 
 
 class PasskeyTextFieldView @JvmOverloads constructor(
@@ -102,9 +100,6 @@ class PasskeyTextFieldView @JvmOverloads constructor(
     }
 
     private fun buildViews() {
-        indicatorDrawable?.let {
-            DrawableCompat.setTint(it, PasswordEntropy.Strength.VERY_UNGUESSABLE.color)
-        }
         passkeyImage.apply {
             id = passkeyImageId
             layoutParams = (layoutParams as LayoutParams?)?.also {
@@ -164,7 +159,4 @@ class PasskeyTextFieldView @JvmOverloads constructor(
             usernameView.text = value
         }
 
-    override fun getEntropyStrength(passwordText: String) {
-        // Do nothing
-    }
 }
