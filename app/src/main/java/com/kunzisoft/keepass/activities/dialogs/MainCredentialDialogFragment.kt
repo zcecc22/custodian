@@ -31,7 +31,7 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenF
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.setOpenFileClickListener
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.view.MainCredentialView
 import com.kunzisoft.keepass.viewmodels.MainCredentialDialogViewModel
@@ -63,7 +63,7 @@ class MainCredentialDialogFragment : DatabaseDialogFragment() {
             mainCredentialView = root.findViewById(R.id.main_credential_view)
             databaseUri?.let {
                 root.findViewById<TextView>(R.id.title_database)?.text =
-                    it.getDocumentFile(requireContext())?.name
+                    it.getDocumentInfo(requireContext())?.name
 
                 builder.setView(root)
                     // Add action buttons

@@ -36,7 +36,7 @@ import kotlinx.coroutines.withContext
 class FileDatabaseHistoryAction(private val applicationContext: Context) {
 
     private val databaseFileHistoryDao =
-            AppDatabase.getDatabase(applicationContext).fileDatabaseHistoryDao()
+            AppDatabase.getInstance(applicationContext).fileDatabaseHistoryDao
 
     fun getDatabaseFile(
         databaseUri: Uri,
@@ -164,13 +164,8 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
                             updated = System.currentTimeMillis(),
                         )
 
-                    // Update values if history element not yet in the database
                     try {
-                        if (fileDatabaseHistoryRetrieve == null) {
-                            databaseFileHistoryDao.add(fileDatabaseHistory)
-                        } else {
-                            databaseFileHistoryDao.update(fileDatabaseHistory)
-                        }
+                        databaseFileHistoryDao.addOrUpdate(fileDatabaseHistory)
                     } catch (e: Exception) {
                         Log.e(TAG, "Unable to add or update database history", e)
                     }

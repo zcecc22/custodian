@@ -46,7 +46,7 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenF
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.setOpenFileClickListener
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.element.binary.BinaryData.Companion.MAX_BINARY_BYTE
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.view.KeyFileSelectionView
@@ -83,7 +83,7 @@ class SetMainCredentialDialogFragment : DatabaseDialogFragment() {
     }
     private var openKeyFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         uri?.let { uri ->
-            uri.getDocumentFile(requireContext())?.length()?.let { lengthFile ->
+            uri.getDocumentInfo(requireContext())?.length?.let { lengthFile ->
                 keyFileSelectionView.error = null
                 keyFileCheckBox.isChecked = true
                 keyFileSelectionView.uri = uri

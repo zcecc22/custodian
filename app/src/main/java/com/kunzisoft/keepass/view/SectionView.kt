@@ -24,14 +24,14 @@ import android.util.AttributeSet
 import android.view.View
 import android.widget.LinearLayout
 import androidx.annotation.IdRes
-import androidx.cardview.widget.CardView
+import com.google.android.material.card.MaterialCardView
 import androidx.core.view.setPadding
 import com.kunzisoft.keepass.R
 
 class SectionView @JvmOverloads constructor(context: Context,
                                             attrs: AttributeSet? = null,
-                                            defStyle: Int = R.attr.cardViewStyle)
-    : CardView(context, attrs, defStyle) {
+                                            defStyle: Int = R.attr.materialCardViewStyle)
+    : MaterialCardView(context, attrs, defStyle) {
 
     private var containerSectionView = LinearLayout(context).apply {
         val padding = resources.getDimensionPixelSize(R.dimen.card_view_padding)

@@ -26,37 +26,11 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Log
 import android.widget.Toast
-import androidx.documentfile.provider.DocumentFile
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
-import java.io.File
 
 
 object UriUtil {
-
-    fun Uri.getDocumentFile(context: Context): DocumentFile? {
-        return try {
-            when {
-                this.withFileScheme() -> {
-                    this.path?.let {
-                        File(it).let { file ->
-                            return DocumentFile.fromFile(file)
-                        }
-                    }
-                }
-                this.withContentScheme() -> {
-                    DocumentFile.fromSingleUri(context, this)
-                }
-                else -> {
-                    Log.e("FileData", "Content scheme not known")
-                    null
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Unable to get document file", e)
-            null
-        }
-    }
 
     private fun persistUriPermission(contentResolver: ContentResolver?,
                                      uri: Uri,

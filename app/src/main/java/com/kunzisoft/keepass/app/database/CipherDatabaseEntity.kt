@@ -21,20 +21,10 @@ package com.kunzisoft.keepass.app.database
 
 import android.os.Parcel
 import android.os.Parcelable
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "cipher_database")
 data class CipherDatabaseEntity(
-        @PrimaryKey
-        @ColumnInfo(name = "database_uri")
         val databaseUri: String,
-
-        @ColumnInfo(name = "encrypted_value")
         var encryptedValue: String,
-
-        @ColumnInfo(name = "specs_parameters")
         var specParameters: String
 ): Parcelable {
 

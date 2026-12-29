@@ -1,11 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.parcelize)
-    alias(libs.plugins.ksp)
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // The release workflow passes -Pcustodian.versionName from the tag (v1.2.3 -> 1.2.3). versionCode is
@@ -97,27 +92,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.preference.ktx)
-    implementation(libs.androidx.cardview)
     implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.documentfile)
-    implementation(libs.androidx.biometric)
-    implementation(libs.androidx.media)
     // Lifecycle - ViewModel - Coroutines
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.service)
     implementation(libs.androidx.fragment.ktx)
     implementation(libs.google.material)
-    // Token auto complete
-    // From sources until https://github.com/splitwise/TokenAutoComplete/pull/422 fixed
-    implementation(libs.tokenautocomplete)
-    // Database
-    implementation(libs.androidx.room.runtime)
-    ksp(libs.androidx.room.compiler)
     // Utilities
     implementation(libs.androidx.autofill)
-    implementation(libs.joda.time)
-    implementation(libs.commons.io)
     // Credentials
     implementation(libs.androidx.credentials)
     // Modules import

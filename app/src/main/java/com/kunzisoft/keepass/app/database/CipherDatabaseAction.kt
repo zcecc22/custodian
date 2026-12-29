@@ -43,7 +43,7 @@ class CipherDatabaseAction(context: Context) {
 
     private val applicationContext = context.applicationContext
     private val cipherDatabaseDao =
-        AppDatabase.getDatabase(applicationContext).cipherDatabaseDao()
+        AppDatabase.getInstance(applicationContext).cipherDatabaseDao
 
     // Temp DAO to easily remove content if object no longer in memory
     private var useTempDao = PreferencesUtil.isTempDeviceUnlockEnable(applicationContext)
@@ -232,14 +232,7 @@ class CipherDatabaseAction(context: Context) {
             } else {
                 CoroutineScope(Dispatchers.Main).launch {
                     withContext(Dispatchers.IO) {
-                        val cipherDatabaseRetrieve =
-                            cipherDatabaseDao.getByDatabaseUri(cipherDatabaseEntity.databaseUri)
-                        // Update values if element not yet in the database
-                        if (cipherDatabaseRetrieve == null) {
-                            cipherDatabaseDao.add(cipherDatabaseEntity)
-                        } else {
-                            cipherDatabaseDao.update(cipherDatabaseEntity)
-                        }
+                        cipherDatabaseDao.addOrUpdate(cipherDatabaseEntity)
                     }
                     cipherDatabaseResultListener?.invoke() ?: run {
                         mDatabaseListeners.forEach { listener ->

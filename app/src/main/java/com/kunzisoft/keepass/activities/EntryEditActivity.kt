@@ -88,7 +88,7 @@ import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.AttachmentFileBinderManager
 import com.kunzisoft.keepass.timeout.TimeoutHelper
 import com.kunzisoft.keepass.utils.TimeUtil.datePickerToDataDate
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.clear
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import com.kunzisoft.keepass.view.ToolbarAction
@@ -131,9 +131,9 @@ class EntryEditActivity : DatabaseLockActivity() {
     private var mAttachmentFileBinderManager: AttachmentFileBinderManager = AttachmentFileBinderManager()
     private var openAttachmentResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
         uri?.let { attachmentToUploadUri ->
-            attachmentToUploadUri.getDocumentFile(this)?.also { documentFile ->
-                documentFile.name?.let { fileName ->
-                    if (documentFile.length() > MAX_WARNING_BINARY_FILE) {
+            attachmentToUploadUri.getDocumentInfo(this)?.also { documentInfo ->
+                documentInfo.name?.let { fileName ->
+                    if (documentInfo.length > MAX_WARNING_BINARY_FILE) {
                         FileTooBigDialogFragment.build(attachmentToUploadUri, fileName)
                             .show(supportFragmentManager, "fileTooBigFragment")
                     } else {

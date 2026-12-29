@@ -38,8 +38,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.joda.time)
-    implementation(libs.commons.io)
     implementation(libs.kotlinx.coroutines.core)
 
     api(project(":crypto"))

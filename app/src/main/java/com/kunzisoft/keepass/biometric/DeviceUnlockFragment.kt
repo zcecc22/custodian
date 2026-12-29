@@ -20,6 +20,8 @@
 package com.kunzisoft.keepass.biometric
 
 import android.content.Intent
+import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -29,8 +31,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricPrompt
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -45,7 +45,6 @@ import com.kunzisoft.keepass.viewmodels.DeviceUnlockPromptMode
 import com.kunzisoft.keepass.viewmodels.DeviceUnlockViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import java.util.concurrent.Executors
 
 class DeviceUnlockFragment: Fragment() {
 
@@ -53,25 +52,10 @@ class DeviceUnlockFragment: Fragment() {
 
     private val mDeviceUnlockViewModel: DeviceUnlockViewModel by activityViewModels()
 
-    private var mBiometricPrompt: BiometricPrompt? = null
+    private var mAuthenticationPrompt: AuthenticationPrompt? = null
 
     // Only to fix multiple fingerprint menu #332
     private var mAllowDeviceUnlockMenu = false
-
-    private var biometricAuthenticationCallback = object: BiometricPrompt.AuthenticationCallback() {
-        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            mDeviceUnlockViewModel.onAuthenticationSucceeded(result)
-            mDeviceUnlockViewModel.biometricPromptClosed()
-        }
-
-        override fun onAuthenticationFailed() {
-            setAuthenticationFailed()
-        }
-
-        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-            setAuthenticationError(errorCode, errString)
-        }
-    }
 
     private val menuProvider: MenuProvider = object: MenuProvider {
         override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -103,10 +87,24 @@ class DeviceUnlockFragment: Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Init device unlock prompt
-        mBiometricPrompt = BiometricPrompt(
-            this@DeviceUnlockFragment,
-            Executors.newSingleThreadExecutor(),
-            biometricAuthenticationCallback
+        mAuthenticationPrompt = AuthenticationPrompt(
+            requireContext(),
+            onSucceeded = { result ->
+                mDeviceUnlockViewModel.onAuthenticationSucceeded(result)
+                mDeviceUnlockViewModel.biometricPromptClosed()
+            },
+            onNotRecognized = {
+                mDeviceUnlockViewModel.setException(
+                    SecurityException(getString(R.string.device_unlock_not_recognized))
+                )
+            },
+            onClosed = { error ->
+                mDeviceUnlockViewModel.biometricPromptClosed()
+                error?.let {
+                    Log.e(TAG, "Authentication error: $it")
+                    mDeviceUnlockViewModel.setException(SecurityException(it.toString()))
+                }
+            }
         )
 
         activity?.addMenuProvider(menuProvider, viewLifecycleOwner)
@@ -128,7 +126,7 @@ class DeviceUnlockFragment: Fragment() {
 
     fun cancelBiometricPrompt() {
         lifecycleScope.launch(Dispatchers.Main) {
-            mBiometricPrompt?.cancelAuthentication()
+            mAuthenticationPrompt?.cancel()
         }
     }
 
@@ -171,24 +169,12 @@ class DeviceUnlockFragment: Fragment() {
     private fun openPrompt(cryptoPrompt: DeviceUnlockCryptoPrompt) {
         lifecycleScope.launch(Dispatchers.Main) {
             try {
-                val promptTitle = getString(cryptoPrompt.titleId)
-                val promptDescription = cryptoPrompt.descriptionId?.let { descriptionId ->
-                    getString(descriptionId)
-                } ?: ""
-
-                mBiometricPrompt?.authenticate(
-                    BiometricPrompt.PromptInfo.Builder().apply {
-                        setTitle(promptTitle)
-                        if (promptDescription.isNotEmpty())
-                            setDescription(promptDescription)
-                        setConfirmationRequired(false)
-                        if (isDeviceCredentialBiometricOperation(context)) {
-                            setAllowedAuthenticators(DEVICE_CREDENTIAL)
-                        } else {
-                            setNegativeButtonText(getString(android.R.string.cancel))
-                        }
-                    }.build(),
-                    BiometricPrompt.CryptoObject(cryptoPrompt.cipher)
+                mAuthenticationPrompt?.show(
+                    title = getString(cryptoPrompt.titleId),
+                    description = cryptoPrompt.descriptionId?.let { getString(it) },
+                    authenticators = if (isDeviceCredentialBiometricOperation(context))
+                        DEVICE_CREDENTIAL else BIOMETRIC_STRONG,
+                    cipher = cryptoPrompt.cipher
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "Unable to open prompt", e)
@@ -275,29 +261,6 @@ class DeviceUnlockFragment: Fragment() {
 
     private fun setDeviceUnlockedTitleView(textId: Int) {
         mDeviceUnlockView?.setTitle(textId)
-    }
-
-    private fun setAuthenticationError(errorCode: Int, errString: CharSequence) {
-        mDeviceUnlockViewModel.biometricPromptClosed()
-        when (errorCode) {
-            BiometricPrompt.ERROR_CANCELED,
-            BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-            BiometricPrompt.ERROR_USER_CANCELED -> {
-                // No operation
-                Log.i(TAG, "$errString")
-            }
-            else -> {
-                Log.e(TAG, "Biometric authentication error. Code : $errorCode Error : $errString")
-                mDeviceUnlockViewModel.setException(SecurityException(errString.toString()))
-            }
-        }
-    }
-
-    private fun setAuthenticationFailed() {
-        Log.e(TAG, "Biometric authentication failed, biometric not recognized")
-        mDeviceUnlockViewModel.setException(
-            SecurityException(getString(R.string.device_unlock_not_recognized))
-        )
     }
 
     override fun onPause() {

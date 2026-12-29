@@ -33,7 +33,8 @@ import androidx.fragment.app.FragmentActivity
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.dialogs.FileManagerDialogFragment
 import com.kunzisoft.keepass.utils.UriUtil.takeUriPermission
-import org.joda.time.LocalDateTime
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 object ExternalFileHelper {
 
@@ -213,7 +214,7 @@ object ExternalFileHelper {
         createFile(
             createFileResultLauncher,
             titleString = fileName
-                    + (if (addCurrentDateToName) { "_" + LocalDateTime.now().toString() } else "")
+                    + (if (addCurrentDateToName) { "_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")) } else "")
                     + (extension ?: getString(R.string.database_file_extension_default))
         )
     }

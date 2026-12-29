@@ -21,10 +21,9 @@ package com.kunzisoft.keepass.credentialprovider
 
 import android.content.Context
 import android.content.Intent
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
-import androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
+import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import com.kunzisoft.keepass.activities.dialogs.CheckDatabaseCredentialDialogFragment
@@ -54,8 +53,8 @@ class UserVerificationHelper {
          * Check if the device supports the biometric prompt for User Verification
          */
         fun Context.isAuthenticatorsAllowed(): Boolean {
-            return BiometricManager.from(this)
-                .canAuthenticate(ALLOWED_AUTHENTICATORS) == BIOMETRIC_SUCCESS
+            return getSystemService(BiometricManager::class.java)
+                ?.canAuthenticate(ALLOWED_AUTHENTICATORS) == BiometricManager.BIOMETRIC_SUCCESS
         }
 
         /**

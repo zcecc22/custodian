@@ -48,7 +48,7 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.icon.IconImage
 import com.kunzisoft.keepass.database.element.icon.IconImageCustom
 import com.kunzisoft.keepass.tasks.BinaryDatabaseManager
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
@@ -285,8 +285,8 @@ class IconPickerActivity : DatabaseLockActivity() {
                 // on Progress with thread
                 val asyncResult: Deferred<IconPickerViewModel.IconCustomState?> = async {
                     val iconCustomState = IconPickerViewModel.IconCustomState(null, true, R.string.error_upload_file)
-                    iconToUploadUri?.getDocumentFile(this@IconPickerActivity)?.also { documentFile ->
-                        if (documentFile.length() > MAX_ICON_SIZE) {
+                    iconToUploadUri?.getDocumentInfo(this@IconPickerActivity)?.also { documentInfo ->
+                        if (documentInfo.length > MAX_ICON_SIZE) {
                             iconCustomState.errorStringId = R.string.error_file_to_big
                         } else {
                             mDatabase?.buildNewCustomIcon { customIcon, binary ->

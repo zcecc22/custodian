@@ -12,7 +12,7 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import com.google.android.material.textfield.TextInputLayout
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.utils.readParcelableCompat
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 
 
 class KeyFileSelectionView @JvmOverloads constructor(context: Context,
@@ -64,7 +64,7 @@ class KeyFileSelectionView @JvmOverloads constructor(context: Context,
                 }
             }
             keyFileNameView.text = value?.let {
-                value.getDocumentFile(context)?.name ?: value.path
+                value.getDocumentInfo(context)?.name ?: value.path
             } ?: ""
         }
 

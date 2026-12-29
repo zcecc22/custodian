@@ -6,7 +6,6 @@
 # Built application files
 *.apk
 *.ap_
-app/free_google/*
 
 # Files for the ART/Dalvik VM
 *.dex
@@ -79,9 +78,6 @@ freeline_project_description.json
 app/app.iml
 
 # Art
-art/screen*.png
-art/logo_512.png
-art/store_screens/
 
 # Release
 releases/*

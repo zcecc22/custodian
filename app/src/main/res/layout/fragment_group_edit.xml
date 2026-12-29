@@ -115,13 +115,12 @@
 			android:id="@+id/group_tags_label"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:hint="@string/tags"
-			style="@style/KeepassDXStyle.TextInputLayout.ExposedMenu">
-			<com.kunzisoft.keepass.view.TagsCompletionView
+			android:hint="@string/tags">
+			<com.kunzisoft.keepass.view.TagsEditView
 				android:id="@+id/group_tags_completion_view"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				app:emojiCompatEnabled="false" />
+				android:inputType="text" />
 		</com.google.android.material.textfield.TextInputLayout>
 	</LinearLayout>
 </androidx.core.widget.NestedScrollView>

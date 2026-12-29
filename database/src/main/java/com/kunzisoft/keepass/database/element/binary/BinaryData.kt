@@ -24,7 +24,7 @@ import android.os.Parcelable
 import android.util.Base64
 import com.kunzisoft.keepass.utils.readBooleanCompat
 import com.kunzisoft.keepass.utils.writeBooleanCompat
-import org.apache.commons.io.output.CountingOutputStream
+import java.io.FilterOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -144,40 +144,30 @@ abstract class BinaryData : Parcelable {
     /**
      * Custom OutputStream to calculate the size and hash of binary file
      */
-    protected inner class BinaryCountingOutputStream(out: OutputStream): CountingOutputStream(out) {
+    protected inner class BinaryCountingOutputStream(out: OutputStream): FilterOutputStream(out) {
 
-        private val mMessageDigest: MessageDigest
+        private val mMessageDigest = MessageDigest.getInstance("MD5")
+
         init {
             mLength = 0
-            mMessageDigest = MessageDigest.getInstance("MD5")
             mBinaryHash = 0
         }
 
-        override fun beforeWrite(n: Int) {
-            super.beforeWrite(n)
-            mLength = byteCount
+        override fun write(b: Int) {
+            out.write(b)
+            mLength++
+            mMessageDigest.update(b.toByte())
         }
 
-        override fun write(idx: Int) {
-            super.write(idx)
-            mMessageDigest.update(idx.toByte())
-        }
-
-        override fun write(bts: ByteArray) {
-            super.write(bts)
-            mMessageDigest.update(bts)
-        }
-
-        override fun write(bts: ByteArray, st: Int, end: Int) {
-            super.write(bts, st, end)
-            mMessageDigest.update(bts, st, end)
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            out.write(b, off, len)
+            mLength += len
+            mMessageDigest.update(b, off, len)
         }
 
         override fun close() {
             super.close()
-            mLength = byteCount
-            val bytes = mMessageDigest.digest()
-            mBinaryHash = ByteBuffer.wrap(bytes).int
+            mBinaryHash = ByteBuffer.wrap(mMessageDigest.digest()).int
         }
     }
 

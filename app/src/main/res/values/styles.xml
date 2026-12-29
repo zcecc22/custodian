@@ -88,7 +88,6 @@
 
         <!-- CardView -->
         <item name="materialCardViewStyle">@style/KeepassDXStyle.Cardview</item>
-        <item name="cardViewStyle">@style/KeepassDXStyle.Cardview</item>
 
         <!-- Toolbar -->
         <item name="collapsingToolbarLayoutStyle">@style/KeepassDXStyle.CollapsingLayout</item>
@@ -187,7 +186,6 @@
 
         <!-- CardView -->
         <item name="materialCardViewStyle">@style/KeepassDXStyle.Cardview</item>
-        <item name="cardViewStyle">@style/KeepassDXStyle.Cardview</item>
 
         <!-- Toolbar -->
         <item name="collapsingToolbarLayoutStyle">@style/KeepassDXStyle.CollapsingLayout</item>

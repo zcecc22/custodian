@@ -25,11 +25,11 @@
 	android:filterTouchesWhenObscured="true"
 	android:orientation="vertical">
 
-	<androidx.cardview.widget.CardView
+	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/template_header_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		style="?attr/cardViewStyle">
+		style="?attr/materialCardViewStyle">
 
 		<FrameLayout
 			android:layout_width="match_parent"
@@ -61,7 +61,7 @@
 					android:layout_height="wrap_content" />
 			</LinearLayout>
 		</FrameLayout>
-	</androidx.cardview.widget.CardView>
+	</com.google.android.material.card.MaterialCardView>
 
 	<LinearLayout
 		android:id="@+id/template_fields_container"
@@ -73,13 +73,13 @@
 		android:id="@+id/not_referenced_fields_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		style="?attr/cardViewStyle"
+		style="?attr/materialCardViewStyle"
 		android:layout_marginBottom="@dimen/card_view_margin_vertical"/>
 
 	<com.kunzisoft.keepass.view.SectionView
 		android:id="@+id/custom_fields_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		style="?attr/cardViewStyle"/>
+		style="?attr/materialCardViewStyle"/>
 
 </LinearLayout>

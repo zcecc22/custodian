@@ -37,7 +37,6 @@ import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.dialogs.GroupEditDialogFragment.EditGroupDialogAction.CREATION
 import com.kunzisoft.keepass.activities.dialogs.GroupEditDialogFragment.EditGroupDialogAction.NONE
 import com.kunzisoft.keepass.activities.dialogs.GroupEditDialogFragment.EditGroupDialogAction.UPDATE
-import com.kunzisoft.keepass.adapters.TagsProposalAdapter
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.database.element.icon.IconImage
@@ -45,10 +44,9 @@ import com.kunzisoft.keepass.model.GroupInfo
 import com.kunzisoft.keepass.utils.getParcelableCompat
 import com.kunzisoft.keepass.view.DateTimeEditFieldView
 import com.kunzisoft.keepass.view.InheritedCompletionView
-import com.kunzisoft.keepass.view.TagsCompletionView
+import com.kunzisoft.keepass.view.TagsEditView
 import com.kunzisoft.keepass.viewmodels.GroupEditViewModel
 import com.kunzisoft.keepass.viewmodels.NodeEditViewModel
-import com.tokenautocomplete.FilteredArrayAdapter
 import kotlinx.coroutines.launch
 
 class GroupEditDialogFragment : DatabaseDialogFragment() {
@@ -72,8 +70,7 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
     private lateinit var autoTypeInheritedView: InheritedCompletionView
     private lateinit var autoTypeSequenceView: TextView
     private lateinit var tagsContainerView: TextInputLayout
-    private lateinit var tagsCompletionView: TagsCompletionView
-    private var tagsAdapter: FilteredArrayAdapter<String>? = null
+    private lateinit var tagsEditView: TagsEditView
 
     enum class EditGroupDialogAction {
         CREATION, UPDATE, NONE;
@@ -141,14 +138,7 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
             autoTypeContainerView.visibility = View.GONE
         }
 
-        tagsAdapter = TagsProposalAdapter(
-            requireContext(),
-            database.tagPoolWithoutHistory
-        )
-        tagsCompletionView.apply {
-            threshold = 1
-            setAdapter(tagsAdapter)
-        }
+        tagsEditView.setProposals(database.tagPoolWithoutHistory)
         tagsContainerView.visibility = if (database.allowTags()) View.VISIBLE else View.GONE
     }
 
@@ -167,7 +157,7 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
             autoTypeInheritedView = root.findViewById(R.id.group_edit_auto_type_inherited)
             autoTypeSequenceView = root.findViewById(R.id.group_edit_auto_type_sequence)
             tagsContainerView = root.findViewById(R.id.group_tags_label)
-            tagsCompletionView = root.findViewById(R.id.group_tags_completion_view)
+            tagsEditView = root.findViewById(R.id.group_tags_completion_view)
 
             // Retrieve the textColor to tint the icon
             val ta = activity.theme.obtainStyledAttributes(intArrayOf(android.R.attr.textColor))
@@ -251,10 +241,7 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
         autoTypeSequenceView.text = groupInfo.defaultAutoTypeSequence
         // Set Tags
         groupInfo.tags.let { tags ->
-            tagsCompletionView.setText("")
-            for (i in 0 until tags.size()) {
-                tagsCompletionView.addObjectSync(tags.get(i).name)
-            }
+            tagsEditView.tags = tags
         }
     }
 
@@ -266,7 +253,7 @@ class GroupEditDialogFragment : DatabaseDialogFragment() {
         mGroupInfo.searchable = searchableView.getValue()
         mGroupInfo.enableAutoType = autoTypeInheritedView.getValue()
         mGroupInfo.defaultAutoTypeSequence = autoTypeSequenceView.text.toString()
-        mGroupInfo.tags = tagsCompletionView.getTags()
+        mGroupInfo.tags = tagsEditView.tags
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

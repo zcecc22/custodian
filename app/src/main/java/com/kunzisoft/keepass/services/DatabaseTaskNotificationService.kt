@@ -28,7 +28,6 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcelable
 import android.util.Log
-import androidx.media.app.NotificationCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.FileDatabaseSelectActivity
 import com.kunzisoft.keepass.app.database.CipherDatabaseAction
@@ -534,16 +533,10 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                     notificationBuilder.apply {
                         setContentText(database.name + " (" + database.version + ")")
                         setContentIntent(pendingDatabaseIntent)
-                        // Unfortunately swipe is disabled in lollipop+
                         setDeleteIntent(pendingDeleteIntent)
                         addAction(
                             R.drawable.ic_lock_database_white_32dp, getString(R.string.lock),
                             pendingDeleteIntent
-                        )
-                        // Won't work with Xiaomi and Kitkat
-                        setStyle(
-                            NotificationCompat.MediaStyle()
-                                .setShowActionsInCompactView(0)
                         )
                     }
                 }

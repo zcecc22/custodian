@@ -20,8 +20,8 @@
 package com.kunzisoft.keepass.utils
 
 import com.kunzisoft.keepass.database.element.DateInstant
-import org.joda.time.DateTime
-import org.joda.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -241,14 +241,14 @@ fun bytes5ToDate(buf: ByteArray): DateInstant {
     val minute = dw4 and 0x0000000F shl 2 or (dw5 shr 6)
     val second = dw5 and 0x0000003F
 
-    return DateInstant(Instant.ofEpochMilli(DateTime(
+    return DateInstant(LocalDateTime.of(
         year,
         month,
         day,
         hour,
         minute,
         second
-    ).millis))
+    ).atZone(ZoneId.systemDefault()).toInstant())
 }
 
 

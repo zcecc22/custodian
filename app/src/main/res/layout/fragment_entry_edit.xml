@@ -30,11 +30,11 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"/>
 
-	<androidx.cardview.widget.CardView
+	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/entry_attachments_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		style="?attr/cardViewStyle">
+		style="?attr/materialCardViewStyle">
 		<LinearLayout
 			android:layout_height="wrap_content"
 			android:layout_width="match_parent"
@@ -56,26 +56,25 @@
 				android:descendantFocusability="afterDescendants" />
 
 		</LinearLayout>
-	</androidx.cardview.widget.CardView>
+	</com.google.android.material.card.MaterialCardView>
 
-	<androidx.cardview.widget.CardView
+	<com.google.android.material.card.MaterialCardView
 		android:id="@+id/entry_tags_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		style="?attr/cardViewStyle">
+		style="?attr/materialCardViewStyle">
 		<com.google.android.material.textfield.TextInputLayout
 			android:id="@+id/entry_tags_label"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_margin="@dimen/card_view_padding"
-			android:hint="@string/tags"
-			style="@style/KeepassDXStyle.TextInputLayout.ExposedMenu">
-			<com.kunzisoft.keepass.view.TagsCompletionView
+			android:hint="@string/tags">
+			<com.kunzisoft.keepass.view.TagsEditView
 				android:id="@+id/entry_tags_completion_view"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				app:emojiCompatEnabled="false" />
+				android:inputType="text" />
 		</com.google.android.material.textfield.TextInputLayout>
-	</androidx.cardview.widget.CardView>
+	</com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>

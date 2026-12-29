@@ -22,15 +22,14 @@ package com.kunzisoft.keepass.biometric
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Log
 import android.widget.Toast
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
-import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
-import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.core.content.ContextCompat
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.app.database.CipherDatabaseAction
@@ -40,6 +39,7 @@ import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 class DeviceUnlockManager(private var appContext: Context) {
 
@@ -56,10 +56,10 @@ class DeviceUnlockManager(private var appContext: Context) {
                 try {
                     this.keyStore = KeyStore.getInstance(DEVICE_UNLOCK_KEYSTORE)
                     this.keyGenerator = KeyGenerator.getInstance(
-                        DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING.algorithm,
+                        KeyProperties.KEY_ALGORITHM_AES,
                         DEVICE_UNLOCK_KEYSTORE
                     )
-                    this.cipher = Cipher.getInstance(DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING.transformation)
+                    this.cipher = Cipher.getInstance(TRANSFORMATION)
                     if (keyStore == null) {
                         throw SecurityException("Unable to initialize the keystore")
                     }
@@ -80,15 +80,14 @@ class DeviceUnlockManager(private var appContext: Context) {
     }
 
     @Synchronized private fun getSecretKey(
-        cipherAlgorithm: DeviceUnlockCipherAlgorithm = DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING,
-        allowCreate: Boolean = true
+        allowCreate: Boolean
     ): SecretKey? {
         try {
             // Create new key if needed
             keyStore?.let { keyStore ->
                 keyStore.load(null)
                 try {
-                    if (!keyStore.containsAlias(cipherAlgorithm.keyAlias)) {
+                    if (!keyStore.containsAlias(KEY_ALIAS)) {
                         if (!allowCreate) {
                             return null
                         }
@@ -96,11 +95,11 @@ class DeviceUnlockManager(private var appContext: Context) {
                         // and the constraints (purposes) in the constructor of the Builder
                         keyGenerator?.init(
                             KeyGenParameterSpec.Builder(
-                                cipherAlgorithm.keyAlias,
+                                KEY_ALIAS,
                                 KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
                             )
-                                .setBlockModes(cipherAlgorithm.blockMode)
-                                .setEncryptionPaddings(cipherAlgorithm.encryptionPadding)
+                                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                                 .apply {
                                     if (biometricUnlockEnable || deviceCredentialUnlockEnable) {
                                         // Authenticate with biometric or device credential
@@ -129,13 +128,13 @@ class DeviceUnlockManager(private var appContext: Context) {
                         keyGenerator?.generateKey()
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "Unable to create a key in keystore for alias ${cipherAlgorithm.keyAlias}", e)
+                    Log.e(TAG, "Unable to create a key in keystore for alias $KEY_ALIAS", e)
                     throw e
                 }
-                return keyStore.getKey(cipherAlgorithm.keyAlias, null) as SecretKey?
+                return keyStore.getKey(KEY_ALIAS, null) as SecretKey?
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Unable to retrieve the key in keystore for alias ${cipherAlgorithm.keyAlias}", e)
+            Log.e(TAG, "Unable to retrieve the key in keystore for alias $KEY_ALIAS", e)
             throw e
         }
         return null
@@ -150,12 +149,10 @@ class DeviceUnlockManager(private var appContext: Context) {
         actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
     ) {
         try {
-            val cipherAlgorithm = DeviceUnlockCipherAlgorithm.AES_GCM_NO_PADDING
             getSecretKey(
-                cipherAlgorithm = cipherAlgorithm,
                 allowCreate = true
             )?.let { secretKey ->
-                val cipher = Cipher.getInstance(cipherAlgorithm.transformation)
+                val cipher = Cipher.getInstance(TRANSFORMATION)
                 this.cipher = cipher
                 cipher.init(Cipher.ENCRYPT_MODE, secretKey)
                 actionIfCypherInit.invoke(
@@ -217,14 +214,12 @@ class DeviceUnlockManager(private var appContext: Context) {
         actionIfCypherInit: (cryptoPrompt: DeviceUnlockCryptoPrompt) -> Unit
     ) {
         try {
-            val cipherAlgorithm = DeviceUnlockCipherAlgorithm.fromIvSpecValue(ivSpecValue)
             getSecretKey(
-                cipherAlgorithm = cipherAlgorithm,
-                allowCreate = !cipherAlgorithm.isLegacy
+                allowCreate = false
             )?.let { secretKey ->
-                val cipher = Cipher.getInstance(cipherAlgorithm.transformation)
+                val cipher = Cipher.getInstance(TRANSFORMATION)
                 this.cipher = cipher
-                val spec = cipherAlgorithm.buildParameterSpec(ivSpecValue)
+                val spec = GCMParameterSpec(GCM_TAG_BITS, ivSpecValue)
                 cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
                 actionIfCypherInit.invoke(
                     DeviceUnlockCryptoPrompt(
@@ -235,7 +230,7 @@ class DeviceUnlockManager(private var appContext: Context) {
                     )
                 )
             } ?: run {
-                throw KeyPermanentlyInvalidatedException("Key ${cipherAlgorithm.keyAlias} not found in keystore")
+                throw KeyPermanentlyInvalidatedException("Key $KEY_ALIAS not found in keystore")
             }
         } catch (unrecoverableKeyException: UnrecoverableKeyException) {
             Log.e(TAG, "Unable to initialize decrypt data", unrecoverableKeyException)
@@ -278,10 +273,8 @@ class DeviceUnlockManager(private var appContext: Context) {
     @Synchronized fun deleteKeystoreKey() {
         try {
             keyStore?.load(null)
-            DeviceUnlockCipherAlgorithm.entries.forEach { algorithm ->
-                if (keyStore?.containsAlias(algorithm.keyAlias) == true) {
-                    keyStore?.deleteEntry(algorithm.keyAlias)
-                }
+            if (keyStore?.containsAlias(KEY_ALIAS) == true) {
+                keyStore?.deleteEntry(KEY_ALIAS)
             }
         } catch (e: Exception) {
             Log.e(TAG, "Unable to delete entry key in keystore", e)
@@ -294,30 +287,25 @@ class DeviceUnlockManager(private var appContext: Context) {
         private val TAG = DeviceUnlockManager::class.java.name
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
+        private const val KEY_ALIAS = "com.kunzisoft.keepass.deviceUnlock"
+        private const val TRANSFORMATION = "AES/GCM/NoPadding"
+        private const val GCM_TAG_BITS = 128
+
+        private fun canAuthenticate(context: Context, authenticators: Int): Int {
+            return context.getSystemService(BiometricManager::class.java)
+                ?.canAuthenticate(authenticators)
+                ?: BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+        }
+
         fun canAuthenticate(context: Context): Int {
-            return try {
-                BiometricManager.from(context).canAuthenticate(
-                    if (PreferencesUtil.isDeviceCredentialUnlockEnable(context)) {
-                        BIOMETRIC_STRONG or DEVICE_CREDENTIAL
-                    } else {
-                        BIOMETRIC_STRONG
-                    }
-                )
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to authenticate with strong biometric.", e)
-                try {
-                    BiometricManager.from(context).canAuthenticate(
-                            if (PreferencesUtil.isDeviceCredentialUnlockEnable(context)) {
-                                BIOMETRIC_WEAK or DEVICE_CREDENTIAL
-                            } else {
-                                BIOMETRIC_WEAK
-                            }
-                    )
-                } catch (e: Exception) {
-                    Log.e(TAG, "Unable to authenticate with weak biometric.", e)
-                    BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
+            return canAuthenticate(
+                context,
+                if (PreferencesUtil.isDeviceCredentialUnlockEnable(context)) {
+                    BIOMETRIC_STRONG or DEVICE_CREDENTIAL
+                } else {
+                    BIOMETRIC_STRONG
                 }
-            }
+            )
         }
 
         fun isDeviceSecure(context: Context): Boolean {
@@ -326,33 +314,18 @@ class DeviceUnlockManager(private var appContext: Context) {
         }
 
         fun biometricUnlockSupported(context: Context): Boolean {
-            val biometricCanAuthenticate = try {
-                BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG)
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to authenticate with strong biometric.", e)
-                try {
-                    BiometricManager.from(context).canAuthenticate(BIOMETRIC_WEAK)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Unable to authenticate with weak biometric.", e)
-                    BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE
-                }
-            }
-            return (biometricCanAuthenticate == BiometricManager.BIOMETRIC_SUCCESS
-                    || biometricCanAuthenticate == BiometricManager.BIOMETRIC_STATUS_UNKNOWN
-                    || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
-                    || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
-                    || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED
-            )
+            return isSupported(canAuthenticate(context, BIOMETRIC_STRONG))
         }
 
         fun deviceCredentialUnlockSupported(context: Context): Boolean {
-            val biometricCanAuthenticate = BiometricManager.from(context).canAuthenticate(DEVICE_CREDENTIAL)
-            return (biometricCanAuthenticate == BiometricManager.BIOMETRIC_SUCCESS
-                        || biometricCanAuthenticate == BiometricManager.BIOMETRIC_STATUS_UNKNOWN
-                        || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
-                        || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
-                        || biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED
-                    )
+            return isSupported(canAuthenticate(context, DEVICE_CREDENTIAL))
+        }
+
+        private fun isSupported(status: Int): Boolean {
+            return status == BiometricManager.BIOMETRIC_SUCCESS
+                    || status == BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE
+                    || status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+                    || status == BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED
         }
 
         /**

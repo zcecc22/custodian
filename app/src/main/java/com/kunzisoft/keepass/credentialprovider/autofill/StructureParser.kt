@@ -25,7 +25,9 @@ import com.kunzisoft.keepass.BuildConfig
 import android.view.View
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
-import org.joda.time.DateTime
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.Locale
 
 
@@ -222,9 +224,10 @@ class StructureParser(
                         if (value.isText && value.textValue.length == 7) {
                             value.textValue.let { date ->
                                 try {
-                                    result?.creditCardExpirationValue = DateTime()
-                                        .withYear(date.substring(2, 4).toInt())
-                                        .withMonthOfYear(date.substring(5, 7).toInt())
+                                    result?.creditCardExpirationValue = cardExpiration(
+                                        year = date.substring(0, 4).toInt(),
+                                        month = date.substring(5, 7).toInt()
+                                    )
                                 } catch(e: Exception) {
                                     Log.e(TAG, "Unable to retrieve expiration", e)
                                 }
@@ -239,7 +242,7 @@ class StructureParser(
                     result?.creditCardExpirationDateId = autofillId
                     node.autofillValue?.let { value ->
                         if (value.isDate) {
-                            result?.creditCardExpirationValue = DateTime(value.dateValue)
+                            result?.creditCardExpirationValue = Instant.ofEpochMilli(value.dateValue)
                         }
                     }
                 }
@@ -663,7 +666,7 @@ class StructureParser(
             }
 
         // format MMYY
-        var creditCardExpirationValue: DateTime? = null
+        var creditCardExpirationValue: Instant? = null
             set(value) {
                 if (allowSaveValues)
                     field = value
@@ -705,6 +708,19 @@ class StructureParser(
     }
 
     companion object {
+
+        /**
+         * A card is valid until the end of its month when no [day] is known
+         * @param year with or without the century
+         */
+        fun cardExpiration(year: Int, month: Int, day: Int = 0): Instant {
+            val yearMonth = YearMonth.of(if (year < 100) 2000 + year else year, month)
+            return (if (day in 1..yearMonth.lengthOfMonth()) yearMonth.atDay(day) else yearMonth.atEndOfMonth())
+                .atTime(23, 59, 59)
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+        }
+
         private val TAG = StructureParser::class.java.name
 
         const val APPLICATION_ID_POPUP_WINDOW = "PopupWindow:"

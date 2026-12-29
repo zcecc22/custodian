@@ -19,23 +19,52 @@
  */
 package com.kunzisoft.keepass.app.database
 
-import androidx.room.*
+import android.content.ContentValues
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
 
-@Dao
-interface CipherDatabaseDao {
+class CipherDatabaseDao(private val helper: SQLiteOpenHelper) {
 
-    @Query("SELECT * FROM cipher_database WHERE database_uri = :databaseUriString")
-    fun getByDatabaseUri(databaseUriString: String): CipherDatabaseEntity?
+    fun getByDatabaseUri(databaseUri: String): CipherDatabaseEntity? {
+        return helper.readableDatabase.query(
+            TABLE, arrayOf(ENCRYPTED_VALUE, SPEC_PARAMETERS),
+            "$DATABASE_URI = ?", arrayOf(databaseUri), null, null, null
+        ).use { cursor ->
+            if (cursor.moveToFirst())
+                CipherDatabaseEntity(databaseUri, cursor.getString(0), cursor.getString(1))
+            else null
+        }
+    }
 
-    @Insert
-    fun add(vararg fileDatabaseHistory: CipherDatabaseEntity)
+    fun addOrUpdate(cipherDatabase: CipherDatabaseEntity) {
+        helper.writableDatabase.insertWithOnConflict(
+            TABLE, null,
+            ContentValues().apply {
+                put(DATABASE_URI, cipherDatabase.databaseUri)
+                put(ENCRYPTED_VALUE, cipherDatabase.encryptedValue)
+                put(SPEC_PARAMETERS, cipherDatabase.specParameters)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
 
-    @Update
-    fun update(vararg fileDatabaseHistory: CipherDatabaseEntity)
+    fun deleteByDatabaseUri(databaseUri: String) {
+        helper.writableDatabase.delete(TABLE, "$DATABASE_URI = ?", arrayOf(databaseUri))
+    }
 
-    @Query("DELETE FROM cipher_database WHERE database_uri = :databaseUriString")
-    fun deleteByDatabaseUri(databaseUriString: String)
+    fun deleteAll() {
+        helper.writableDatabase.delete(TABLE, null, null)
+    }
 
-    @Query("DELETE FROM cipher_database")
-    fun deleteAll()
+    companion object {
+        private const val TABLE = "cipher_database"
+        private const val DATABASE_URI = "database_uri"
+        private const val ENCRYPTED_VALUE = "encrypted_value"
+        private const val SPEC_PARAMETERS = "specs_parameters"
+
+        const val CREATE_TABLE = "CREATE TABLE $TABLE (" +
+                "$DATABASE_URI TEXT NOT NULL PRIMARY KEY, " +
+                "$ENCRYPTED_VALUE TEXT NOT NULL, " +
+                "$SPEC_PARAMETERS TEXT NOT NULL)"
+    }
 }

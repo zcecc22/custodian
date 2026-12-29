@@ -6,6 +6,7 @@ import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.model.DataDate
 import java.text.DateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -13,7 +14,7 @@ object TimeUtil {
 
     fun DateInstant.getDateTimeString(resources: Resources): String {
         val locale = ConfigurationCompat.getLocales(resources.configuration)[0] ?: Locale.ROOT
-        val date = instant.toDate()
+        val date = Date.from(instant)
         return when (type) {
             DateInstant.Type.DATE -> DateFormat.getDateInstance(
                 DateFormat.MEDIUM,

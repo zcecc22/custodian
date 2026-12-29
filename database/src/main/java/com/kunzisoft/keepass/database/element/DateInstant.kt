@@ -23,22 +23,27 @@ import android.os.Parcel
 import android.os.Parcelable
 import android.util.Log
 import com.kunzisoft.keepass.utils.readEnum
-import com.kunzisoft.keepass.utils.readSerializableCompat
 import com.kunzisoft.keepass.utils.writeEnum
-import org.joda.time.DateTime
-import org.joda.time.DateTimeZone
-import org.joda.time.Duration
-import org.joda.time.Instant
-import org.joda.time.LocalDate
-import org.joda.time.LocalDateTime
-import org.joda.time.LocalTime
-import org.joda.time.format.DateTimeFormat
-import org.joda.time.format.DateTimeFormatter
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.ResolverStyle
+import java.time.format.SignStyle
+import java.time.temporal.ChronoField
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 
 class DateInstant : Parcelable {
 
-    private var mInstant: Instant = Instant.now()
+    private var mInstant: Instant = now()
     private var mType: Type = Type.DATE_TIME
 
     val instant: Instant
@@ -51,21 +56,21 @@ class DateInstant : Parcelable {
         }
 
     constructor(source: DateInstant) {
-        this.mInstant = Instant(source.mInstant)
+        this.mInstant = source.mInstant
         this.mType = source.mType
     }
 
     constructor(instant: Instant, type: Type = Type.DATE_TIME) {
-        mInstant = Instant(instant)
+        mInstant = instant.truncatedTo(ChronoUnit.MILLIS)
         mType = type
     }
 
     private fun parse(value: String, type: Type): Instant {
-        return Instant(when (type) {
-            Type.DATE_TIME -> dateTimeFormat.parseDateTime(value) ?: DateTime()
-            Type.DATE -> dateFormat.parseDateTime(value) ?: DateTime()
-            Type.TIME -> timeFormat.parseDateTime(value) ?: DateTime()
-        })
+        return when (type) {
+            Type.DATE_TIME -> LocalDateTime.parse(value, dateTimeFormat)
+            Type.DATE -> LocalDate.parse(value, dateFormat).atStartOfDay()
+            Type.TIME -> LocalTime.parse(value, timeFormat).atDate(LocalDate.ofEpochDay(0))
+        }.toInstant(ZoneOffset.UTC)
     }
 
     constructor(string: String, type: Type = Type.DATE_TIME) {
@@ -108,12 +113,10 @@ class DateInstant : Parcelable {
         mType = type
     }
 
-    constructor() {
-        mInstant = Instant.now()
-    }
+    constructor()
 
     constructor(parcel: Parcel) {
-        mInstant = parcel.readSerializableCompat() ?: mInstant
+        mInstant = Instant.ofEpochMilli(parcel.readLong())
         mType = parcel.readEnum<Type>() ?: mType
     }
 
@@ -122,60 +125,60 @@ class DateInstant : Parcelable {
     }
 
     override fun writeToParcel(dest: Parcel, flags: Int) {
-        dest.writeSerializable(mInstant)
+        dest.writeLong(mInstant.toEpochMilli())
         dest.writeEnum(mType)
     }
 
+    private fun local(): ZonedDateTime = mInstant.atZone(ZoneId.systemDefault())
+
     fun setDate(year: Int, month: Int, day: Int) {
-        mInstant = DateTime(mInstant, DateTimeZone.getDefault())
-            .withYear(year)
-            .withMonthOfYear(month)
-            .withDayOfMonth(day)
+        mInstant = local()
+            .with(LocalDate.of(year, month, day))
             .toInstant()
     }
 
     fun setTime(hour: Int, minute: Int) {
-        mInstant = DateTime(mInstant, DateTimeZone.getDefault())
-            .withHourOfDay(hour)
-            .withMinuteOfHour(minute)
+        mInstant = local()
+            .withHour(hour)
+            .withMinute(minute)
             .toInstant()
     }
 
     fun getYear(): Int {
-        return mInstant.toDateTime().year
+        return local().year
     }
 
     fun getMonth(): Int {
-        return mInstant.toDateTime().monthOfYear
+        return local().monthValue
     }
 
     fun getDay(): Int {
-        return mInstant.toDateTime().dayOfMonth
+        return local().dayOfMonth
     }
 
     fun getHour(): Int {
-        return mInstant.toDateTime().hourOfDay
+        return local().hour
     }
 
     fun getMinute(): Int {
-        return mInstant.toDateTime().minuteOfHour
+        return local().minute
     }
 
     fun getSecond(): Int {
-        return mInstant.toDateTime().secondOfMinute
+        return local().second
     }
 
     // If expireDate is before NEVER_EXPIRE date less 1 month (to be sure)
     // it is not expires
     fun isNeverExpires(): Boolean {
-        return mInstant.isBefore(NEVER_EXPIRES.instant.minus(Duration.standardDays(30)))
+        return mInstant.isBefore(NEVER_EXPIRES.instant.minus(Duration.ofDays(30)))
     }
 
     fun isCurrentlyExpire(): Boolean {
         return when (type) {
-            Type.DATE -> LocalDate.fromDateFields(mInstant.toDate()).isBefore(LocalDate.now())
-            Type.TIME -> LocalTime.fromDateFields(mInstant.toDate()).isBefore(LocalTime.now())
-            else -> LocalDateTime.fromDateFields(mInstant.toDate()).isBefore(LocalDateTime.now())
+            Type.DATE -> local().toLocalDate().isBefore(LocalDate.now())
+            Type.TIME -> local().toLocalTime().isBefore(LocalTime.now())
+            else -> local().toLocalDateTime().isBefore(LocalDateTime.now())
         }
     }
 
@@ -184,14 +187,14 @@ class DateInstant : Parcelable {
      * the number of milliseconds since 1970-01-01T00:00:00Z
      */
     fun toMilliseconds(): Long {
-        return mInstant.millis
+        return mInstant.toEpochMilli()
     }
 
     override fun toString(): String {
         return when (type) {
-            Type.DATE -> dateFormat.print(mInstant)
-            Type.TIME -> timeFormat.print(mInstant)
-            else -> dateTimeFormat.print(mInstant)
+            Type.DATE -> dateFormat.format(mInstant)
+            Type.TIME -> timeFormat.format(mInstant)
+            else -> dateTimeFormat.format(mInstant)
         }
     }
 
@@ -232,7 +235,7 @@ class DateInstant : Parcelable {
     }
 
     fun isEquals(dateInstant: DateInstant): Boolean {
-        return this.mInstant.isEqual(dateInstant.mInstant)
+        return this.mInstant == dateInstant.mInstant
     }
 
     fun compareTo(other: DateInstant): Int {
@@ -247,55 +250,75 @@ class DateInstant : Parcelable {
 
         private val TAG = DateInstant::class.java.name
 
-        private val DOT_NET_EPOCH_DATE_TIME = DateTime(1, 1, 1, 0, 0, 0, DateTimeZone.UTC)
-        private val JAVA_EPOCH_DATE_TIME = DateTime(1970, 1, 1, 0, 0, 0, DateTimeZone.UTC)
-        private val EPOCH_OFFSET = (JAVA_EPOCH_DATE_TIME.millis - DOT_NET_EPOCH_DATE_TIME.millis) / 1000L
-        private val NEVER_EXPIRES_DATE_TIME = DateTime(2999, 11, 28, 23, 59, 59, DateTimeZone.UTC)
+        // Seconds from 0001-01-01T00:00:00Z, the epoch of .NET, to 1970-01-01T00:00:00Z
+        private const val EPOCH_OFFSET = 62135596800L
+        // 9999-12-31T23:59:59Z, the last date of .NET, in seconds from 1970-01-01T00:00:00Z
+        private const val LAST_SECOND = 253402300799L
 
-        val NEVER_EXPIRES = DateInstant(NEVER_EXPIRES_DATE_TIME.toInstant())
+        val NEVER_EXPIRES = DateInstant(Instant.parse("2999-11-28T23:59:59Z"))
         val IN_ONE_MONTH_DATE_TIME = DateInstant(
-                Instant.now().plus(Duration.standardDays(30)), Type.DATE_TIME)
+                Instant.now().plus(Duration.ofDays(30)), Type.DATE_TIME)
         val IN_ONE_MONTH_DATE = DateInstant(
-                Instant.now().plus(Duration.standardDays(30)), Type.DATE)
+                Instant.now().plus(Duration.ofDays(30)), Type.DATE)
         val IN_ONE_HOUR_TIME = DateInstant(
-                Instant.now().plus(Duration.standardHours(1)), Type.TIME)
+                Instant.now().plus(Duration.ofHours(1)), Type.TIME)
 
-        private val ISO8601Format: DateTimeFormatter =
-            DateTimeFormat.forPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
-                .withZoneUTC()
-        private var dateTimeFormat: DateTimeFormatter =
-            DateTimeFormat.forPattern("yyyy-MM-dd'T'HH:mm'Z'")
-                .withZoneUTC()
-        private var dateFormat: DateTimeFormatter =
-            DateTimeFormat.forPattern("yyyy-MM-dd'Z'")
-                .withZoneUTC()
-        private var timeFormat: DateTimeFormatter =
-            DateTimeFormat.forPattern("HH:mm'Z'")
-                .withZoneUTC()
+        private val dateFormat = dateFormatter { date().appendLiteral('Z') }
+        private val timeFormat = dateFormatter { time().appendLiteral('Z') }
+        private val dateTimeFormat = dateFormatter {
+            date().appendLiteral('T').time().appendLiteral('Z')
+        }
+        private val ISO8601Format = dateFormatter {
+            date().appendLiteral('T').time()
+                .appendLiteral(':').appendValue(ChronoField.SECOND_OF_MINUTE, 2).appendLiteral('Z')
+        }
+
+        /** Always written in UTC with leading zeros, which can be missing when read */
+        private fun dateFormatter(
+            append: DateTimeFormatterBuilder.() -> DateTimeFormatterBuilder
+        ): DateTimeFormatter {
+            return DateTimeFormatterBuilder()
+                .parseLenient()
+                .parseCaseInsensitive()
+                .append()
+                .toFormatter(Locale.ROOT)
+                .withZone(ZoneOffset.UTC)
+                .withResolverStyle(ResolverStyle.STRICT)
+        }
+
+        private fun DateTimeFormatterBuilder.date() = this
+            .appendValue(ChronoField.YEAR, 4, 9, SignStyle.NORMAL).appendLiteral('-')
+            .appendValue(ChronoField.MONTH_OF_YEAR, 2).appendLiteral('-')
+            .appendValue(ChronoField.DAY_OF_MONTH, 2)
+
+        private fun DateTimeFormatterBuilder.time() = this
+            .appendValue(ChronoField.HOUR_OF_DAY, 2).appendLiteral(':')
+            .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
+
+        // The databases store no more than milliseconds
+        private fun now(): Instant = Instant.now().truncatedTo(ChronoUnit.MILLIS)
 
         fun Long.fromDotNetSeconds(): DateInstant {
-            val dt = DOT_NET_EPOCH_DATE_TIME.plus(this * 1000L)
-            // Switch corrupted dates to a more recent date that won't cause issues on the client
-            return DateInstant((if (dt.isBefore(JAVA_EPOCH_DATE_TIME)) { JAVA_EPOCH_DATE_TIME } else dt).toInstant())
+            // Switch corrupted dates to a date that won't cause issues on the client
+            val seconds = coerceIn(EPOCH_OFFSET, EPOCH_OFFSET + LAST_SECOND) - EPOCH_OFFSET
+            return DateInstant(Instant.ofEpochSecond(seconds))
         }
 
         fun DateInstant.toDotNetSeconds(): Long {
-            val duration = Duration(JAVA_EPOCH_DATE_TIME, mInstant)
-            val seconds = duration.millis / 1000L
-            return seconds + EPOCH_OFFSET
+            return mInstant.epochSecond + EPOCH_OFFSET
         }
 
         fun String.fromISO8601Format(): DateInstant {
             return DateInstant(try {
-                ISO8601Format.parseDateTime(this).toInstant()
+                LocalDateTime.parse(this, ISO8601Format).toInstant(ZoneOffset.UTC)
             } catch (e: Exception) {
                 Log.e(TAG, "Unable to parse date time $this", e)
-                Instant.now()
+                now()
             })
         }
 
         fun DateInstant.toISO8601Format(): String {
-            return ISO8601Format.print(this.instant)
+            return ISO8601Format.format(this.instant)
         }
 
         @JvmField

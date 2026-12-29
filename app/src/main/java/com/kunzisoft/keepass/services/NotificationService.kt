@@ -12,6 +12,7 @@ import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 import android.os.Build
+import android.os.SystemClock
 import android.os.IBinder
 import android.util.Log
 import android.util.TypedValue
@@ -29,7 +30,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.joda.time.Instant
 
 
 typealias NotificationService = NotificationServiceParam<Unit>
@@ -125,13 +125,13 @@ abstract class NotificationServiceParam<T> : Service() {
         mTimerJob?.cancel()
         mTimerJob = CoroutineScope(Dispatchers.Main).launch {
             if (timeoutMilliseconds > 0) {
-                var startInstant = Instant.now().millis
+                var startInstant = SystemClock.elapsedRealtime()
                 var currentTime = timeoutMilliseconds
                 while (currentTime >= 0) {
                     // Reset the timer if needed
                     if (mReset) {
                         mReset = false
-                        startInstant = Instant.now().millis
+                        startInstant = SystemClock.elapsedRealtime()
                         currentTime = timeoutMilliseconds
                     }
                     // Update every second
@@ -148,7 +148,7 @@ abstract class NotificationServiceParam<T> : Service() {
                     }
                     startForegroundCompat(notificationId, builder, type)
                     delay(1000)
-                    currentTime = timeoutMilliseconds - (Instant.now().millis - startInstant)
+                    currentTime = timeoutMilliseconds - (SystemClock.elapsedRealtime() - startInstant)
                     if (currentTime <= 0) {
                         actionEnd()
                     }

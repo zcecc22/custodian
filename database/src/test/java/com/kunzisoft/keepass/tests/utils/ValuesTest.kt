@@ -19,6 +19,8 @@
  */
 package com.kunzisoft.keepass.tests.utils
 
+import java.time.LocalDateTime
+import java.time.ZoneId
 import com.kunzisoft.keepass.database.element.DateInstant
 import com.kunzisoft.keepass.utils.bytes16ToUuid
 import com.kunzisoft.keepass.utils.bytes2ToUShort
@@ -31,8 +33,6 @@ import com.kunzisoft.keepass.utils.uLongTo8Bytes
 import com.kunzisoft.keepass.utils.uShortTo2Bytes
 import com.kunzisoft.keepass.utils.uuidTo16Bytes
 import junit.framework.TestCase
-import org.joda.time.DateTime
-import org.joda.time.Instant
 import org.junit.Assert.assertArrayEquals
 import java.util.Random
 
@@ -147,15 +147,8 @@ class ValuesTest : TestCase() {
 
     fun testDate() {
         val expected = DateInstant(
-            Instant.ofEpochMilli(
-                DateTime(
-                    2008,
-                    1,
-                    2,
-                    3,
-                    4,
-                    5
-        ).millis))
+            LocalDateTime.of(2008, 1, 2, 3, 4, 5).atZone(ZoneId.systemDefault()).toInstant()
+        )
 
         val actual = DateInstant(bytes5ToDate(dateTo5Bytes(expected)))
 

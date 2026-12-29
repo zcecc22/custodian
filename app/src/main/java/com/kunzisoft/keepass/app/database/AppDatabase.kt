@@ -19,26 +19,36 @@
  */
 package com.kunzisoft.keepass.app.database
 
-import androidx.room.Database
-import androidx.room.Room
-import androidx.room.RoomDatabase
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import com.kunzisoft.keepass.utils.SingletonHolderParameter
 
-@Database(
-    version = 1,
-    entities = [FileDatabaseHistoryEntity::class, CipherDatabaseEntity::class]
-)
-abstract class AppDatabase : RoomDatabase() {
+/**
+ * Known database files, and the credentials kept encrypted for device unlock
+ */
+class AppDatabase private constructor(context: Context)
+    : SQLiteOpenHelper(context.applicationContext, NAME, null, VERSION) {
 
-    abstract fun fileDatabaseHistoryDao(): FileDatabaseHistoryDao
-    abstract fun cipherDatabaseDao(): CipherDatabaseDao
+    val fileDatabaseHistoryDao = FileDatabaseHistoryDao(this)
+    val cipherDatabaseDao = CipherDatabaseDao(this)
 
-    companion object {
-        fun getDatabase(applicationContext: Context): AppDatabase {
-            return Room.databaseBuilder(
-                    applicationContext,
-                    AppDatabase::class.java, "com.kunzisoft.keepass.database"
-            ).build()
-        }
+    override fun onConfigure(db: SQLiteDatabase) {
+        // Overwrite deleted rows, which can hold an encrypted credential
+        db.rawQuery("PRAGMA secure_delete = ON", null).use { it.moveToFirst() }
+    }
+
+    override fun onCreate(db: SQLiteDatabase) {
+        db.execSQL(FileDatabaseHistoryDao.CREATE_TABLE)
+        db.execSQL(CipherDatabaseDao.CREATE_TABLE)
+    }
+
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        // Only one version so far
+    }
+
+    companion object : SingletonHolderParameter<AppDatabase, Context>(::AppDatabase) {
+        private const val NAME = "app.db"
+        private const val VERSION = 1
     }
 }

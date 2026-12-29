@@ -37,7 +37,6 @@ import com.google.android.material.textfield.TextInputLayout
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.dialogs.SetOTPDialogFragment
 import com.kunzisoft.keepass.adapters.EntryAttachmentsItemsAdapter
-import com.kunzisoft.keepass.adapters.TagsProposalAdapter
 import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.model.EntryAttachmentState
@@ -48,7 +47,7 @@ import com.kunzisoft.keepass.model.PasskeyEntryFields.isPasskey
 import com.kunzisoft.keepass.model.StreamDirection
 import com.kunzisoft.keepass.otp.OtpEntryFields
 import com.kunzisoft.keepass.otp.OtpEntryFields.isOTP
-import com.kunzisoft.keepass.view.TagsCompletionView
+import com.kunzisoft.keepass.view.TagsEditView
 import com.kunzisoft.keepass.view.TemplateEditView
 import com.kunzisoft.keepass.view.collapse
 import com.kunzisoft.keepass.view.expand
@@ -56,7 +55,6 @@ import com.kunzisoft.keepass.view.showByFading
 import com.kunzisoft.keepass.viewmodels.AttachmentsViewModel
 import com.kunzisoft.keepass.viewmodels.EntryEditViewModel
 import com.kunzisoft.keepass.viewmodels.NodeEditViewModel
-import com.tokenautocomplete.FilteredArrayAdapter
 import kotlinx.coroutines.launch
 
 
@@ -71,8 +69,7 @@ class EntryEditFragment: DatabaseFragment() {
     private lateinit var attachmentsListView: RecyclerView
     private var attachmentsAdapter: EntryAttachmentsItemsAdapter? = null
     private lateinit var tagsContainerView: TextInputLayout
-    private lateinit var tagsCompletionView: TagsCompletionView
-    private var tagsAdapter: FilteredArrayAdapter<String>? = null
+    private lateinit var tagsEditView: TagsEditView
     private var mAllowMultipleAttachments: Boolean = false
 
     private var mIconColor: Int = 0
@@ -105,7 +102,7 @@ class EntryEditFragment: DatabaseFragment() {
         attachmentsContainerView = view.findViewById(R.id.entry_attachments_container)
         attachmentsListView = view.findViewById(R.id.entry_attachments_list)
         tagsContainerView = view.findViewById(R.id.entry_tags_label)
-        tagsCompletionView = view.findViewById(R.id.entry_tags_completion_view)
+        tagsEditView = view.findViewById(R.id.entry_tags_completion_view)
 
         attachmentsAdapter = EntryAttachmentsItemsAdapter(requireContext())
         attachmentsListView.apply {
@@ -148,7 +145,7 @@ class EntryEditFragment: DatabaseFragment() {
         view.viewTreeObserver.addOnGlobalFocusChangeListener { _, newFocus ->
             if (newFocus != null) {
                 if (isChildOf(newFocus, templateView)
-                    || isChildOf(newFocus, tagsCompletionView)) {
+                    || isChildOf(newFocus, tagsEditView)) {
                     getFieldViewPosition(newFocus) { position ->
                         mEntryEditViewModel.scrollTo(position)
                     }
@@ -183,10 +180,10 @@ class EntryEditFragment: DatabaseFragment() {
                                 templateView.setTemplate(event.template)
                                 // Handle tags
                                 event.tagsToRemove.forEach {
-                                    tagsCompletionView.removeObjectSync(it)
+                                    tagsEditView.removeTag(it)
                                 }
                                 event.tagsToAdd.forEach {
-                                    tagsCompletionView.addObjectSync(it)
+                                    tagsEditView.addTag(it)
                                 }
                             }
                             is EntryEditViewModel.EntryEditEvent.OnPasswordSelected -> {
@@ -239,7 +236,7 @@ class EntryEditFragment: DatabaseFragment() {
                             is EntryEditViewModel.EntryEditEvent.OnOtpCreated -> {
                                 // Update the otp field with otpauth:// url
                                 templateView.putOtpElement(event.otpElement)
-                                tagsCompletionView.addObjectSync(OtpEntryFields.OTP_TAG)
+                                tagsEditView.addTag(OtpEntryFields.OTP_TAG)
                             }
                             is EntryEditViewModel.EntryEditEvent.OnFieldProtectionUpdated -> {
                                 updateFieldProtection(event.fieldProtection)
@@ -300,7 +297,7 @@ class EntryEditFragment: DatabaseFragment() {
     ) {
         if (condition.invoke(field)
             && templateView.getEntryInfo().customFields.none { field -> condition.invoke(field) }) {
-            tagsCompletionView.removeObjectSync(tagName)
+            tagsEditView.removeTag(tagName)
         }
     }
 
@@ -314,14 +311,7 @@ class EntryEditFragment: DatabaseFragment() {
 
         attachmentsAdapter?.binaryCache = database.binaryCache
 
-        tagsAdapter = TagsProposalAdapter(
-            requireContext(),
-            database.tagPoolWithoutHistory
-        )
-        tagsCompletionView.apply {
-            threshold = 1
-            setAdapter(tagsAdapter)
-        }
+        tagsEditView.setProposals(database.tagPoolWithoutHistory)
         tagsContainerView.visibility = if (database.allowTags()) View.VISIBLE else View.GONE
     }
 
@@ -331,10 +321,7 @@ class EntryEditFragment: DatabaseFragment() {
 
         // Set Tags
         entryInfo?.tags?.let { tags ->
-            tagsCompletionView.setText("")
-            for (i in 0 until tags.size()) {
-                tagsCompletionView.addObjectSync(tags.get(i).name)
-            }
+            tagsEditView.tags = tags
         }
 
         // Add attachments
@@ -348,7 +335,7 @@ class EntryEditFragment: DatabaseFragment() {
 
     private fun retrieveEntryInfo(): EntryInfo {
         return templateView.getEntryInfo().apply {
-            tags = tagsCompletionView.getTags()
+            tags = tagsEditView.tags
             attachments = mAttachmentsViewModel.getAttachments().toMutableList()
         }
     }

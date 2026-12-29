@@ -19,29 +19,13 @@
  */
 package com.kunzisoft.keepass.app.database
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "file_database_history")
 data class FileDatabaseHistoryEntity(
-        @PrimaryKey
-        @ColumnInfo(name = "database_uri")
         val databaseUri: String,
-
-        @ColumnInfo(name = "database_alias")
         var databaseAlias: String,
-
-        @ColumnInfo(name = "keyfile_uri")
         var keyFileUri: String?,
-
-        @ColumnInfo(name = "read_only")
         var readOnly: Boolean?,
-
-        @ColumnInfo(name = "user_verification")
         var userVerification: Boolean?,
-
-        @ColumnInfo(name = "updated")
         val updated: Long
 ) {
     override fun equals(other: Any?): Boolean {

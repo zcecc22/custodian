@@ -22,8 +22,8 @@ package com.kunzisoft.keepass.viewmodels
 import android.content.Context
 import android.net.Uri
 import android.text.format.Formatter
-import androidx.documentfile.provider.DocumentFile
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.UriUtil.takeUriPermission
 import com.kunzisoft.keepass.utils.parseUri
 import java.io.Serializable
@@ -33,7 +33,7 @@ import java.util.Date
 class FileDatabaseInfo : Serializable {
 
     private var context: Context
-    private var documentFile: DocumentFile? = null
+    private var documentInfo: DocumentInfo? = null
     var fileUri: Uri?
         private set
 
@@ -52,21 +52,21 @@ class FileDatabaseInfo : Serializable {
     fun init() {
         // Check permission
         context.contentResolver.takeUriPermission(fileUri)
-        documentFile = fileUri?.getDocumentFile(context)
+        documentInfo = fileUri?.getDocumentInfo(context)
     }
 
     var exists: Boolean = false
         get() {
-            return documentFile?.exists() ?: field
+            return documentInfo?.exists ?: field
         }
         private set
 
     fun getLastModification(): Long? {
-        return documentFile?.lastModified()
+        return documentInfo?.lastModified
     }
 
     fun getLastModificationString(): String? {
-        return documentFile?.lastModified()?.let {
+        return documentInfo?.lastModified?.let {
             if (it != 0L) {
                 DateFormat.getDateTimeInstance()
                         .format(Date(it))
@@ -77,19 +77,19 @@ class FileDatabaseInfo : Serializable {
     }
 
     fun getSize(): Long? {
-        return documentFile?.length()
+        return documentInfo?.length
     }
 
     fun getSizeString(): String? {
-        return documentFile?.let {
-            Formatter.formatFileSize(context, it.length())
+        return documentInfo?.let {
+            Formatter.formatFileSize(context, it.length)
         }
     }
 
     fun retrieveDatabaseAlias(alias: String): String? {
         return when {
             alias.isNotEmpty() -> alias
-            else -> if (exists) documentFile?.name else fileUri?.path
+            else -> if (exists) documentInfo?.name else fileUri?.path
         }
     }
 }

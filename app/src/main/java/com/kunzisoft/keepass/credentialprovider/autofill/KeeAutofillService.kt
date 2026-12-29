@@ -62,8 +62,8 @@ import com.kunzisoft.keepass.utils.AppUtil.buildSearchInfo
 import com.kunzisoft.keepass.utils.AppUtil.isSafeCall
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
 import com.kunzisoft.keepass.view.safetyImageBitmap
-import org.joda.time.DateTime
-import org.joda.time.Instant
+import java.time.DateTimeException
+import java.time.Instant
 
 class KeeAutofillService : AutofillService() {
 
@@ -420,15 +420,19 @@ class KeeAutofillService : AutofillService() {
                     Log.d(TAG, "autofill onSaveRequest password")
 
                     // Build expiration from date or from year and month
-                    var expiration: DateTime? = parseResult.creditCardExpirationValue
+                    var expiration: Instant? = parseResult.creditCardExpirationValue
                     if (parseResult.creditCardExpirationValue == null
                         && parseResult.creditCardExpirationYearValue != 0
                         && parseResult.creditCardExpirationMonthValue != 0) {
-                        expiration = DateTime()
-                            .withYear(parseResult.creditCardExpirationYearValue)
-                            .withMonthOfYear(parseResult.creditCardExpirationMonthValue)
-                        if (parseResult.creditCardExpirationDayValue != 0) {
-                            expiration = expiration.withDayOfMonth(parseResult.creditCardExpirationDayValue)
+                        expiration = try {
+                            StructureParser.cardExpiration(
+                                year = parseResult.creditCardExpirationYearValue,
+                                month = parseResult.creditCardExpirationMonthValue,
+                                day = parseResult.creditCardExpirationDayValue
+                            )
+                        } catch (e: DateTimeException) {
+                            Log.e(TAG, "Unable to retrieve expiration", e)
+                            null
                         }
                     }
 
@@ -442,7 +446,7 @@ class KeeAutofillService : AutofillService() {
                         searchInfo = searchInfo,
                         username = parseResult.usernameValue?.textValue?.toString(),
                         password = parseResult.passwordValue?.textValue?.toString()?.toCharArray(),
-                        expiration = expiration?.let { DateInstant(Instant(it)) },
+                        expiration = expiration?.let { DateInstant(it) },
                         creditCard = parseResult.creditCardNumber?.textValue?.toString()?.let { cardNumber ->
                             CreditCard(
                                 cardholder = parseResult.creditCardHolder?.textValue?.toString(),

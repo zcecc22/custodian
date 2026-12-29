@@ -19,31 +19,96 @@
  */
 package com.kunzisoft.keepass.app.database
 
-import androidx.room.*
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import androidx.core.database.getIntOrNull
+import androidx.core.database.getStringOrNull
 
-@Dao
-interface FileDatabaseHistoryDao {
-    @Query("SELECT * FROM file_database_history ORDER BY updated DESC")
-    fun getAll(): List<FileDatabaseHistoryEntity>
+class FileDatabaseHistoryDao(private val helper: SQLiteOpenHelper) {
 
-    @Query("SELECT * FROM file_database_history WHERE database_uri = :databaseUriString")
-    fun getByDatabaseUri(databaseUriString: String): FileDatabaseHistoryEntity?
+    /** The most recently updated first */
+    fun getAll(): List<FileDatabaseHistoryEntity> {
+        return query(null, "$UPDATED DESC")
+    }
 
-    @Insert
-    fun add(vararg fileDatabaseHistory: FileDatabaseHistoryEntity)
+    fun getByDatabaseUri(databaseUri: String): FileDatabaseHistoryEntity? {
+        return query(databaseUri, null).firstOrNull()
+    }
 
-    @Update
-    fun update(vararg fileDatabaseHistory: FileDatabaseHistoryEntity)
+    private fun query(databaseUri: String?, orderBy: String?): List<FileDatabaseHistoryEntity> {
+        return helper.readableDatabase.query(
+            TABLE,
+            arrayOf(DATABASE_URI, DATABASE_ALIAS, KEYFILE_URI, READ_ONLY, USER_VERIFICATION, UPDATED),
+            databaseUri?.let { "$DATABASE_URI = ?" }, databaseUri?.let { arrayOf(it) },
+            null, null, orderBy
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.toEntity()) }
+        }
+    }
 
-    @Delete
-    fun delete(fileDatabaseHistory: FileDatabaseHistoryEntity): Int
+    private fun Cursor.toEntity() = FileDatabaseHistoryEntity(
+        databaseUri = getString(0),
+        databaseAlias = getString(1),
+        keyFileUri = getStringOrNull(2),
+        readOnly = getIntOrNull(3)?.let { it != 0 },
+        userVerification = getIntOrNull(4)?.let { it != 0 },
+        updated = getLong(5)
+    )
 
-    @Query("UPDATE file_database_history SET keyfile_uri=null WHERE database_uri = :databaseUriString")
-    fun deleteKeyFileByDatabaseUri(databaseUriString: String)
+    fun addOrUpdate(fileDatabaseHistory: FileDatabaseHistoryEntity) {
+        helper.writableDatabase.insertWithOnConflict(
+            TABLE, null,
+            ContentValues().apply {
+                put(DATABASE_URI, fileDatabaseHistory.databaseUri)
+                put(DATABASE_ALIAS, fileDatabaseHistory.databaseAlias)
+                put(KEYFILE_URI, fileDatabaseHistory.keyFileUri)
+                put(READ_ONLY, fileDatabaseHistory.readOnly)
+                put(USER_VERIFICATION, fileDatabaseHistory.userVerification)
+                put(UPDATED, fileDatabaseHistory.updated)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
 
-    @Query("UPDATE file_database_history SET keyfile_uri=null")
-    fun deleteAllKeyFiles()
+    /** @return the number of deleted rows */
+    fun delete(fileDatabaseHistory: FileDatabaseHistoryEntity): Int {
+        return helper.writableDatabase
+            .delete(TABLE, "$DATABASE_URI = ?", arrayOf(fileDatabaseHistory.databaseUri))
+    }
 
-    @Query("DELETE FROM file_database_history")
-    fun deleteAll()
+    fun deleteKeyFileByDatabaseUri(databaseUri: String) {
+        helper.writableDatabase.update(
+            TABLE, ContentValues().apply { putNull(KEYFILE_URI) },
+            "$DATABASE_URI = ?", arrayOf(databaseUri)
+        )
+    }
+
+    fun deleteAllKeyFiles() {
+        helper.writableDatabase
+            .update(TABLE, ContentValues().apply { putNull(KEYFILE_URI) }, null, null)
+    }
+
+    fun deleteAll() {
+        helper.writableDatabase.delete(TABLE, null, null)
+    }
+
+    companion object {
+        private const val TABLE = "file_database_history"
+        private const val DATABASE_URI = "database_uri"
+        private const val DATABASE_ALIAS = "database_alias"
+        private const val KEYFILE_URI = "keyfile_uri"
+        private const val READ_ONLY = "read_only"
+        private const val USER_VERIFICATION = "user_verification"
+        private const val UPDATED = "updated"
+
+        const val CREATE_TABLE = "CREATE TABLE $TABLE (" +
+                "$DATABASE_URI TEXT NOT NULL PRIMARY KEY, " +
+                "$DATABASE_ALIAS TEXT NOT NULL, " +
+                "$KEYFILE_URI TEXT, " +
+                "$READ_ONLY INTEGER, " +
+                "$USER_VERIFICATION INTEGER, " +
+                "$UPDATED INTEGER NOT NULL)"
+    }
 }

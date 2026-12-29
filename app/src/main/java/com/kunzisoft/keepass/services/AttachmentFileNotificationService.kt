@@ -36,7 +36,7 @@ import com.kunzisoft.keepass.model.EntryAttachmentState
 import com.kunzisoft.keepass.model.StreamDirection
 import com.kunzisoft.keepass.tasks.BinaryDatabaseManager
 import com.kunzisoft.keepass.utils.AppUtil.randomRequestCode
-import com.kunzisoft.keepass.utils.UriUtil.getDocumentFile
+import com.kunzisoft.keepass.utils.DocumentInfo.Companion.getDocumentInfo
 import com.kunzisoft.keepass.utils.getParcelableExtraCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,7 +210,7 @@ class AttachmentFileNotificationService: LockNotificationService() {
                 }, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
         )
 
-        val fileName = attachmentNotification.uri.getDocumentFile(this)?.name
+        val fileName = attachmentNotification.uri.getDocumentInfo(this)?.name
                 ?: attachmentNotification.uri.path
 
         val builder = buildNewNotification().apply {
