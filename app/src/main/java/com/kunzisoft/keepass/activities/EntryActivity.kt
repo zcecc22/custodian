@@ -48,7 +48,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.tabs.TabLayout
 import com.kunzisoft.keepass.R
-import com.kunzisoft.keepass.activities.fragments.EntryFragment
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.createFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerCreateFile
 import com.kunzisoft.keepass.activities.legacy.DatabaseLockActivity
@@ -64,7 +63,6 @@ import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.Tags
 import com.kunzisoft.keepass.database.element.template.TemplateField
 import com.kunzisoft.keepass.database.helper.getLocalizedName
-import com.kunzisoft.keepass.education.EntryActivityEducation
 import com.kunzisoft.keepass.model.EntryAttachmentState
 import com.kunzisoft.keepass.services.AttachmentFileNotificationService
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.ACTION_DATABASE_DELETE_ENTRY_HISTORY
@@ -111,7 +109,6 @@ class EntryActivity : DatabaseLockActivity() {
     private val mAttachmentsViewModel: AttachmentsViewModel by viewModels()
     private val mUserVerificationViewModel: UserVerificationViewModel by viewModels()
 
-    private val mEntryActivityEducation = EntryActivityEducation(this)
 
     private var mAttachmentFileBinderManager: AttachmentFileBinderManager = AttachmentFileBinderManager()
     private var mAttachmentSelected: Attachment? = null
@@ -482,11 +479,6 @@ class EntryActivity : DatabaseLockActivity() {
             if (mEntryViewModel.entryHistoryActionsAllowed()) {
                 inflater.inflate(R.menu.entry_history, menu)
             }
-
-            // Show education views
-            launchEducationalHints {
-                performedNextEducation(menu)
-            }
         }
         return true
     }
@@ -505,40 +497,6 @@ class EntryActivity : DatabaseLockActivity() {
         }
         mEntryViewModel.applyToolbarColors()
         return super.onPrepareOptionsMenu(menu)
-    }
-
-    private fun performedNextEducation(menu: Menu) {
-        val entryFragment = supportFragmentManager.findFragmentByTag(ENTRY_FRAGMENT_TAG)
-                as? EntryFragment?
-        val entryFieldCopyView: View? = entryFragment?.firstEntryFieldCopyView()
-        val entryCopyEducationPerformed = entryFieldCopyView != null
-                && mEntryActivityEducation.checkAndPerformedEntryCopyEducation(
-                entryFieldCopyView,
-                {
-                    val appNameString = getString(R.string.app_name)
-                    timeoutCopyToClipboard(
-                        label = appNameString,
-                        value = appNameString,
-                        sensitive = false
-                    )
-                },
-                {
-                    performedNextEducation(menu)
-                })
-
-        if (!entryCopyEducationPerformed) {
-            val menuEditView = editFab
-            // entryEditEducationPerformed
-            menuEditView != null && mEntryActivityEducation.checkAndPerformedEntryEditEducation(
-                    menuEditView,
-                    {
-                        requestEdition()
-                    },
-                    {
-                        performedNextEducation(menu)
-                    }
-            )
-        }
     }
 
     private fun requestEdition() {

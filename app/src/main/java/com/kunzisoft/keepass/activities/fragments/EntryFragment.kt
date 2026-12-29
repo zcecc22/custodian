@@ -267,19 +267,6 @@ class EntryFragment: DatabaseFragment() {
         templateView.reload()
     }
 
-    /* -------------
-     * Education
-     * -------------
-     */
-
-    fun firstEntryFieldCopyView(): View? {
-        return try {
-            templateView.getActionImageView()
-        } catch (_: Exception) {
-            null
-        }
-    }
-
     companion object {
 
         fun getInstance(): EntryFragment {

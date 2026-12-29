@@ -25,17 +25,11 @@ import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.view.MenuItem
 import android.view.View
-import android.widget.Button
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.text.HtmlCompat
-import androidx.core.view.isVisible
-import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.stylish.StylishActivity
-import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
-import com.kunzisoft.keepass.utils.AppUtil.isKeeProAppInstalled
-import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 import com.kunzisoft.keepass.utils.getPackageInfoCompat
 import org.joda.time.DateTime
 
@@ -51,12 +45,6 @@ class AboutActivity : StylishActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-
-        val appName = if (this.isContributingUser())
-            getString(R.string.app_name) + " " + getString(R.string.app_name_part3)
-         else
-            getString(R.string.app_name)
-        findViewById<TextView>(R.id.activity_about_app_name).text = appName
 
         var version: String
         try {
@@ -82,19 +70,6 @@ class AboutActivity : StylishActivity() {
             movementMethod = LinkMovementMethod.getInstance()
             text = HtmlCompat.fromHtml(getString(R.string.html_about_privacy),
                 HtmlCompat.FROM_HTML_MODE_LEGACY)
-        }
-
-        findViewById<TextView>(R.id.activity_about_contribution_text).apply {
-            movementMethod = LinkMovementMethod.getInstance()
-            text = HtmlCompat.fromHtml(getString(R.string.html_about_contribution),
-                    HtmlCompat.FROM_HTML_MODE_LEGACY)
-        }
-
-        findViewById<Button>(R.id.activity_about_support_button).apply {
-            text = getString(R.string.contribute)
-            setOnClickListener {
-                openContributionLink()
-            }
         }
     }
 

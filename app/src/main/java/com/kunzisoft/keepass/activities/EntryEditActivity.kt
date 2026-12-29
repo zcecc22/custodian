@@ -52,7 +52,6 @@ import com.kunzisoft.keepass.activities.dialogs.FileTooBigDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.FileTooBigDialogFragment.Companion.MAX_WARNING_BINARY_FILE
 import com.kunzisoft.keepass.activities.dialogs.OverwriteDataDialogFragment
 import com.kunzisoft.keepass.activities.dialogs.ReplaceFileDialogFragment
-import com.kunzisoft.keepass.activities.fragments.EntryEditFragment
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.openFile
 import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.registerOpenFile
@@ -76,7 +75,6 @@ import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.GroupId
 import com.kunzisoft.keepass.database.element.node.NodeId
 import com.kunzisoft.keepass.database.element.security.ProtectedString
-import com.kunzisoft.keepass.education.EntryEditActivityEducation
 import com.kunzisoft.keepass.model.DataTime
 import com.kunzisoft.keepass.model.EntryAttachmentState
 import com.kunzisoft.keepass.model.EntryInfo
@@ -149,8 +147,6 @@ class EntryEditActivity : DatabaseLockActivity() {
         }
     }
 
-    // Education
-    private var mEntryEditActivityEducation = EntryEditActivityEducation(this)
 
     private var mIconSelectionActivityResultLauncher = IconPickerActivity.registerIconSelectionForResult(this) { icon ->
         mEntryEditViewModel.selectIcon(icon)
@@ -168,9 +164,6 @@ class EntryEditActivity : DatabaseLockActivity() {
             }
         }
         mEntryEditViewModel.passwordField = null
-        launchEducationalHints {
-            performedNextEducation()
-        }
     }
 
     override fun manageDatabaseInfo(): Boolean = true
@@ -643,9 +636,6 @@ class EntryEditActivity : DatabaseLockActivity() {
         super.onCreateOptionsMenu(menu)
         if (mEntryEditViewModel.entryLoaded) {
             menuInflater.inflate(R.menu.entry_edit, menu)
-            launchEducationalHints {
-                performedNextEducation()
-            }
         }
         return true
     }
@@ -664,79 +654,6 @@ class EntryEditActivity : DatabaseLockActivity() {
             isVisible = isEnabled
         }
         return super.onPrepareOptionsMenu(menu)
-    }
-
-    private fun performedNextEducation() {
-
-        val entryEditFragment = supportFragmentManager.findFragmentById(R.id.entry_edit_content)
-                as? EntryEditFragment?
-        val generatePasswordView = entryEditFragment?.getActionImageView()
-        val generatePasswordEductionPerformed = generatePasswordView != null
-                && mEntryEditActivityEducation.checkAndPerformedGeneratePasswordEducation(
-            generatePasswordView,
-            {
-                entryEditFragment.launchGeneratePasswordEductionAction()
-            },
-            {
-                performedNextEducation()
-            }
-        )
-
-        if (!generatePasswordEductionPerformed) {
-            val addNewFieldView: View? = entryEditAddToolBar?.findViewById(R.id.menu_add_field)
-            val addNewFieldEducationPerformed = mEntryEditViewModel.allowCustomFields
-                    && addNewFieldView != null
-                    && addNewFieldView.isVisible
-                    && mEntryEditActivityEducation.checkAndPerformedEntryNewFieldEducation(
-                    addNewFieldView,
-                    {
-                        addNewCustomField()
-                    },
-                    {
-                        performedNextEducation()
-                    }
-            )
-            if (!addNewFieldEducationPerformed) {
-                val attachmentView: View? = entryEditAddToolBar?.findViewById(R.id.menu_add_attachment)
-                val addAttachmentEducationPerformed = attachmentView != null
-                        && attachmentView.isVisible
-                        && mEntryEditActivityEducation.checkAndPerformedAttachmentEducation(
-                        attachmentView,
-                        {
-                            addNewAttachment()
-                        },
-                        {
-                            performedNextEducation()
-                        }
-                )
-                if (!addAttachmentEducationPerformed) {
-                    val setupOtpView: View? = entryEditAddToolBar?.findViewById(R.id.menu_add_otp)
-                    val validateEntryEducationPerformed = setupOtpView != null
-                            && setupOtpView.isVisible
-                            && mEntryEditActivityEducation.checkAndPerformedSetUpOTPEducation(
-                            setupOtpView,
-                            {
-                                setupOtp()
-                            },
-                            {
-                                performedNextEducation()
-                            }
-                    )
-                    if (!validateEntryEducationPerformed) {
-                        val entryValidateView = validateButton
-                        mEntryEditViewModel.allowCustomFields
-                                && entryValidateView != null
-                                && entryValidateView.isVisible
-                                && mEntryEditActivityEducation.checkAndPerformedValidateEntryEducation(
-                                entryValidateView,
-                                {
-                                    requestEntryValidation()
-                                }
-                        )
-                    }
-                }
-            }
-        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

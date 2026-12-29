@@ -2,7 +2,6 @@ package com.kunzisoft.keepass.view
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
 import androidx.core.view.isVisible
 import com.kunzisoft.keepass.database.element.Field
 import com.kunzisoft.keepass.database.element.template.TemplateAttribute
@@ -145,10 +144,6 @@ class TemplateView @JvmOverloads constructor(
                 }
             }
         }
-    }
-
-    override fun getActionImageView(): View? {
-        return findViewWithTag<TextFieldView?>(FIELD_PASSWORD_TAG)?.getCopyButtonView()
     }
 
     override fun populateViewsWithEntryInfo(showEmptyFields: Boolean): List<ViewField>  {

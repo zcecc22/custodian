@@ -24,8 +24,6 @@ import android.content.Intent
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.view.View.GONE
@@ -68,6 +66,8 @@ abstract class StylishActivity : AppCompatActivity() {
     open fun applyCustomStyle(): Boolean = true
 
     open fun finishActivityIfReloadRequested(): Boolean = false
+
+    protected open fun reloadAllowed(): Boolean = true
 
     open fun reloadActivity() {
         if (finishActivityIfReloadRequested()) finish() else recreate()
@@ -115,12 +115,6 @@ abstract class StylishActivity : AppCompatActivity() {
         AppUtil.setScreenshotMode(window, isEnabled)
     }
 
-    protected open fun launchEducationalHints(hint: ()-> Unit) {
-        Handler(Looper.getMainLooper()).post {
-            hint()
-        }
-    }
-
     override fun onResume() {
         super.onResume()
 
@@ -128,8 +122,8 @@ abstract class StylishActivity : AppCompatActivity() {
             || DATABASE_PREFERENCE_CHANGED) {
             DATABASE_PREFERENCE_CHANGED = false
             Log.d(this.javaClass.name, "Theme change detected, restarting activity")
-            // To prevent KitKat bugs
-            launchEducationalHints { reloadActivity() }
+            if (reloadAllowed())
+                window.decorView.post { reloadActivity() }
         }
         setScreenshotMode(PreferencesUtil.isScreenshotModeEnabled(this))
     }

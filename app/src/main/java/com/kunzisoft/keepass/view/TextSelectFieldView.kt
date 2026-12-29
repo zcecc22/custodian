@@ -148,10 +148,6 @@ class TextSelectFieldView @JvmOverloads constructor(context: Context,
         valueSpinnerAdapter.fontVisibility = fontInVisibility
     }
 
-    fun getActionImageView(): View {
-        return actionImageButton
-    }
-
     override var label: String
         get() {
             return labelView.hint?.toString() ?: ""

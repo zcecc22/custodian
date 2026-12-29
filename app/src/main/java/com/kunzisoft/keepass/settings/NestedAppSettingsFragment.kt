@@ -22,7 +22,6 @@ package com.kunzisoft.keepass.settings
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
@@ -36,7 +35,6 @@ import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.credentialprovider.autofill.KeeAutofillService.Companion.showAutofillDeviceSettings
 import com.kunzisoft.keepass.credentialprovider.autofill.isCredentialProviderActivated
-import com.kunzisoft.keepass.education.Education
 import com.kunzisoft.keepass.icons.IconPackChooser
 import com.kunzisoft.keepass.settings.preference.IconPackListPreference
 import com.kunzisoft.keepass.settings.preferencedialogfragment.AutofillBlocklistAppIdPreferenceDialogFragmentCompat
@@ -346,21 +344,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
                 IconPackChooser.setSelectedIconPack(newValue as String)
                 true
             }
-
-            findPreference<Preference>(getString(R.string.reset_education_screens_key))?.setOnPreferenceClickListener {
-                // To allow only one toast
-                if (mCount == 0) {
-                    val sharedPreferences = Education.getEducationSharedPreferences(activity)
-                    val editor = sharedPreferences.edit()
-                    for (resourceId in Education.educationResourcesKeys) {
-                        editor.putBoolean(getString(resourceId), false)
-                    }
-                    editor.apply()
-                    Toast.makeText(context, R.string.reset_education_screens_text, Toast.LENGTH_SHORT).show()
-                }
-                mCount++
-                false
-            }
         }
     }
 
@@ -380,9 +363,7 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
             getString(R.string.show_otp_token_key),
             getString(R.string.show_uuid_key),
             getString(R.string.list_size_key),
-            getString(R.string.monospace_font_fields_enable_key),
-            getString(R.string.enable_education_screens_key),
-            getString(R.string.reset_education_screens_key) -> {
+            getString(R.string.monospace_font_fields_enable_key) -> {
                 DATABASE_PREFERENCE_CHANGED = true
             }
         }
@@ -435,16 +416,6 @@ class NestedAppSettingsFragment : NestedSettingsFragment() {
     override fun onPause() {
         warningAlertDialog?.dismiss()
         super.onPause()
-    }
-
-    private var mCount = 0
-    override fun onStop() {
-        super.onStop()
-        activity?.let { activity ->
-            if (mCount == 10) {
-                Education.setEducationScreenReclickedPerformed(activity)
-            }
-        }
     }
 
     companion object {

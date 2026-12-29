@@ -414,19 +414,6 @@ class EntryEditFragment: DatabaseFragment() {
         }, 250)
     }
 
-    /* -------------
-     * Education
-     * -------------
-     */
-
-    fun getActionImageView(): View? {
-        return templateView.getActionImageView()
-    }
-
-    fun launchGeneratePasswordEductionAction() {
-        mEntryEditViewModel.requestPasswordSelection(templateView.getPasswordField())
-    }
-
     companion object {
         private val TAG = EntryEditFragment::class.java.name
     }

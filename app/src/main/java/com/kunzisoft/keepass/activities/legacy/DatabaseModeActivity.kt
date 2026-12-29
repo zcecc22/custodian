@@ -115,11 +115,7 @@ abstract class DatabaseModeActivity : DatabaseActivity() {
         }
     }
 
-    override fun launchEducationalHints(hint: ()-> Unit) {
-        if (mSpecialMode == SpecialMode.DEFAULT) {
-            super.launchEducationalHints(hint)
-        }
-    }
+    override fun reloadAllowed(): Boolean = mSpecialMode == SpecialMode.DEFAULT
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

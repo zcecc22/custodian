@@ -7,7 +7,6 @@ import android.text.method.PasswordTransformationMethod
 import android.text.method.SingleLineTransformationMethod
 import android.util.AttributeSet
 import android.util.TypedValue
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
@@ -98,10 +97,6 @@ open class TextEditFieldView @JvmOverloads constructor(
     override fun applyFontVisibility(fontInVisibility: Boolean) {
         if (fontInVisibility)
             valueView.applyFontVisibility()
-    }
-
-    fun getActionImageView(): View {
-        return actionImageButton
     }
 
     override var label: String

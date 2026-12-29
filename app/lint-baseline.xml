@@ -5,23 +5,7 @@
         id="ObsoleteLintCustomCheck"
         message="Library lint checks out of date;&#xA;these checks **will be skipped**!&#xA;&#xA;Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)&#xA;which was compiled against an older version of lint&#xA;than this one. This is usually fine, but not in this&#xA;case; some basic verification shows that the lint&#xA;check jar references (for example) the following API&#xA;which is no longer valid in this version of lint:&#xA;org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList&#xA;(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)&#xA;&#xA;Therefore, this lint check library is **not** included&#xA;in analysis. This affects the following lint checks:&#xA;`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`&#xA;&#xA;Recompile the checks against the latest version, or if&#xA;this is a check bundled with a third-party library, see&#xA;if there is a more recent version available.&#xA;&#xA;Version of Lint API this lint check is using is 14.&#xA;The Lint API version currently running is 16 (8.7+).">
         <location
-            file="$GRADLE_USER_HOME/caches/9.9.4/transforms/6353efdd5411461712958553c8b9a6bb/transformed/lifecycle-runtime-ktx-2.6.2/jars/lint.jar"/>
-    </issue>
-
-    <issue
-        id="SuspiciousIndentation"
-        message="Suspicious indentation: This is indented but is not continuing the previous expression (`val stringBuilder = `...)"
-        errorLine1="                stringBuilder.append(HtmlCompat.fromHtml(getString(R.string.html_text_dev_feature), HtmlCompat.FROM_HTML_MODE_LEGACY)).append(&quot;\n\n&quot;)"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/UnderDevelopmentFeatureDialogFragment.kt"
-            line="51"
-            column="17"/>
-        <location
-            file="src/main/java/com/kunzisoft/keepass/activities/dialogs/UnderDevelopmentFeatureDialogFragment.kt"
-            line="41"
-            column="13"
-            message="Previous statement here"/>
+            file="$GRADLE_USER_HOME/caches/9.9.4/transforms/4b7874ab29c96910f5ff695b3d0e8f20/transformed/lifecycle-runtime-ktx-2.6.2/jars/lint.jar"/>
     </issue>
 
     <issue
@@ -53,7 +37,7 @@
         errorLine2="                                                                       ~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="289"
+            line="285"
             column="72"/>
     </issue>
 
@@ -108,7 +92,7 @@
         errorLine2="    ^">
         <location
             file="src/main/res/values/strings.xml"
-            line="75"
+            line="74"
             column="5"/>
     </issue>
 
@@ -119,7 +103,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="172"
+            line="170"
             column="5"/>
     </issue>
 
@@ -130,7 +114,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="173"
+            line="171"
             column="5"/>
     </issue>
 
@@ -141,7 +125,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="174"
+            line="172"
             column="5"/>
     </issue>
 
@@ -152,7 +136,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="175"
+            line="173"
             column="5"/>
     </issue>
 
@@ -247,7 +231,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="1429"
+            line="1354"
             column="49"/>
     </issue>
 
@@ -258,7 +242,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/GroupActivity.kt"
-            line="1452"
+            line="1377"
             column="49"/>
     </issue>
 
@@ -912,56 +896,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.html_rose` appears to be unused"
-        errorLine1="    &lt;string name=&quot;html_rose&quot;>--,--`--,{@&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/donottranslate.xml"
-            line="49"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.custom_data` appears to be unused"
         errorLine1="    &lt;string name=&quot;custom_data&quot;>Custom data&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="98"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.html_text_dev_feature_thanks` appears to be unused"
-        errorLine1="    &lt;string name=&quot;html_text_dev_feature_thanks&quot;>Thanks a lot for your contribution.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="562"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.html_text_dev_feature_work_hard` appears to be unused"
-        errorLine1="    &lt;string name=&quot;html_text_dev_feature_work_hard&quot;>We are working hard to release this feature quickly.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="563"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.html_text_dev_feature_upgrade` appears to be unused"
-        errorLine1="    &lt;string name=&quot;html_text_dev_feature_upgrade&quot;>Remember to keep your app up to date by installing new versions.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="564"
+            line="96"
             column="13"/>
     </issue>
 
@@ -972,7 +912,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="577"
+            line="521"
             column="13"/>
     </issue>
 
@@ -1036,28 +976,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="        val editor = sharedPreferences.edit()"
-        errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/education/Education.kt"
-            line="93"
-            column="22"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="            getEducationSharedPreferences(context)"
-        errorLine2="            ^">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/education/Education.kt"
-            line="366"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `Context.withStyledAttributes` instead?"
         errorLine1="        val typedArray: TypedArray = context.obtainStyledAttributes("
         errorLine2="                                     ^">
@@ -1065,28 +983,6 @@
             file="src/main/java/com/kunzisoft/keepass/adapters/EntryAttachmentsItemsAdapter.kt"
             line="103"
             column="38"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension property `View.isVisible` instead?"
-        errorLine1="                &amp;&amp; createDatabaseButtonView!!.visibility == View.VISIBLE"
-        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/activities/FileDatabaseSelectActivity.kt"
-            line="408"
-            column="20"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `SharedPreferences.edit` instead?"
-        errorLine1="                    val editor = sharedPreferences.edit()"
-        errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/kunzisoft/keepass/settings/NestedAppSettingsFragment.kt"
-            line="354"
-            column="34"/>
     </issue>
 
     <issue
@@ -1217,7 +1113,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
-            line="446"
+            line="442"
             column="37"/>
     </issue>
 
@@ -1228,7 +1124,7 @@
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
-            line="450"
+            line="446"
             column="36"/>
     </issue>
 
@@ -1239,7 +1135,7 @@
         errorLine2="                                   ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/kunzisoft/keepass/activities/dialogs/SetOTPDialogFragment.kt"
-            line="454"
+            line="450"
             column="36"/>
     </issue>
 
@@ -1262,28 +1158,6 @@
         <location
             file="src/main/res/layout/activity_about.xml"
             line="82"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_marginLeft`; already defining `layout_marginStart` with `targetSdkVersion` 37"
-        errorLine1="                            android:layout_marginLeft=&quot;2dp&quot;"
-        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_file_selection.xml"
-            line="91"
-            column="29"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_marginLeft`; already defining `layout_marginStart` with `targetSdkVersion` 37"
-        errorLine1="                            android:layout_marginLeft=&quot;8dp&quot;"
-        errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_file_selection.xml"
-            line="107"
             column="29"/>
     </issue>
 

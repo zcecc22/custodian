@@ -284,7 +284,6 @@ abstract class TemplateAbstractView<
     protected abstract fun buildDataTimeView(templateAttribute: TemplateAttribute,
                                              field: Field): TDateTimeView?
 
-    abstract fun getActionImageView(): View?
 
     fun setFontInVisibility(fontInVisibility: Boolean) {
         this.mFontInVisibility = fontInVisibility

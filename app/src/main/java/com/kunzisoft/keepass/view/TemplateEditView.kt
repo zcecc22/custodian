@@ -2,7 +2,6 @@ package com.kunzisoft.keepass.view
 
 import android.content.Context
 import android.util.AttributeSet
-import android.view.View
 import androidx.annotation.IdRes
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
@@ -224,10 +223,6 @@ class TemplateEditView @JvmOverloads constructor(
                 }
             }
         }
-    }
-
-    override fun getActionImageView(): View? {
-        return findViewWithTag<TextEditFieldView?>(FIELD_PASSWORD_TAG)?.getActionImageView()
     }
 
     fun setPasswordField(passwordField: Field) {

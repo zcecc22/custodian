@@ -20,12 +20,10 @@ import com.kunzisoft.keepass.credentialprovider.passkey.data.AndroidPrivilegedAp
 import com.kunzisoft.keepass.credentialprovider.passkey.util.PrivilegedAllowLists.retrieveCustomPrivilegedApps
 import com.kunzisoft.keepass.database.crypto.kdf.KdfLimits
 import com.kunzisoft.keepass.database.crypto.kdf.Limits
-import com.kunzisoft.keepass.education.Education
 import com.kunzisoft.keepass.model.AndroidOrigin
 import com.kunzisoft.keepass.model.AppOrigin
 import com.kunzisoft.keepass.model.SearchInfo
 import com.kunzisoft.keepass.settings.PreferencesUtil
-import com.kunzisoft.keepass.utils.UriUtil.openUrl
 import java.security.SecureRandom
 import kotlin.math.min
 
@@ -35,21 +33,6 @@ object AppUtil {
 
     fun randomRequestCode(): Int {
         return secureRandom.nextInt(Int.MAX_VALUE)
-    }
-
-    fun Context.isExternalAppInstalled(packageName: String, showError: Boolean = true): Boolean {
-        try {
-            this.applicationContext.packageManager.getPackageInfoCompat(
-                packageName,
-                PackageManager.GET_ACTIVITIES
-            )
-            Education.setEducationScreenReclickedPerformed(this)
-            return true
-        } catch (e: Exception) {
-            if (showError)
-                Log.e(AppUtil::class.simpleName, "App not accessible", e)
-        }
-        return false
     }
 
     fun Context.openExternalApp(packageName: String, sourcesURL: String? = null) {
@@ -74,21 +57,6 @@ object AppUtil {
         } catch (e: Exception) {
             Log.e(AppUtil::class.simpleName, "App cannot be open", e)
         }
-    }
-
-    /**
-     * Opens the contribution link
-     */
-    fun Context.openContributionLink() {
-        openUrl(R.string.contribution_url)
-    }
-
-    fun Context.isKeeProAppInstalled(): Boolean = isExternalAppInstalled(
-        this.getString(R.string.keepro_app_id), false)
-
-    fun Context.isContributingUser(): Boolean {
-        return (Education.isEducationScreenReclickedPerformed(this)
-                || isKeeProAppInstalled())
     }
 
     val Activity.isExported: Boolean

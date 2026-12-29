@@ -83,7 +83,6 @@ import com.kunzisoft.keepass.database.element.EntryId
 import com.kunzisoft.keepass.database.exception.AppOriginSignatureMismatchException
 import com.kunzisoft.keepass.database.exception.RegisterInReadOnlyDatabaseException
 import com.kunzisoft.keepass.database.helper.SearchHelper
-import com.kunzisoft.keepass.education.GroupActivityEducation
 import com.kunzisoft.keepass.model.DataTime
 import com.kunzisoft.keepass.model.EntryInfo
 import com.kunzisoft.keepass.model.GroupInfo
@@ -101,8 +100,6 @@ import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.settings.SettingsActivity
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.timeout.TimeoutHelper
-import com.kunzisoft.keepass.utils.AppUtil.isContributingUser
-import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 import com.kunzisoft.keepass.utils.KeyboardUtil.hideKeyboard
 import com.kunzisoft.keepass.utils.TimeUtil.datePickerToDataDate
 import com.kunzisoft.keepass.view.AddNodeButtonView
@@ -157,7 +154,6 @@ class GroupActivity : DatabaseLockActivity() {
     private val mMainCredentialDialogViewModel: MainCredentialDialogViewModel by viewModels()
     private val mUserVerificationViewModel: UserVerificationViewModel by viewModels()
 
-    private val mGroupActivityEducation = GroupActivityEducation(this)
 
     private var mBreadcrumbAdapter: BreadcrumbAdapter? = null
 
@@ -344,7 +340,6 @@ class GroupActivity : DatabaseLockActivity() {
             inflateMenu(R.menu.settings)
             inflateMenu(R.menu.database_extra)
             inflateMenu(R.menu.about)
-            inflateMenu(R.menu.contribute)
             setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.menu_app_settings -> {
@@ -381,9 +376,6 @@ class GroupActivity : DatabaseLockActivity() {
                     }
                     R.id.menu_lock_all -> {
                         lockAndExit()
-                    }
-                    R.id.menu_contribute -> {
-                        this@GroupActivity.openContributionLink()
                     }
                     R.id.menu_about -> {
                         startActivity(Intent(this@GroupActivity, AboutActivity::class.java))
@@ -1041,10 +1033,6 @@ class GroupActivity : DatabaseLockActivity() {
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_save_copy_to)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_about)?.isVisible = modeCondition
-            menu.findItem(R.id.menu_contribute)?.apply {
-                title = getString(R.string.contribute)
-                isVisible = !context.isContributingUser() && modeCondition
-            }
         }
     }
 
@@ -1075,72 +1063,9 @@ class GroupActivity : DatabaseLockActivity() {
             }
 
             prepareDatabaseNavMenu()
-
-            // Launch education screen
-            launchEducationalHints {
-                performedNextEducation(menu)
-            }
         }
 
         return true
-    }
-
-    private fun performedNextEducation(menu: Menu) {
-
-        // If no node, show education to add new one
-        val addNodeButtonEducationPerformed = !mGroupViewModel.actionNodeInProgress()
-                && addNodeButtonView?.addButtonView != null
-                && addNodeButtonView!!.isEnable
-                && mGroupActivityEducation.checkAndPerformedAddNodeButtonEducation(
-            addNodeButtonView?.addButtonView!!,
-            {
-                addNodeButtonView?.openButtonIfClose()
-            },
-            {
-                performedNextEducation(menu)
-            }
-        )
-        if (!addNodeButtonEducationPerformed) {
-
-            val searchMenuEducationPerformed = toolbar != null
-                    && toolbar!!.findViewById<View>(R.id.menu_search) != null
-                    && mGroupActivityEducation.checkAndPerformedSearchMenuEducation(
-                toolbar!!.findViewById(R.id.menu_search),
-                {
-                    menu.findItem(R.id.menu_search).expandActionView()
-                },
-                {
-                    performedNextEducation(menu)
-                })
-
-            if (!searchMenuEducationPerformed) {
-
-                val sortMenuEducationPerformed = toolbar != null
-                        && toolbar!!.findViewById<View>(R.id.menu_sort) != null
-                        && mGroupActivityEducation.checkAndPerformedSortMenuEducation(
-                    toolbar!!.findViewById(R.id.menu_sort),
-                    {
-                        onOptionsItemSelected(menu.findItem(R.id.menu_sort))
-                    },
-                    {
-                        performedNextEducation(menu)
-                    })
-
-                if (!sortMenuEducationPerformed) {
-                    // lockMenuEducationPerformed
-                    val lockButtonView = findViewById<View>(R.id.lock_button)
-                    lockButtonView != null
-                            && mGroupActivityEducation.checkAndPerformedLockMenuEducation(
-                        lockButtonView,
-                        {
-                            lockAndExit()
-                        },
-                        {
-                            performedNextEducation(menu)
-                        })
-                }
-            }
-        }
     }
 
     override fun hideHomeButtonIfModeIsNotDefault(): Boolean {

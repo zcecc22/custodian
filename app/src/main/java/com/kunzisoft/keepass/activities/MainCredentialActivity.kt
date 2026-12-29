@@ -23,7 +23,6 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -35,7 +34,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
-import androidx.biometric.BiometricManager
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.commit
@@ -50,7 +48,6 @@ import com.kunzisoft.keepass.activities.helpers.ExternalFileHelper.setOpenFileCl
 import com.kunzisoft.keepass.activities.legacy.DatabaseModeActivity
 import com.kunzisoft.keepass.app.database.FileDatabaseHistoryAction
 import com.kunzisoft.keepass.biometric.DeviceUnlockFragment
-import com.kunzisoft.keepass.biometric.DeviceUnlockManager
 import com.kunzisoft.keepass.biometric.deviceUnlockError
 import com.kunzisoft.keepass.credentialprovider.EntrySelectionHelper
 import com.kunzisoft.keepass.credentialprovider.SpecialMode
@@ -60,7 +57,6 @@ import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.Database.Companion.DEFAULT_PASSWORD_ENCODING
 import com.kunzisoft.keepass.database.exception.DuplicateUuidDatabaseException
 import com.kunzisoft.keepass.database.exception.FileNotFoundDatabaseException
-import com.kunzisoft.keepass.education.PasswordActivityEducation
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.model.CipherDecryptDatabase
 import com.kunzisoft.keepass.model.CipherEncryptDatabase
@@ -75,7 +71,6 @@ import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.READ_ONLY_KEY
 import com.kunzisoft.keepass.services.DatabaseTaskNotificationService.Companion.USER_VERIFICATION_KEY
 import com.kunzisoft.keepass.settings.AppearanceSettingsActivity
-import com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity
 import com.kunzisoft.keepass.settings.PreferencesUtil
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.utils.MenuUtil
@@ -108,7 +103,6 @@ class MainCredentialActivity : DatabaseModeActivity() {
     private val mMainCredentialViewModel: MainCredentialViewModel by viewModels()
     private val mDeviceUnlockViewModel: DeviceUnlockViewModel by viewModels()
 
-    private val mPasswordActivityEducation = PasswordActivityEducation(this)
 
     // Manage keyfile selection
     private var openFileResultLauncher: ExternalFileHelper.OpenFileResultLauncher = registerOpenFile { uri ->
@@ -502,91 +496,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         super.onCreateOptionsMenu(menu)
 
-        launchEducation(menu)
 
         return true
-    }
-
-    // To fix multiple view education
-    private var performedEductionInProgress = false
-    private fun launchEducation(menu: Menu) {
-        if (!performedEductionInProgress) {
-            performedEductionInProgress = true
-            // Show education views
-            launchEducationalHints {
-                performedNextEducation(menu)
-            }
-        }
-    }
-
-    private fun performedNextEducation(menu: Menu) {
-        val educationToolbar = toolbar
-        val unlockEducationPerformed = educationToolbar != null
-                && mPasswordActivityEducation.checkAndPerformedUnlockEducation(
-                educationToolbar,
-                        {
-                            performedNextEducation(menu)
-                        },
-                        {
-                            performedNextEducation(menu)
-                        })
-        if (!unlockEducationPerformed) {
-            val readOnlyEducationPerformed =
-                    educationToolbar?.findViewById<View>(R.id.menu_open_file_read_mode_key) != null
-                    && mPasswordActivityEducation.checkAndPerformedReadOnlyEducation(
-                    educationToolbar.findViewById(R.id.menu_open_file_read_mode_key),
-                    {
-                        try {
-                            menu.findItem(R.id.menu_open_file_read_mode_key)
-                        } catch (e: Exception) {
-                            Log.e(TAG, "Unable to find read mode menu", e)
-                        }
-                        performedNextEducation(menu)
-                    },
-                    {
-                        performedNextEducation(menu)
-                    })
-            if (!readOnlyEducationPerformed) {
-                val userVerificationEducationPerformed =
-                    educationToolbar?.findViewById<View>(R.id.menu_open_file_user_verification_mode_key) != null
-                            && mPasswordActivityEducation.checkAndPerformedUserVerificationEducation(
-                        educationToolbar.findViewById(R.id.menu_open_file_user_verification_mode_key),
-                        {
-                            try {
-                                menu.findItem(R.id.menu_open_file_user_verification_mode_key)
-                            } catch (e: Exception) {
-                                Log.e(TAG, "Unable to find user verification mode menu", e)
-                            }
-                            performedNextEducation(menu)
-                        },
-                        {
-                            performedNextEducation(menu)
-                        })
-                try {
-                    if (!userVerificationEducationPerformed) {
-                        val biometricCanAuthenticate = DeviceUnlockManager.canAuthenticate(this)
-                        if ((biometricCanAuthenticate == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
-                                    || biometricCanAuthenticate == BiometricManager.BIOMETRIC_SUCCESS)
-                            && deviceUnlockButton != null
-                        ) {
-                            mPasswordActivityEducation.checkAndPerformedBiometricEducation(
-                                deviceUnlockButton!!,
-                                {
-                                    startActivity(
-                                        Intent(
-                                            this,
-                                            DeviceUnlockSettingsActivity::class.java
-                                        )
-                                    )
-                                },
-                                {
-
-                                })
-                        }
-                    }
-                } catch (_: Exception) {}
-            }
-        }
     }
 
     private fun changeDatabaseReadModeIcon(readOnlyMenuItem: MenuItem) {
