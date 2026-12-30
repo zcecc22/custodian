@@ -32,12 +32,16 @@ class SignInTest : DeviceTest() {
         shell("settings put secure credential_service_primary $provider")
         shell("settings put secure autofill_service " +
                 ComponentName(app, CustodianAutofillService::class.java).flattenToString())
+        val keyboard = ComponentName(loginApp, PlainKeyboard::class.java.name).flattenToShortString()
+        shell("ime enable $keyboard")
+        shell("ime set $keyboard")
     }
 
     @After
     fun stepBack() {
         listOf("credential_service", "credential_service_primary", "autofill_service")
             .forEach { shell("settings delete secure $it") }
+        shell("ime reset")
         shell("am force-stop $loginApp")
     }
 
