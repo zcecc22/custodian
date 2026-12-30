@@ -115,7 +115,7 @@ class EntryEditView @JvmOverloads constructor(
     }
 
     private fun textButton(viewId: Int, textId: Int, onClick: () -> Unit) =
-        MaterialButton(context, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             id = viewId
             setText(textId)
             layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)

@@ -48,6 +48,7 @@ import xyz.frentzel.custodian.database.element.security.MemoryProtectionConfig
 import xyz.frentzel.custodian.database.element.template.Template
 import xyz.frentzel.custodian.database.element.template.TemplateEngineCompatible
 import xyz.frentzel.custodian.database.exception.DatabaseOutputException
+import xyz.frentzel.custodian.database.exception.EmptyKeyDatabaseException
 import xyz.frentzel.custodian.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_31
 import xyz.frentzel.custodian.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_40
 import xyz.frentzel.custodian.database.file.DatabaseHeaderKDBX.Companion.FILE_VERSION_41
@@ -262,6 +263,40 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
     fun deriveCompositeKey(
     ) {
         this.masterKey = mCompositeKey.toMasterKey()
+    }
+
+    val isPasswordAlone: Boolean
+        get() = mCompositeKey.passwordData != null && mCompositeKey.keyFileData == null
+
+    @Throws(EmptyKeyDatabaseException::class)
+    fun withVaultSettings(write: () -> Unit) {
+        val password = mCompositeKey.passwordData ?: throw EmptyKeyDatabaseException()
+        val algorithm = encryptionAlgorithm
+        val engine = kdfEngine
+        val keptVersion = kdbxVersion
+        val keptSettingsChanged = settingsChanged
+        val compositeKey = mCompositeKey
+        val keptMasterKey = masterKey
+        val keptFinalKey = finalKey
+        val keptHmacKey = hmacKey
+        try {
+            encryptionAlgorithm = EncryptionAlgorithm.AESRijndael
+            if (engine !is AesKdf) {
+                kdfEngine = AesKdf().apply { setKeyRounds(VAULT_KEY_ROUNDS) }
+            }
+            kdbxVersion = maxOf(getMinKdbxVersion(), FILE_VERSION_40)
+            mCompositeKey = CompositeKey(passwordData = password)
+            write()
+        } finally {
+            encryptionAlgorithm = algorithm
+            kdfEngine = engine
+            kdbxVersion = keptVersion
+            mCompositeKey = compositeKey
+            masterKey = keptMasterKey
+            finalKey = keptFinalKey
+            hmacKey = keptHmacKey
+            settingsChanged = keptSettingsChanged
+        }
     }
 
     fun copyMasterKeyFrom(databaseVersioned: DatabaseKDBX) {
@@ -820,6 +855,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         private const val BACKUP_FOLDER_TITLE = "Backup"
         private val TAG = DatabaseKDBX::class.java.name
 
+        /** As in Vault's own export */
+        private const val VAULT_KEY_ROUNDS = 10_000_000uL
         private const val DEFAULT_HISTORY_MAX_ITEMS = 10 // -1 unlimited
         private const val DEFAULT_HISTORY_MAX_SIZE = (6 * 1024 * 1024).toLong() // -1 unlimited
     }

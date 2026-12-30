@@ -23,6 +23,7 @@ import xyz.frentzel.custodian.activities.dialogs.DatabaseChangedDialogFragment.C
 import xyz.frentzel.custodian.activities.dialogs.PasswordEncodingDialogFragment
 import xyz.frentzel.custodian.credentialprovider.EntrySelectionHelper.setActivityResult
 import xyz.frentzel.custodian.database.ContextualDatabase
+import xyz.frentzel.custodian.database.FileChangedAnswer
 import xyz.frentzel.custodian.database.DatabaseTaskProvider.Companion.startDatabaseService
 import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.model.SnapFileDatabaseInfo
@@ -152,6 +153,10 @@ abstract class DatabaseActivity : SecureActivity(), DatabaseRetrieval {
                                     }
                                 }
 
+                                is DatabaseViewModel.ActionState.AskAboutFileChanged -> {
+                                    askAboutFileChanged()
+                                }
+
                                 is DatabaseViewModel.ActionState.OnDatabaseActionRequested -> {
                                     startDatabasePermissionService(
                                         uiState.bundle,
@@ -172,6 +177,7 @@ abstract class DatabaseActivity : SecureActivity(), DatabaseRetrieval {
                                 }
 
                                 is DatabaseViewModel.ActionState.OnDatabaseActionFinished -> {
+                                    fileChangedDialog?.dismiss()
                                     errorCoordinatorView()?.showActionErrorIfNeeded(uiState.result)
                                         ?: showActionErrorIfNeeded(uiState.result)
                                     onDatabaseActionFinished(
@@ -299,6 +305,33 @@ abstract class DatabaseActivity : SecureActivity(), DatabaseRetrieval {
                 )
             }
         }
+    }
+
+    private var fileChangedDialog: AlertDialog? = null
+
+    /** A save waits for the answer. Outside taps don't count, as they could lose an entry. */
+    private fun askAboutFileChanged() {
+        if (fileChangedDialog?.isShowing == true) return
+        fileChangedDialog = AlertDialog.Builder(this)
+            .setTitle(R.string.file_changed_title)
+            .setMessage(R.string.file_changed_message)
+            .setPositiveButton(R.string.file_changed_merge) { _, _ ->
+                mDatabaseViewModel.answerFileChanged(FileChangedAnswer.MERGE)
+            }
+            .setNeutralButton(R.string.file_changed_overwrite) { _, _ ->
+                mDatabaseViewModel.answerFileChanged(FileChangedAnswer.OVERWRITE)
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                mDatabaseViewModel.answerFileChanged(FileChangedAnswer.CANCEL)
+            }
+            .setCancelable(false)
+            .show()
+    }
+
+    override fun onDestroy() {
+        // The next activity asks again
+        fileChangedDialog?.dismiss()
+        super.onDestroy()
     }
 
     private fun showDatabaseInfoReloadedDialog(fixDuplicateUuid: Boolean) {

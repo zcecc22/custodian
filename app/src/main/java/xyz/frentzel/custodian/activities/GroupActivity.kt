@@ -35,6 +35,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.Toolbar
@@ -163,6 +164,12 @@ class GroupActivity : DatabaseLockActivity() {
     private var createDatabaseBackupFileResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
         uri?.let {
             saveDatabaseTo(it)
+        }
+    }
+
+    private var createVaultCopyResultLauncher: ActivityResultLauncher<String> = registerCreateDatabaseFile { uri ->
+        uri?.let {
+            saveDatabaseTo(it, forVault = true)
         }
     }
 
@@ -368,6 +375,19 @@ class GroupActivity : DatabaseLockActivity() {
                         } else {
                             // Create document directly without verification
                             createDatabaseBackupFile()
+                        }
+                    }
+                    R.id.menu_save_copy_for_vault -> {
+                        if (mDatabaseAllowUserVerification) {
+                            checkUserVerification(
+                                userVerificationViewModel = mUserVerificationViewModel,
+                                dataToVerify = UserVerificationData(
+                                    actionType = UserVerificationActionType.SAVE_COPY_FOR_VAULT,
+                                    database = mDatabase
+                                )
+                            )
+                        } else {
+                            createVaultCopy()
                         }
                     }
                     R.id.menu_lock_all -> {
@@ -686,6 +706,9 @@ class GroupActivity : DatabaseLockActivity() {
                             UserVerificationActionType.SAVE_DATABASE_COPY_TO -> {
                                 createDatabaseBackupFile()
                             }
+                            UserVerificationActionType.SAVE_COPY_FOR_VAULT -> {
+                                createVaultCopy()
+                            }
                             else -> {}
                         }
                     }
@@ -751,6 +774,26 @@ class GroupActivity : DatabaseLockActivity() {
             addCurrentDateToName = true,
             extension = mDatabase?.defaultFileExtension
         )
+    }
+
+    /** Vault reads one kind of file only, whatever this database uses */
+    private fun createVaultCopy() {
+        val create = {
+            createDatabaseFile(
+                createVaultCopyResultLauncher,
+                addCurrentDateToName = true,
+                extension = mDatabase?.defaultFileExtension
+            )
+        }
+        if (mDatabase?.isPasswordAlone == true) {
+            create()
+        } else {
+            AlertDialog.Builder(this)
+                .setMessage(R.string.vault_copy_without_key_file)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok) { _, _ -> create() }
+                .show()
+        }
     }
 
     override fun viewToInvalidateTimeout(): View? = drawerLayout
@@ -1000,6 +1043,7 @@ class GroupActivity : DatabaseLockActivity() {
             menu.findItem(R.id.menu_app_settings)?.isVisible = modeCondition
             menu.findItem(R.id.menu_merge_from)?.isVisible = mGroupViewModel.mergeFromDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_save_copy_to)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
+            menu.findItem(R.id.menu_save_copy_for_vault)?.isVisible = mGroupViewModel.copyToDatabaseActionAllowed() && modeCondition
             menu.findItem(R.id.menu_about)?.isVisible = modeCondition
         }
     }
@@ -1301,7 +1345,7 @@ class GroupActivity : DatabaseLockActivity() {
                 selectionAction = { intentSenderMode, typeMode, searchInfo ->
                     SearchHelper.checkAutoSearchInfo(
                         context = activity,
-                        database = database,
+                        knownDatabase = database,
                         searchInfo = searchInfo,
                         onItemsFound = { _, items ->
                             when (typeMode) {

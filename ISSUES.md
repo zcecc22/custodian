@@ -4,7 +4,8 @@ What is open, most important first. Remove an item when it is done; git keeps th
 
 ## Check on a phone
 
-None of this can be checked by the JVM tests. CI's emulator covers one unlock and lock.
+The emulator covers unlocking, signing in to a test app with a password and a passkey, creating one, and autofill.
+It has no browser, fingerprint, cloud app or real speed.
 
 1. **Unlock time with a real database.** Argon2 now runs in Java. 1 to 3 s is a guess; only a computer was
    measured (0.3 s for 64 MiB and 10 passes). If it is too slow, lower the passes or use AES-KDF.
@@ -20,7 +21,9 @@ None of this can be checked by the JVM tests. CI's emulator covers one unlock an
 7. **Rewritten controls**: the entry form (also rotated), the settings, the tabs of the icon picker for groups, image
    attachments.
 8. **Every screen in the new theme**, above all entry, entry editor, groups, dialogs and notifications.
-9. **Exchange with Vault**: a login with a passkey, there and back, with AES-KDF. Then sign in with it.
+9. **Exchange with Vault**: a login with a passkey, there and back, with "Save a copy for Vault". Then sign in with it.
+10. **A file in a cloud app**: change it on a computer while it is open here, then save. Custodian must ask. Some cloud apps
+    may show an old copy for a while, or change the file themselves, which would make it ask too often.
 
 ## Before the first release (user)
 
@@ -30,11 +33,7 @@ None of this can be checked by the JVM tests. CI's emulator covers one unlock an
 
 ## Backlog
 
-1. **Update AndroidX and Material.** Versions are the ones upstream used in 4.6.3 (Material 1.9, Core 1.10). No
-   known vulnerabilities (OSV, 2026-12-29), but they are old.
-2. **Shrink the app with R8.** The build is unshrunk, as upstream's was. Needs keep rules, and the device tests against the
-   shrunk build.
-3. **Clear the lint baseline** (133 inherited findings), then remove the file.
-4. **Refresh the public suffix list** (`app/src/main/assets/publicsuffixes`) and write down how it is made.
-5. **Follow upstream.** Last commit reviewed: `e0500775e` (4.6.3).
-6. **Direct link with Vault.** This would end "no network access", so it needs its own design and threat model first.
+1. **Clear the lint baseline** (125 inherited findings), then remove the file.
+2. **Refresh the public suffix list** (`app/src/main/assets/publicsuffixes`) and write down how it is made.
+3. **Follow upstream.** Last commit reviewed: `e0500775e` (4.6.3).
+4. **Direct link with Vault.** This would end "no network access", so it needs its own design and threat model first.

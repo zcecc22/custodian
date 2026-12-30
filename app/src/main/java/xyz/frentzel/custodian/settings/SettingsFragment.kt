@@ -1,14 +1,21 @@
 package xyz.frentzel.custodian.settings
 
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.hardware.biometrics.BiometricManager
+import android.util.Log
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.dialogs.SetMainCredentialDialogFragment
+import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.createDatabaseFile
+import xyz.frentzel.custodian.activities.helpers.ExternalFileHelper.registerCreateDatabaseFile
 import xyz.frentzel.custodian.activities.legacy.SecureActivity
 import xyz.frentzel.custodian.app.database.FileDatabaseHistoryAction
+import xyz.frentzel.custodian.app.database.PreviousVersion
 import xyz.frentzel.custodian.biometric.DeviceUnlockManager
 import xyz.frentzel.custodian.credentialprovider.autofill.isCredentialProviderActivated
 import xyz.frentzel.custodian.credentialprovider.autofill.CustodianAutofillService.Companion.showAutofillDeviceSettings
@@ -17,9 +24,39 @@ import xyz.frentzel.custodian.settings.preferencedialogfragment.AutofillBlocklis
 import xyz.frentzel.custodian.settings.preferencedialogfragment.AutofillBlocklistWebDomainPreferenceDialogFragmentCompat
 import xyz.frentzel.custodian.settings.preferencedialogfragment.DurationDialogFragmentCompat
 import xyz.frentzel.custodian.settings.preferencedialogfragment.PrivilegedAppsPreferenceDialogFragmentCompat
+import xyz.frentzel.custodian.utils.getUriOutputStream
+import java.io.IOException
+import java.text.DateFormat
+import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** All settings on one page, but for the encryption */
 class SettingsFragment : BaseSettingsFragment() {
+
+    private val previousVersionLauncher = registerCreateDatabaseFile { uri ->
+        uri?.let { savePreviousVersion(it) }
+    }
+
+    /** The app keeps it in its own storage. A copy elsewhere can be opened as the database. */
+    private fun savePreviousVersion(uri: Uri) {
+        val context = requireContext().applicationContext
+        lifecycleScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                runCatching {
+                    val output = context.contentResolver.getUriOutputStream(uri)
+                        ?: throw IOException("The file can't be written")
+                    output.use { PreviousVersion.file(context).inputStream().use { input -> input.copyTo(it) } }
+                }.onFailure { Log.e(TAG, "Unable to save the previous version", it) }.isSuccess
+            }
+            Toast.makeText(
+                context,
+                if (saved) R.string.save_success else R.string.error_save_database,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.preferences, rootKey)
@@ -45,6 +82,10 @@ class SettingsFragment : BaseSettingsFragment() {
 
         preference<Preference>(R.string.database_file_key).setOnPreferenceClickListener {
             (activity as? SettingsActivity)?.chooseDatabaseFile()
+            true
+        }
+        preference<Preference>(R.string.previous_version_key).setOnPreferenceClickListener {
+            requireActivity().createDatabaseFile(previousVersionLauncher, addCurrentDateToName = true, extension = ".kdbx")
             true
         }
         preference<Preference>(R.string.recycle_bin_enable_key)
@@ -114,6 +155,15 @@ class SettingsFragment : BaseSettingsFragment() {
         preference<SwitchPreferenceCompat>(R.string.settings_credential_provider_enable_key)
             .isChecked = requireContext().isCredentialProviderActivated()
 
+        val previousVersion = PreviousVersion.file(requireContext())
+        preference<Preference>(R.string.previous_version_key).apply {
+            isVisible = previousVersion.exists()
+            summary = getString(
+                R.string.previous_version_summary,
+                DateFormat.getDateTimeInstance().format(Date(previousVersion.lastModified()))
+            )
+        }
+
         PreferencesUtil.getDatabaseUri(requireContext())?.let { databaseUri ->
             FileDatabaseHistoryAction.getInstance(requireContext().applicationContext)
                 .getDatabaseFile(databaseUri) { file ->
@@ -123,5 +173,9 @@ class SettingsFragment : BaseSettingsFragment() {
                         else getString(R.string.database_file_unreachable)
                 }
         }
+    }
+
+    private companion object {
+        private const val TAG = "SettingsFragment"
     }
 }

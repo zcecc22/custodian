@@ -154,7 +154,6 @@ class SetMainCredentialViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         clearCredentials()
     }
 

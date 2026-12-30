@@ -71,6 +71,9 @@
             android:key="@string/database_file_key"
             android:title="@string/database_file_title"
             android:summary="@string/database_file_none"/>
+        <Preference
+            android:key="@string/previous_version_key"
+            android:title="@string/previous_version_title"/>
         <SwitchPreferenceCompat
             android:key="@string/recycle_bin_enable_key"
             android:title="@string/recycle_bin_title"

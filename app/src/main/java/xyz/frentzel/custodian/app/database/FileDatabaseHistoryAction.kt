@@ -74,8 +74,11 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
      * Everything kept about another file goes: its permission, key file and device unlock.
      */
     fun setDatabase(databaseUri: Uri, keyFileUri: Uri?) {
+        val isAnother = PreferencesUtil.getDatabaseUri(applicationContext) != databaseUri
         PreferencesUtil.setDatabaseUri(applicationContext, databaseUri)
         applicationContext.contentResolver.takeUriPermission(databaseUri)
+        if (isAnother)
+            PreviousVersion.delete(applicationContext)
         launchIO {
             val uri = databaseUri.toString()
             val known = databaseFileHistoryDao.getByDatabaseUri(uri)

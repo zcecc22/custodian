@@ -25,10 +25,13 @@ import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.Group
 import xyz.frentzel.custodian.database.element.MasterCredential
 import xyz.frentzel.custodian.database.element.security.ProtectedString
+import xyz.frentzel.custodian.database.exception.DatabaseOutputException
+import xyz.frentzel.custodian.database.exception.EmptyKeyDatabaseException
 import xyz.frentzel.custodian.database.exception.InvalidCredentialsDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
 import xyz.frentzel.custodian.database.exception.SignatureDatabaseException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -310,6 +313,75 @@ class DatabaseRoundTripTest {
         val after = edit(entryWithEverything(argon2(Argon2Kdf.Type.ARGON2_ID))) { assertTrue(setOtpText(" ")) }.everything()
         assertTrue("otp" !in after.fields())
         assertEquals(passkeyFields.keys, after.fields().keys.filter { it.startsWith("KPEX_") }.toSet())
+    }
+
+    private fun Database.copyForVault(): ByteArray {
+        val output = ByteArrayOutputStream()
+        withVaultSettings {
+            saveData(folder.newFile(), { output }, null, limits)
+        }
+        return output.toByteArray()
+    }
+
+    /** Whatever the database uses, Vault gets the one kind of file that it reads */
+    @Test
+    fun copyForVaultFitsVault() {
+        listOf(argon2(Argon2Kdf.Type.ARGON2_ID), KdfFactory.aesKdf).forEach { kdf ->
+            val database = open(newDatabase(kdf, EncryptionAlgorithm.ChaCha20).save())
+            val version = database.version
+            val settingsChanged = database.kdfEngine!!.getKeyRounds()
+
+            val copy = open(database.copyForVault())
+            check(copy)
+            assertTrue(copy.version, copy.version.contains("KDBX4"))
+            assertEquals(EncryptionAlgorithm.AESRijndael, copy.encryptionAlgorithm)
+            assertEquals(KdfFactory.aesKdf.uuid, copy.kdfEngine!!.uuid)
+
+            // The open database goes on as before
+            assertEquals(version, database.version)
+            assertEquals(EncryptionAlgorithm.ChaCha20, database.encryptionAlgorithm)
+            val output = ByteArrayOutputStream()
+            database.saveData(folder.newFile(), { output }, null, limits)
+            val again = open(output.toByteArray())
+            check(again)
+            assertEquals(version, again.version)
+            assertEquals(EncryptionAlgorithm.ChaCha20, again.encryptionAlgorithm)
+            assertEquals(kdf.uuid, again.kdfEngine!!.uuid)
+            assertEquals(settingsChanged, again.kdfEngine!!.getKeyRounds())
+        }
+    }
+
+    @Test
+    fun copyForVaultLeavesTheKeyFileOut() {
+        fun both() = MasterCredential(PASSWORD.toCharArray(), ByteArray(32) { it.toByte() })
+        val output = ByteArrayOutputStream()
+        val database = newDatabase(argon2(Argon2Kdf.Type.ARGON2_ID), EncryptionAlgorithm.AESRijndael)
+        database.saveData(folder.newFile(), { output }, both(), limits)
+        assertFalse(database.isPasswordAlone)
+
+        check(open(database.copyForVault()))
+
+        // The database itself still needs both
+        output.reset()
+        database.saveData(folder.newFile(), { output }, null, limits)
+        assertThrows(InvalidCredentialsDatabaseException::class.java) { open(output.toByteArray()) }
+    }
+
+    @Test
+    fun copyForVaultNeedsAPassword() {
+        val database = newDatabase(KdfFactory.aesKdf, EncryptionAlgorithm.AESRijndael)
+        database.saveData(folder.newFile(), { ByteArrayOutputStream() },
+            MasterCredential(null, ByteArray(32) { it.toByte() }), limits)
+        assertThrows(EmptyKeyDatabaseException::class.java) { database.copyForVault() }
+    }
+
+    /** A cloud app can return nothing to write to. That must not look like a save. */
+    @Test
+    fun saveToNothingFails() {
+        val database = newDatabase(KdfFactory.aesKdf, EncryptionAlgorithm.AESRijndael)
+        assertThrows(DatabaseOutputException::class.java) {
+            database.saveData(folder.newFile(), { null }, credential(), limits)
+        }
     }
 
     companion object {

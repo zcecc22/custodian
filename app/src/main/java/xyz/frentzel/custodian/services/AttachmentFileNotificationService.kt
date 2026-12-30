@@ -423,7 +423,7 @@ class AttachmentFileNotificationService: LockNotificationService() {
     }
 
     companion object {
-        private val TAG = AttachmentFileNotificationService::javaClass.name
+        private val TAG = AttachmentFileNotificationService::class.java.name
 
         private const val CHANNEL_ATTACHMENT_ID = "xyz.frentzel.custodian.notification.channel.attachment"
 

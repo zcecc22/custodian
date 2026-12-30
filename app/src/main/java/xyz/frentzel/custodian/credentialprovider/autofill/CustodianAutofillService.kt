@@ -52,6 +52,8 @@ import xyz.frentzel.custodian.database.helper.SearchHelper
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.settings.SettingsActivity
 import xyz.frentzel.custodian.settings.PreferencesUtil
+import xyz.frentzel.custodian.utils.AppUtil.isAppAllowed
+import xyz.frentzel.custodian.utils.AppUtil.isSiteAllowed
 import xyz.frentzel.custodian.utils.AppUtil.buildSearchInfo
 import xyz.frentzel.custodian.utils.AppUtil.isSafeCall
 import xyz.frentzel.custodian.utils.AppUtil.randomRequestCode
@@ -61,8 +63,6 @@ class CustodianAutofillService : AutofillService() {
 
     private var mDatabaseTaskProvider: DatabaseTaskProvider? = null
     private var mDatabase: ContextualDatabase? = null
-    private var applicationIdBlocklist: Set<String>? = null
-    private var webDomainBlocklist: Set<String>? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -72,19 +72,12 @@ class CustodianAutofillService : AutofillService() {
         mDatabaseTaskProvider?.onDatabaseRetrieved = { database ->
             this.mDatabase = database
         }
-
-        getPreferences()
     }
 
     override fun onDestroy() {
         mDatabaseTaskProvider?.unregisterProgressTask()
 
         super.onDestroy()
-    }
-
-    private fun getPreferences() {
-        applicationIdBlocklist = PreferencesUtil.applicationIdBlocklist(this)
-        webDomainBlocklist = PreferencesUtil.webDomainBlocklist(this)
     }
 
     override fun onFillRequest(
@@ -102,7 +95,18 @@ class CustodianAutofillService : AutofillService() {
 
         // Check user's settings for authenticating Responses and Datasets.
         val latestStructure = request.fillContexts.last().structure
-        StructureParser(latestStructure).parse(saveValue = false)?.let { parseResult ->
+        val parsed = StructureParser(latestStructure).parse(saveValue = false)
+        // The system waits for an answer, also when there is nothing to fill
+        if (parsed == null || !parsed.isValid() || !autofillAllowedFor(
+                applicationId = parsed.applicationId,
+                webDomain = parsed.webDomain,
+                context = this
+            )
+        ) {
+            callback.onSuccess(null)
+            return
+        }
+        parsed.let { parseResult ->
 
             // Build the search info from the parser
             val searchInfo = buildSearchInfo(
@@ -110,52 +114,41 @@ class CustodianAutofillService : AutofillService() {
                 webScheme = parseResult.webScheme,
                 webDomain = parseResult.webDomain
             )
-            // Build search info only if applicationId or webDomain are not blocked
-            if (autofillAllowedFor(
-                    applicationId = parseResult.applicationId,
-                    applicationIdBlocklist = applicationIdBlocklist,
-                    webDomain = parseResult.webDomain,
-                    webDomainBlocklist = webDomainBlocklist)
-                ) {
-
-                if (parseResult.isValid()) {
-                    val inlineSuggestionsRequest = CompatInlineSuggestionsRequest(request)
-                    val autofillComponent = AutofillComponent(
-                        latestStructure,
-                        inlineSuggestionsRequest
+            val inlineSuggestionsRequest = CompatInlineSuggestionsRequest(request)
+            val autofillComponent = AutofillComponent(
+                latestStructure,
+                inlineSuggestionsRequest
+            )
+            SearchHelper.checkAutoSearchInfo(
+                context = this,
+                knownDatabase = mDatabase,
+                searchInfo = searchInfo,
+                onItemsFound = { openedDatabase, items ->
+                    callback.onSuccess(
+                        AutofillHelper.buildResponse(
+                            context = this,
+                            database = openedDatabase,
+                            entriesInfo = items,
+                            parseResult = parseResult,
+                            autofillComponent = autofillComponent
+                        )
                     )
-                    SearchHelper.checkAutoSearchInfo(
-                        context = this,
-                        database = mDatabase,
-                        searchInfo = searchInfo,
-                        onItemsFound = { openedDatabase, items ->
-                            callback.onSuccess(
-                                AutofillHelper.buildResponse(
-                                    context = this,
-                                    database = openedDatabase,
-                                    entriesInfo = items,
-                                    parseResult = parseResult,
-                                    autofillComponent = autofillComponent
-                                )
-                            )
-                        },
-                        onItemNotFound = { openedDatabase ->
-                            // Show UI if no search result
-                            showUIForEntrySelection(
-                                parseResult, openedDatabase,
-                                searchInfo, autofillComponent, callback
-                            )
-                        },
-                        onDatabaseClosed = {
-                            // Show UI if database not open
-                            showUIForEntrySelection(
-                                parseResult, null,
-                                searchInfo, autofillComponent, callback
-                            )
-                        }
+                },
+                onItemNotFound = { openedDatabase ->
+                    // Show UI if no search result
+                    showUIForEntrySelection(
+                        parseResult, openedDatabase,
+                        searchInfo, autofillComponent, callback
+                    )
+                },
+                onDatabaseClosed = {
+                    // Show UI if database not open
+                    showUIForEntrySelection(
+                        parseResult, null,
+                        searchInfo, autofillComponent, callback
                     )
                 }
-            }
+            )
         }
     }
 
@@ -342,7 +335,6 @@ class CustodianAutofillService : AutofillService() {
 
     override fun onConnected() {
         Log.d(TAG, "onConnected")
-        getPreferences()
     }
 
     override fun onDisconnected() {
@@ -357,40 +349,10 @@ class CustodianAutofillService : AutofillService() {
             webDomain: String?,
             context: Context
         ): Boolean {
-            return autofillAllowedFor(
-                applicationId = applicationId,
-                applicationIdBlocklist = PreferencesUtil.applicationIdBlocklist(context),
-                webDomain = webDomain,
-                webDomainBlocklist = PreferencesUtil.webDomainBlocklist(context)
-            )
-        }
-
-        private fun autofillAllowedFor(
-            applicationId: String?,
-            applicationIdBlocklist: Set<String>?,
-            webDomain: String?,
-            webDomainBlocklist: Set<String>?
-        ): Boolean {
-            return autofillAllowedFor(applicationId, applicationIdBlocklist)
+            return isAppAllowed(applicationId, PreferencesUtil.applicationIdBlocklist(context))
+                    && isSiteAllowed(webDomain, PreferencesUtil.webDomainBlocklist(context))
                     // To prevent unrecognized autofill popup id
                     && applicationId?.contains(APPLICATION_ID_POPUP_WINDOW) != true
-                    && autofillAllowedFor(webDomain, webDomainBlocklist)
-        }
-
-        private fun autofillAllowedFor(
-            element: String?,
-            blockList: Set<String>?
-        ): Boolean {
-            element?.let { elementNotNull ->
-                if (blockList?.any { appIdBlocked ->
-                            elementNotNull.contains(appIdBlocked)
-                        } == true
-                ) {
-                    Log.d(TAG, "Autofill not allowed for $elementNotNull")
-                    return false
-                }
-            }
-            return true
         }
 
         fun Context.showAutofillDeviceSettings() {

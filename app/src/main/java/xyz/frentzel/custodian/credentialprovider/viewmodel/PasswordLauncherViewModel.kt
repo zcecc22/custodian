@@ -132,14 +132,16 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
                 } ?: run {
                     SearchHelper.checkAutoSearchInfo(
                         context = getApplication(),
-                        database = database,
+                        knownDatabase = database,
                         searchInfo = searchInfo,
-                        onItemsFound = { _, _ ->
-                            Log.w(
-                                TAG, "Password found for auto selection, should not append," +
-                                        "use PasswordProviderService instead"
-                            )
-                            cancelResult()
+                        onItemsFound = { openedDatabase, _ ->
+                            // Unlocked since the system asked: the picker shows what was found
+                            mCredentialUiState.value =
+                                CredentialState.LaunchGroupActivityForSelection(
+                                    database = openedDatabase,
+                                    searchInfo = searchInfo,
+                                    typeMode = TypeMode.PASSWORD
+                                )
                         },
                         onItemNotFound = { openedDatabase ->
                             Log.d(
@@ -271,7 +273,7 @@ class PasswordLauncherViewModel(application: Application): CredentialLauncherVie
                     )
                 SearchHelper.checkAutoSearchInfo(
                     context = getApplication(),
-                    database = database,
+                    knownDatabase = database,
                     searchInfo = searchInfo,
                     onItemsFound = { openedDatabase, _ ->
                         Log.w(

@@ -52,7 +52,7 @@ Compiled into the app as dependencies (gradle/libs.versions.toml)
     https://www.bouncycastle.org/
     Licence: Bouncy Castle Licence, an adaptation of the MIT licence (LICENSES/LICENSE_BOUNCY_CASTLE)
 
-  AndroidX (AppCompat, Autofill, ConstraintLayout, Core, Credentials, Fragment, Lifecycle, Preference)
+  AndroidX (AppCompat, Autofill, ConstraintLayout, Core, Credentials, Fragment, Lifecycle, Preference, and what they need)
     https://developer.android.com/jetpack
     Licence: Apache License, Version 2.0
 

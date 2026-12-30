@@ -19,9 +19,9 @@
  */
 package xyz.frentzel.custodian.view
 
+import android.view.View
 import android.content.Context
 import android.util.AttributeSet
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.model.OtpModel
@@ -51,7 +51,7 @@ open class OtpTextFieldView @JvmOverloads constructor(
             super.value = value
         }
 
-    private var otpProgressViewId = ViewCompat.generateViewId()
+    private var otpProgressViewId = View.generateViewId()
 
     private var mExternalOtpUpdatedListener: ((OtpElement?) -> Unit)? = null
 

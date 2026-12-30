@@ -85,6 +85,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.Serializable
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
+import xyz.frentzel.custodian.database.FileChangedAnswer
 
 open class DatabaseTaskNotificationService : LockNotificationService(), ProgressTaskUpdater {
 
@@ -175,6 +178,31 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             actionTask: String,
             result: ActionRunnable.Result
         )
+        /** The file is not the one the app knows: [answerFileChanged] says what to do */
+        fun onFileChangedQuestion() {}
+    }
+
+    private var mFileChangedQuestion: CompletableFuture<FileChangedAnswer>? = null
+
+    fun answerFileChanged(answer: FileChangedAnswer) {
+        mFileChangedQuestion?.complete(answer)
+    }
+
+    /** Called by a save, on its own thread. Without an answer, nothing is written. */
+    private fun askAboutFileChanged(): FileChangedAnswer {
+        val question = CompletableFuture<FileChangedAnswer>()
+        mainScope.launch {
+            mFileChangedQuestion = question
+            mActionTaskListeners.forEach { it.onFileChangedQuestion() }
+        }
+        return try {
+            question.get(QUESTION_TIMEOUT_MINUTES, TimeUnit.MINUTES)
+        } catch (e: Exception) {
+            Log.w(TAG, "No answer about the changed file", e)
+            FileChangedAnswer.CANCEL
+        } finally {
+            mainScope.launch { mFileChangedQuestion = null }
+        }
     }
 
     fun checkDatabase() {
@@ -246,6 +274,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                     actionTaskListener.onActionStarted(
                         database, mProgressMessage
                     )
+                    if (mFileChangedQuestion != null)
+                        actionTaskListener.onFileChangedQuestion()
                 }
             } else {
                 /* Do not stop here, service cannot be connected
@@ -274,6 +304,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         super.onStartCommand(intent, flags, startId)
 
         val database = ContextualDatabase.getInstance()
+        database.onFileChanged = ::askAboutFileChanged
         if (mDatabase != database) {
             mDatabase = database
             mDatabaseListeners.forEach { listener ->
@@ -1158,7 +1189,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 database = database,
                 save = !database.isReadOnly && saveDatabase,
                 mainCredential = null,
-                databaseCopyUri
+                databaseCopyUri = databaseCopyUri,
+                copyForVault = intent.getBooleanExtra(COPY_FOR_VAULT_KEY, false)
             )
         } else {
             null
@@ -1206,6 +1238,8 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         const val ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK ="ACTION_DATABASE_UPDATE_KEY_DERIVATION_TASK"
         const val ACTION_DATABASE_BENCHMARK_KDF = "ACTION_DATABASE_BENCHMARK_KDF"
         const val ACTION_DATABASE_SAVE = "ACTION_DATABASE_SAVE"
+        const val COPY_FOR_VAULT_KEY = "COPY_FOR_VAULT_KEY"
+        private const val QUESTION_TIMEOUT_MINUTES = 5L
 
         const val DATABASE_TASK_TITLE_KEY = "DATABASE_TASK_TITLE_KEY"
         const val DATABASE_TASK_MESSAGE_KEY = "DATABASE_TASK_MESSAGE_KEY"

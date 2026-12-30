@@ -129,7 +129,7 @@ class EntrySelectionViewModel(application: Application): CredentialLauncherViewM
     ) {
         SearchHelper.checkAutoSearchInfo(
             context = getApplication(),
-            database = database,
+            knownDatabase = database,
             searchInfo = searchInfo,
             onItemsFound = { openedDatabase, _ ->
                 launchInDatabase(openedDatabase, searchInfo)

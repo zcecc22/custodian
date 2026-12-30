@@ -51,6 +51,7 @@ class CreateDatabaseRunnable(
             // Create new database record
             mDatabase.apply {
                 this.fileUri = databaseUri
+                this.fileHash = null
                 createData(databaseName, rootName, templateGroupName)
             }
         } catch (e: Exception) {

@@ -29,6 +29,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 import mozilla.components.lib.publicsuffixlist.PublicSuffixList
 
 /**
@@ -124,7 +126,7 @@ object SearchHelper {
     /**
      * Performs an automatic search based on [SearchInfo] and triggers callbacks based on results.
      * @param context The application context.
-     * @param database The database to search in.
+     * @param knownDatabase The database to search in, or null if the caller knows of none yet.
      * @param searchInfo Information defining the search.
      * @param onItemsFound Callback triggered when matches are found.
      * @param onItemNotFound Callback triggered when no matches are found.
@@ -132,15 +134,18 @@ object SearchHelper {
      */
     fun checkAutoSearchInfo(
         context: Context,
-        database: ContextualDatabase?,
+        knownDatabase: ContextualDatabase?,
         searchInfo: SearchInfo?,
         onItemsFound: (openedDatabase: ContextualDatabase,
                        items: List<EntryInfo>) -> Unit,
         onItemNotFound: (openedDatabase: ContextualDatabase) -> Unit,
         onDatabaseClosed: () -> Unit
     ) {
+        // Android may have started the caller for this request only. It hears of an open database a
+        // moment later, but must not say that it is locked.
+        val database = knownDatabase ?: ContextualDatabase.getInstance()
         // Do not place coroutine at start, bug in Passkey implementation
-        if (database == null || !database.loaded) {
+        if (!database.loaded) {
             onDatabaseClosed.invoke()
         } else if (TimeoutHelper.checkTime(context)) {
             if (searchInfo != null
@@ -164,6 +169,31 @@ object SearchHelper {
                 }
             } else
                 onItemNotFound.invoke(database)
+        } else {
+            // Timed out, and about to be locked. The caller still waits for an answer.
+            onDatabaseClosed.invoke()
         }
+    }
+
+    /** What [checkAutoSearchInfo] found. [database] is null if it is closed. */
+    class AutoSearchResult(
+        val database: ContextualDatabase?,
+        val items: List<EntryInfo> = emptyList()
+    )
+
+    /** [checkAutoSearchInfo] as one answer. Without a web domain to look up, it doesn't suspend. */
+    suspend fun autoSearch(
+        context: Context,
+        database: ContextualDatabase?,
+        searchInfo: SearchInfo?
+    ): AutoSearchResult = suspendCoroutine { continuation ->
+        checkAutoSearchInfo(
+            context = context,
+            knownDatabase = database,
+            searchInfo = searchInfo,
+            onItemsFound = { opened, items -> continuation.resume(AutoSearchResult(opened, items)) },
+            onItemNotFound = { opened -> continuation.resume(AutoSearchResult(opened)) },
+            onDatabaseClosed = { continuation.resume(AutoSearchResult(null)) }
+        )
     }
 }

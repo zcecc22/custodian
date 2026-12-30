@@ -57,6 +57,7 @@ import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.database.element.Database.Companion.DEFAULT_PASSWORD_ENCODING
 import xyz.frentzel.custodian.database.exception.DuplicateUuidDatabaseException
 import xyz.frentzel.custodian.database.exception.FileNotFoundDatabaseException
+import xyz.frentzel.custodian.database.exception.InvalidCredentialsDatabaseException
 import xyz.frentzel.custodian.model.CipherDecryptDatabase
 import xyz.frentzel.custodian.model.CipherEncryptDatabase
 import xyz.frentzel.custodian.model.CredentialStorage
@@ -148,14 +149,13 @@ class MainCredentialActivity : DatabaseModeActivity() {
 
         // Encapsulate function to load database
         fun loadDatabase() {
+            mDeviceUnlockViewModel.usedStoredCredential = false
             mMainCredentialViewModel.loadDatabase(
                 mainCredential = mainCredentialView.getMainCredential(),
                 specialMode = mSpecialMode
             )
         }
 
-        // Init Biometric elements
-        mDeviceUnlockViewModel.connect(mMainCredentialViewModel.databaseFileUri)
         // To validate with the keyboard
         mainCredentialView.onValidateListener = {
             loadDatabase()
@@ -281,6 +281,8 @@ class MainCredentialActivity : DatabaseModeActivity() {
     override fun onResume() {
         super.onResume()
 
+        // Here and not in onCreate, as the setting can change while this screen waits
+        mDeviceUnlockViewModel.connect(mMainCredentialViewModel.databaseFileUri)
         // Init Biometric elements only if allowed
         if (PreferencesUtil.isDeviceUnlockEnable(this)) {
             deviceUnlockFragment = supportFragmentManager
@@ -341,6 +343,18 @@ class MainCredentialActivity : DatabaseModeActivity() {
                                     allowUserVerification = resultData.getBoolean(USER_VERIFICATION_KEY),
                                     cipherEncryptDatabase = resultData.getParcelableCompat(CIPHER_DATABASE_KEY)
                                 )
+                            }
+                        }
+                        is InvalidCredentialsDatabaseException -> {
+                            val credential: MainCredential? =
+                                result.data?.getParcelableCompat(MAIN_CREDENTIAL_KEY)
+                            // With a key file, that can be the wrong one as well
+                            if (mDeviceUnlockViewModel.usedStoredCredential
+                                && credential?.keyFileUri == null) {
+                                mDeviceUnlockViewModel.deleteEncryptedDatabaseKey()
+                                Snackbar.make(coordinatorLayout,
+                                    R.string.device_unlock_password_outdated,
+                                    Snackbar.LENGTH_LONG).asError().show()
                             }
                         }
                         is FileNotFoundDatabaseException -> {
@@ -416,6 +430,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
     }
 
     private fun onCredentialEncrypted(cipherEncryptDatabase: CipherEncryptDatabase) {
+        mDeviceUnlockViewModel.usedStoredCredential = false
         // Load the database if password is registered with biometric
         mMainCredentialViewModel.loadDatabase(
             mainCredential = mainCredentialView.getMainCredential(),
@@ -425,6 +440,7 @@ class MainCredentialActivity : DatabaseModeActivity() {
     }
 
     private fun onCredentialDecrypted(cipherDecryptDatabase: CipherDecryptDatabase) {
+        mDeviceUnlockViewModel.usedStoredCredential = true
         // Load the database if password is retrieve from biometric
         // Retrieve from biometric
         val tempMainCredential = mainCredentialView.getMainCredential()

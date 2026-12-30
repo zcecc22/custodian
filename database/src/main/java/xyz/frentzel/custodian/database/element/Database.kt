@@ -53,6 +53,7 @@ import xyz.frentzel.custodian.utils.readBytes4ToUInt
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.nio.charset.Charset
@@ -631,7 +632,9 @@ open class Database {
                 }
             }
             // Copy from the cache to the final stream
-            databaseOutputStream.invoke()?.use { outputStream ->
+            val finalStream = databaseOutputStream.invoke()
+                ?: throw IOException("The file can't be written")
+            finalStream.use { outputStream ->
                 cacheFile.inputStream().use { inputStream ->
                     inputStream.readAllBytes { buffer ->
                         outputStream.write(buffer)
@@ -651,6 +654,19 @@ open class Database {
                 Log.e(TAG, "Cache file $cacheFile cannot be deleted", e)
             }
         }
+    }
+
+    /** True if the password alone opens the database */
+    val isPasswordAlone: Boolean
+        get() = mDatabaseKDBX?.isPasswordAlone == true
+
+    /**
+     * Runs [write] with the only settings that Vault reads: KDBX 4, AES, AES-KDF and a password alone.
+     * The open database is the same afterwards.
+     */
+    @Throws(DatabaseException::class)
+    fun withVaultSettings(write: () -> Unit) {
+        mDatabaseKDBX?.withVaultSettings(write)
     }
 
     fun groupIsInRecycleBin(group: Group): Boolean {

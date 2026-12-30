@@ -21,6 +21,7 @@ package xyz.frentzel.custodian.database.action
 
 import android.content.Context
 import android.net.Uri
+import xyz.frentzel.custodian.app.database.HashedInputStream
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.database.element.MasterCredential
@@ -49,9 +50,14 @@ class MergeDatabaseRunnable(
     override fun onActionRun() {
         try {
             val contentResolver = context.contentResolver
+            var ownHash: ByteArray? = null
             val mergeStream = contentResolver.getUriInputStream(
                 mDatabaseToMergeUri ?: database.fileUri
-            ) ?: throw UnknownDatabaseLocationException()
+            )?.let { stream ->
+                if (mDatabaseToMergeUri == null || mDatabaseToMergeUri == database.fileUri)
+                    HashedInputStream(stream) { ownHash = it }
+                else stream
+            } ?: throw UnknownDatabaseLocationException()
             mergeMasterCredential = mDatabaseToMergeMainCredential?.toMasterCredential(contentResolver)
             database.apply {
                 mergeData(
@@ -61,6 +67,7 @@ class MergeDatabaseRunnable(
                     progressTaskUpdater = progressTaskUpdater
                 )
                 wasReloaded = true
+                ownHash?.let { fileHash = it }
             }
         } catch (e: Exception) {
             setError(e)

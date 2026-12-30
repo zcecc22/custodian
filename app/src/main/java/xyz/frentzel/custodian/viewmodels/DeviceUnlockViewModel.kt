@@ -35,7 +35,8 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
     private var isConditionToStoreCredentialVerified: Boolean = false
 
     private var deviceUnlockManager: DeviceUnlockManager? = null
-    private var databaseUri: Uri? = null
+    var databaseUri: Uri? = null
+        private set
 
     private var mCipherJob: Job? = null
 
@@ -47,6 +48,9 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
 
     // TODO Retrieve credential storage from app database
     var credentialDatabaseStorage: CredentialStorage = CredentialStorage.DEFAULT
+
+    /** The last attempt used the password that device unlock keeps, and not a typed one */
+    var usedStoredCredential = false
 
     val cipherDatabaseAction = CipherDatabaseAction.getInstance(getApplication())
     private var cipherDatabaseListener = object: CipherDatabaseAction.CipherDatabaseListener {
@@ -418,7 +422,6 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
     }
 
     override fun onCleared() {
-        super.onCleared()
         cipherDatabaseAction.unregisterDatabaseListener(cipherDatabaseListener)
         clearPrompt()
     }

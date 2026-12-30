@@ -22,6 +22,7 @@ package xyz.frentzel.custodian.database.action
 import android.content.Context
 import android.net.Uri
 import xyz.frentzel.custodian.database.ContextualDatabase
+import xyz.frentzel.custodian.app.database.HashedInputStream
 import xyz.frentzel.custodian.database.MainCredential
 import xyz.frentzel.custodian.database.element.MasterCredential
 import xyz.frentzel.custodian.database.exception.UnknownDatabaseLocationException
@@ -58,7 +59,7 @@ class LoadDatabaseRunnable(
                 // Save database URI
                 fileUri = mDatabaseUri
                 loadData(
-                    databaseStream = databaseStream,
+                    databaseStream = HashedInputStream(databaseStream) { fileHash = it },
                     masterCredential = masterCredential!!,
                     readOnly = mReadonly,
                     allowUserVerification = mAllowUserVerification,

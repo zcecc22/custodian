@@ -84,6 +84,9 @@ class UnknownDatabaseLocationException : DatabaseException()
 
 class RegisterInReadOnlyDatabaseException : DatabaseException()
 
+/** The file is no longer the one that was read or written last */
+class FileChangedDatabaseException : DatabaseException()
+
 
 class EmptyKeyDatabaseException : DatabaseException()
 

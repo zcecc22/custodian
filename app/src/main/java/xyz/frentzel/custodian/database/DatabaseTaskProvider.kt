@@ -105,6 +105,10 @@ class DatabaseTaskProvider(
         mBinder?.getService()?.saveDatabaseInfo()
     }
 
+    fun answerFileChanged(answer: FileChangedAnswer) {
+        mBinder?.getService()?.answerFileChanged(answer)
+    }
+
     private var databaseListener = object : DatabaseTaskNotificationService.DatabaseListener {
         override fun onDatabaseRetrieved(database: ContextualDatabase?) {
             onDatabaseRetrieved?.invoke(database)
@@ -539,8 +543,9 @@ class DatabaseTaskProvider(
     /**
      * Save Database without parameter
      */
-    fun startDatabaseSave(save: Boolean, saveToUri: Uri? = null) {
+    fun startDatabaseSave(save: Boolean, saveToUri: Uri? = null, forVault: Boolean = false) {
         start(Bundle().apply {
+            putBoolean(DatabaseTaskNotificationService.COPY_FOR_VAULT_KEY, forVault)
             putBoolean(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, save)
             putParcelable(DatabaseTaskNotificationService.DATABASE_URI_KEY, saveToUri)
         }, ACTION_DATABASE_SAVE)

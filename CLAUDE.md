@@ -26,7 +26,9 @@ file. `NOTICE`, the README and About credit KeePassDX and KeePassDroid and say t
 ```
 
 - No device or emulator on this machine: say what still needs a phone, and list it in `ISSUES.md`.
-- `app/src/androidTest` and `database/src/androidTest` run in CI's `device` job on an emulator.
+- `app/src/androidTest` and `database/src/androidTest` run in CI's `device` job on an emulator, against the debug build and,
+  with `-Pcustodian.testRelease`, against the shrunk app. `SignInTest` signs in from another app (`LoginActivity`).
+- Releases are shrunk by R8 but keep their names (`app/proguard-rules.pro`). What is found by name needs a rule there.
 - `tools/reproduce.sh --twice` builds the committed state twice and compares. A date, path or random value in the
   APK breaks it.
 - `just screenshots` renders a few screens to `app/build/screenshots`. Look at them after a design change; the
@@ -60,6 +62,11 @@ Those marked * are enforced by `tools/check-invariants.sh`.
 - No network permission*, also not through a library (`PermissionsTest`). No Android backup*.
 - Colour values only in `res/values/colors.xml`*. Layouts and code use theme roles. `ContrastTest` holds text to 4.5:1.
 - Android 12 is the minimum, so no branches for older versions.
+- A save never goes over a version of the file that Custodian hasn't read: `SaveDatabaseRunnable` compares hashes and asks.
+  It keeps the version before it (`PreviousVersion`), which goes with a new master password or another file. `SaveTest`
+  covers it. `getBinaryDir()` is emptied at every open and close: keep nothing there.
+- Autofill and the credential provider answer every request exactly once (`ProviderAnswerTest`).
+- "Save a copy for Vault" (`withVaultSettings`) must stay readable by Vault, and leave the open database as it was.
 - A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
   Extend it before touching `database/` or `crypto/`. A file opened as KDBX 4 is saved as KDBX 4, as Vault needs that.
 - Argon2 allocates on the Java heap: `getKdfLimits()` checks the memory first, so that a big setting is an error message

@@ -35,6 +35,8 @@ one dark theme. It isn't affiliated with KeePassDX ([credits](#credits)).
 - Creates passkeys and signs in with them, on Android 14 or later. An entry shows its passkey as one row.
 - Shows one-time codes and takes a secret or an `otpauth://` link.
 - Opens the database with your fingerprint, face or phone PIN, if you turn that on.
+- Asks before it saves over a file that something else changed, and can merge the two. Keeps the version before the
+  last save.
 - Generates random passwords and shows their strength in bits.
 - Has one short form for every entry, and groups. What other apps add (attachments, more fields, tags, icons,
   expiry dates, the history) stays in the file.
@@ -91,8 +93,8 @@ There, go through Android's steps for unverified apps in its developer settings,
 ## Using it with Vault
 
 Custodian is the phone companion of Vault, my self-hosted web vault. The two share no connection: they
-exchange `.kdbx` files. Custodian opens what Vault exports. Vault imports only `.kdbx` 4 with AES, AES-KDF and
-a password alone, so choose those in Custodian's database settings before you copy a file back.
+exchange `.kdbx` files. Custodian opens what Vault exports, and "Save a copy for Vault" in its menu writes the one
+kind of file that Vault imports: `.kdbx` 4 with AES, AES-KDF and a password alone.
 
 ## Building
 

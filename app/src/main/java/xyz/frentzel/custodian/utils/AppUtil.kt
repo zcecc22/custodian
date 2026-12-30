@@ -220,20 +220,14 @@ object AppUtil {
         }
     }
 
-    /**
-     * Indicates whether the [element] is allowed according to the [blockList]
-     */
-    fun isElementAllowed(element: String?, blockList: Set<String>?): Boolean {
-        element?.let { elementNotNull ->
-            if (blockList?.any { blocked ->
-                    elementNotNull.contains(blocked)
-                } == true
-            ) {
-                return false
-            }
+    fun isAppAllowed(applicationId: String?, blocklist: Set<String>): Boolean =
+        applicationId !in blocklist
+
+    /** A blocked site includes those below it: `bank.com` is also `www.bank.com`, but not `mybank.com` */
+    fun isSiteAllowed(webDomain: String?, blocklist: Set<String>): Boolean =
+        webDomain == null || blocklist.none { site ->
+            webDomain.equals(site, ignoreCase = true) || webDomain.endsWith(".$site", ignoreCase = true)
         }
-        return true
-    }
 
     /**
      * Create a new SearchInfo according to the browser package and blocklists
@@ -248,14 +242,14 @@ object AppUtil {
         val applicationId = searchInfo.applicationId
 
         // Block applicationId
-        if (!isElementAllowed(
+        if (!isAppAllowed(
                 applicationId,
                 PreferencesUtil.applicationIdBlocklist(context))) {
             searchInfo.applicationId = null
             searchInfo.webDomain = null
         }
         // Block WebDomain
-        if (!isElementAllowed(
+        if (!isSiteAllowed(
                 searchInfo.webDomain,
                 PreferencesUtil.webDomainBlocklist(context))) {
             searchInfo.webDomain = null
@@ -352,11 +346,11 @@ object AppUtil {
                     callingPackage = applicationId,
                     isBrowser = searchInfo.webDomain != null
                 )
-                && isElementAllowed(
+                && isAppAllowed(
             applicationId,
             PreferencesUtil.applicationIdBlocklist(this)
                 )
-                && isElementAllowed(
+                && isSiteAllowed(
             searchInfo.webDomain,
             PreferencesUtil.webDomainBlocklist(this)
                 )

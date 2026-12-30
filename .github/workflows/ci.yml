@@ -119,7 +119,10 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+          # The second one is the shrunk app, as released
+          script: |
+            ./gradlew --no-daemon connectedDebugAndroidTest
+            ./gradlew --no-daemon :app:connectedReleaseAndroidTest -Pcustodian.testRelease
 
       - name: Keep the reports of a failed run
         if: failure()

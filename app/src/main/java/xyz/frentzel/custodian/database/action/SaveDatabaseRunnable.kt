@@ -31,6 +31,12 @@ import xyz.frentzel.custodian.utils.AppUtil.getLimits
 import xyz.frentzel.custodian.utils.clear
 import xyz.frentzel.custodian.utils.getUriOutputStream
 import java.io.File
+import java.io.OutputStream
+import java.security.DigestOutputStream
+import xyz.frentzel.custodian.app.database.PreviousVersion
+import xyz.frentzel.custodian.app.database.fileDigest
+import xyz.frentzel.custodian.database.FileChangedAnswer
+import xyz.frentzel.custodian.database.exception.FileChangedDatabaseException
 
 open class SaveDatabaseRunnable(
     protected var context: Context,
@@ -38,6 +44,7 @@ open class SaveDatabaseRunnable(
     private var save: Boolean,
     private var mainCredential: MainCredential?, // If null, uses composite Key
     private var databaseCopyUri: Uri? = null,
+    private var copyForVault: Boolean = false,
     private var dataModified: Boolean = !save,
     protected var progressTaskUpdater: ProgressTaskUpdater? = null
 ) : ActionRunnable() {
@@ -54,24 +61,84 @@ open class SaveDatabaseRunnable(
             try {
                 val contentResolver = context.contentResolver
                 mMasterCredential = mainCredential?.toMasterCredential(contentResolver)
-                // Build temp database file to avoid file corruption if error
-                database.saveData(
-                    cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
-                    databaseOutputStream = {
-                        contentResolver.getUriOutputStream(databaseCopyUri ?: database.fileUri)
-                    },
-                    masterCredential = mMasterCredential,
-                    limits = context.getLimits()
-                )
-                // Indicate data was saved only if it's not a new location
-                if (databaseCopyUri == null) {
-                    database.indicateUpToDateData()
+                val copyUri = databaseCopyUri
+                if (copyUri == null) {
+                    saveToOwnFile()
+                } else if (copyForVault) {
+                    database.withVaultSettings {
+                        write { contentResolver.getUriOutputStream(copyUri) }
+                    }
+                } else {
+                    write { contentResolver.getUriOutputStream(copyUri) }
                 }
             } catch (e: DatabaseException) {
                 setError(e)
             }
         } else if (dataModified) {
             database.indicateNotSavedData()
+        }
+    }
+
+    private fun write(outputStream: () -> OutputStream?) {
+        // Build temp database file to avoid file corruption if error
+        database.saveData(
+            cacheFile = File.createTempFile("db_", ".tmp", context.cacheDir),
+            databaseOutputStream = outputStream,
+            masterCredential = mMasterCredential,
+            limits = context.getLimits()
+        )
+    }
+
+    /** Never over a version of the file that the app doesn't know, unless the user says so */
+    private fun saveToOwnFile() {
+        val knownHash = database.fileHash
+        if (knownHash != null) {
+            database.fileUri?.let { PreviousVersion.prepare(context, it) }?.let { (copy, hash) ->
+                if (!hash.contentEquals(knownHash))
+                    settleFileChange(copy, hash)
+            }
+        }
+        val digest = fileDigest()
+        try {
+            write {
+                // A save that breaks off leaves a broken file, but the version before it is safe
+                PreviousVersion.keep(context)
+                context.contentResolver.getUriOutputStream(database.fileUri)?.let { stream ->
+                    database.fileHash = null
+                    DigestOutputStream(stream, digest)
+                }
+            }
+        } finally {
+            PreviousVersion.discardPrepared(context)
+        }
+        database.fileHash = digest.digest()
+        // The old password must not open a version that the app kept
+        if (mainCredential != null)
+            PreviousVersion.delete(context)
+        database.indicateUpToDateData()
+    }
+
+    private fun settleFileChange(currentFile: File, currentHash: ByteArray) {
+        when (database.onFileChanged?.invoke() ?: FileChangedAnswer.CANCEL) {
+            FileChangedAnswer.MERGE -> {
+                try {
+                    database.mergeData(
+                        databaseToMergeStream = currentFile.inputStream(),
+                        databaseToMergeMasterCredential = null,
+                        limits = context.getLimits(),
+                        progressTaskUpdater = progressTaskUpdater
+                    )
+                } catch (e: DatabaseException) {
+                    PreviousVersion.discardPrepared(context)
+                    throw e
+                }
+                database.fileHash = currentHash
+            }
+            FileChangedAnswer.OVERWRITE -> {}
+            FileChangedAnswer.CANCEL -> {
+                PreviousVersion.discardPrepared(context)
+                throw FileChangedDatabaseException()
+            }
         }
     }
 

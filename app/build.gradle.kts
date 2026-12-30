@@ -47,6 +47,23 @@ android {
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
     }
 
+    // ./gradlew connectedReleaseAndroidTest -Pcustodian.testRelease runs the device tests against the
+    // shrunk app. It is signed with the debug key then, and keeps what the tests call.
+    val testRelease = project.hasProperty("custodian.testRelease")
+    if (testRelease) testBuildType = "release"
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (testRelease) {
+                proguardFile("src/androidTest/proguard-rules.pro")
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
+    }
+
     buildFeatures {
         buildConfig = true
     }

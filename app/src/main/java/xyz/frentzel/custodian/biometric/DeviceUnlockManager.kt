@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.app.database.CipherDatabaseAction
 import java.security.KeyStore
+import java.security.ProviderException
 import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -87,32 +88,31 @@ class DeviceUnlockManager(private var appContext: Context) {
                         }
                         // Set the alias of the entry in Android KeyStore where the key will appear
                         // and the constraints (purposes) in the constructor of the Builder
-                        keyGenerator?.init(
-                            KeyGenParameterSpec.Builder(
-                                KEY_ALIAS,
-                                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
+                        preferStrongBox(
+                            available = appContext.packageManager.hasSystemFeature(
+                                PackageManager.FEATURE_STRONGBOX_KEYSTORE
                             )
-                                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                                // Authenticate with a biometric or the screen lock
-                                // to authorize every use of the key
-                                .setUserAuthenticationRequired(true)
-                                .setUserAuthenticationParameters(
-                                    0,
-                                    KeyProperties.AUTH_BIOMETRIC_STRONG
-                                            or KeyProperties.AUTH_DEVICE_CREDENTIAL
+                        ) { strongBox ->
+                            keyGenerator?.init(
+                                KeyGenParameterSpec.Builder(
+                                    KEY_ALIAS,
+                                    KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT
                                 )
-                                .apply {
-                                    // To store in the security chip
-                                    if (appContext.packageManager.hasSystemFeature(
-                                            PackageManager.FEATURE_STRONGBOX_KEYSTORE
-                                        )) {
-                                        setIsStrongBoxBacked(true)
-                                    }
-                                }
-                                .build()
-                        )
-                        keyGenerator?.generateKey()
+                                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                                    // Authenticate with a biometric or the screen lock
+                                    // to authorize every use of the key
+                                    .setUserAuthenticationRequired(true)
+                                    .setUserAuthenticationParameters(
+                                        0,
+                                        KeyProperties.AUTH_BIOMETRIC_STRONG
+                                                or KeyProperties.AUTH_DEVICE_CREDENTIAL
+                                    )
+                                    .setIsStrongBoxBacked(strongBox)
+                                    .build()
+                            )
+                            keyGenerator?.generateKey()
+                        }
                     }
                 } catch (e: Exception) {
                     Log.e(TAG, "Unable to create a key in keystore for alias $KEY_ALIAS", e)
@@ -274,6 +274,21 @@ class DeviceUnlockManager(private var appContext: Context) {
     companion object {
 
         private val TAG = DeviceUnlockManager::class.java.name
+
+        /**
+         * Makes a key in the security chip. Some chips are there but refuse this kind of key, and
+         * then the normal keystore, which is protected by the processor, takes it.
+         */
+        fun <T> preferStrongBox(available: Boolean, generate: (strongBox: Boolean) -> T): T {
+            if (available) {
+                try {
+                    return generate(true)
+                } catch (e: ProviderException) { // StrongBoxUnavailableException is one
+                    Log.w(TAG, "The security chip refuses the key", e)
+                }
+            }
+            return generate(false)
+        }
 
         private const val DEVICE_UNLOCK_KEYSTORE = "AndroidKeyStore"
         // The first alias, without the suffix, was for a biometric alone or the screen lock alone

@@ -20,6 +20,7 @@
 package xyz.frentzel.custodian.database.action
 
 import android.content.Context
+import xyz.frentzel.custodian.app.database.HashedInputStream
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.exception.UnknownDatabaseLocationException
 import xyz.frentzel.custodian.tasks.ActionRunnable
@@ -39,17 +40,19 @@ class ReloadDatabaseRunnable(
 
     override fun onActionRun() {
         try {
+            var hash: ByteArray? = null
             mDatabase.apply {
                 val databaseStream = context.contentResolver.getUriInputStream(fileUri)
                     ?: throw UnknownDatabaseLocationException()
                 // Clear before database load
                 clearIndexesAndBinaries(binaryDir)
                 reloadData(
-                    databaseStream = databaseStream,
+                    databaseStream = HashedInputStream(databaseStream) { hash = it },
                     limits = context.getLimits(),
                     progressTaskUpdater = progressTaskUpdater
                 )
                 wasReloaded = true
+                fileHash = hash
                 indicateUpToDateData()
             }
         } catch (e: Exception) {

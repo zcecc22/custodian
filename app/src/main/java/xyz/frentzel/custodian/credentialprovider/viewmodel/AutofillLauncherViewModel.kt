@@ -105,7 +105,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
                 // If database is open
                 SearchHelper.checkAutoSearchInfo(
                     context = getApplication(),
-                    database = database,
+                    knownDatabase = database,
                     searchInfo = searchInfo,
                     onItemsFound = { openedDatabase, items ->
                         // Items found
@@ -202,7 +202,7 @@ class AutofillLauncherViewModel(application: Application): CredentialLauncherVie
             val readOnly = database?.isReadOnly != false
             SearchHelper.checkAutoSearchInfo(
                 context = getApplication(),
-                database = database,
+                knownDatabase = database,
                 searchInfo = searchInfo,
                 onItemsFound = { openedDatabase, _ ->
                     if (!readOnly) {

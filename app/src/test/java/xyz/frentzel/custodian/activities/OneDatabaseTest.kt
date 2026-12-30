@@ -14,12 +14,14 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import xyz.frentzel.custodian.FreshApplication
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.app.database.AppDatabase
 import xyz.frentzel.custodian.app.database.CipherDatabaseEntity
@@ -34,6 +36,9 @@ import xyz.frentzel.custodian.settings.PreferencesUtil
 // 32: Robolectric lacks a package manager call that newer versions need
 @Config(sdk = [32])
 class OneDatabaseTest {
+
+    @get:Rule
+    val freshApplication = FreshApplication()
 
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val database = Uri.fromFile(File(app.filesDir, "mine.kdbx").apply { writeText("x") })

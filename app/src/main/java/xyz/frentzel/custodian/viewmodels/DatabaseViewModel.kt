@@ -38,6 +38,7 @@ import xyz.frentzel.custodian.model.DatabaseMetadata
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.GroupInfo
 import xyz.frentzel.custodian.model.SnapFileDatabaseInfo
+import xyz.frentzel.custodian.database.FileChangedAnswer
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService
 import xyz.frentzel.custodian.tasks.ActionRunnable
 import xyz.frentzel.custodian.utils.EventFlow
@@ -120,6 +121,10 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
             ) {
                 mActionState.emit(ActionState.OnDatabaseActionFinished(database, actionTask, result))
             }
+
+            override fun onFileChangedQuestion() {
+                mActionState.emit(ActionState.AskAboutFileChanged)
+            }
         }
 
         mDatabaseTaskProvider.registerProgressTask()
@@ -194,8 +199,12 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
         }
     }
 
-    fun saveDatabase(save: Boolean, saveToUri: Uri? = null) {
-        mDatabaseTaskProvider.startDatabaseSave(save, saveToUri)
+    fun saveDatabase(save: Boolean, saveToUri: Uri? = null, forVault: Boolean = false) {
+        mDatabaseTaskProvider.startDatabaseSave(save, saveToUri, forVault)
+    }
+
+    fun answerFileChanged(answer: FileChangedAnswer) {
+        mDatabaseTaskProvider.answerFileChanged(answer)
     }
 
     fun mergeDatabase(
@@ -416,7 +425,6 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     }
 
     override fun onCleared() {
-        super.onCleared()
         mDatabaseTaskProvider.unregisterProgressTask()
         mDatabaseTaskProvider.destroy()
     }
@@ -424,6 +432,7 @@ class DatabaseViewModel(application: Application): AndroidViewModel(application)
     sealed class ActionState {
         object Wait: ActionState()
         object OnDatabaseReloaded: ActionState()
+        object AskAboutFileChanged: ActionState()
         data class OnDatabaseActionRequested(
             val bundle: Bundle? = null,
             val actionTask: String

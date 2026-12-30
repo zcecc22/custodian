@@ -32,6 +32,7 @@ import xyz.frentzel.custodian.database.exception.DatabaseInputException
 import xyz.frentzel.custodian.database.exception.DatabaseOutputException
 import xyz.frentzel.custodian.database.exception.DuplicateUuidDatabaseException
 import xyz.frentzel.custodian.database.exception.EmptyKeyDatabaseException
+import xyz.frentzel.custodian.database.exception.FileChangedDatabaseException
 import xyz.frentzel.custodian.database.exception.FileNotFoundDatabaseException
 import xyz.frentzel.custodian.database.exception.HeaderHmacMismatchException
 import xyz.frentzel.custodian.database.exception.InvalidAlgorithmDatabaseException
@@ -66,6 +67,7 @@ fun LocalizedException.getLocalizedMessage(resources: Resources): String? =
         is InvalidAlgorithmDatabaseException -> resources.getString(R.string.invalid_algorithm)
         is UnknownDatabaseLocationException -> resources.getString(R.string.error_location_unknown)
         is RegisterInReadOnlyDatabaseException -> resources.getString(R.string.error_save_read_only)
+        is FileChangedDatabaseException -> resources.getString(R.string.error_file_changed)
         is EmptyKeyDatabaseException -> resources.getString(R.string.error_empty_key)
         is AppOriginSignatureMismatchException -> resources.getString(R.string.error_app_origin_signature_mismatch)
         is HeaderHmacMismatchException -> resources.getString(R.string.invalid_db_hmac)

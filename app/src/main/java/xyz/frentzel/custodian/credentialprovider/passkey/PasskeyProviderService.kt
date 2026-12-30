@@ -19,6 +19,7 @@
  */
 package xyz.frentzel.custodian.credentialprovider.passkey
 
+import android.app.PendingIntent
 import android.graphics.BlendMode
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -60,14 +61,15 @@ import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.DatabaseTaskProvider
 import xyz.frentzel.custodian.database.exception.RegisterInReadOnlyDatabaseException
 import xyz.frentzel.custodian.database.helper.SearchHelper
+import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.SearchInfo
 import xyz.frentzel.custodian.utils.AppUtil.buildSearchInfo
 import xyz.frentzel.custodian.view.toastError
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.Instant
 
@@ -109,42 +111,50 @@ class PasskeyProviderService : CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>
     ) {
-        Log.d(javaClass.simpleName, "onBeginGetCredentialRequest called")
-        try {
-            processGetCredentialsRequest(request) { response ->
-                callback.onResult(response)
-            }
-        } catch (e: Exception) {
-            Log.e(javaClass.simpleName, "onBeginGetCredentialRequest error", e)
-            toastError(e)
-            callback.onError(GetCredentialUnknownException())
+        answer(
+            callback = callback,
+            error = { GetCredentialUnknownException() }
+        ) {
+            BeginGetCredentialResponse(findCredentials(request))
         }
     }
 
-    private fun processGetCredentialsRequest(
-        request: BeginGetCredentialRequest,
-        callback: (BeginGetCredentialResponse?) -> Unit
+    /** The system takes one answer for each request, and waits if there is none. */
+    private fun <Response, Failure : Throwable> answer(
+        callback: OutcomeReceiver<Response, Failure>,
+        error: (Throwable) -> Failure,
+        response: suspend () -> Response
     ) {
-        var knownOption = false
-        for (option in request.beginGetCredentialOptions) {
-            when (option) {
-                is BeginGetPasswordOption -> {
-                    knownOption = true
-                    populatePasswordData(option, request.callingAppInfo) { listCredentials ->
-                        callback(BeginGetCredentialResponse(listCredentials))
-                    }
-                }
-                is BeginGetPublicKeyCredentialOption -> {
-                    knownOption = true
-                    populatePasskeyData(option) { listCredentials ->
-                        callback(BeginGetCredentialResponse(listCredentials))
-                    }
-                }
+        // Immediate: a search that has nothing to wait for answers before this returns
+        lifecycleScope.launch(Dispatchers.Main.immediate) {
+            val result = runCatching { response() }
+            result.onSuccess { callback.onResult(it) }
+            result.onFailure { e ->
+                if (e is CancellationException) throw e
+                Log.e(TAG, "Unable to answer the credential request", e)
+                toastError(e)
+                callback.onError(error(e))
             }
         }
-        if (knownOption.not()) {
-            throw IOException("unknown type of beginGetCredentialOption")
+    }
+
+    /** Of all options together. One without a match only matters if nothing else is found. */
+    private suspend fun findCredentials(request: BeginGetCredentialRequest): List<CredentialEntry> {
+        var failure: Exception? = null
+        val entries = request.beginGetCredentialOptions.flatMap { option ->
+            try {
+                when (option) {
+                    is BeginGetPasswordOption -> findPasswords(option, request.callingAppInfo)
+                    is BeginGetPublicKeyCredentialOption -> findPasskeys(option)
+                    else -> throw IOException("unknown type of beginGetCredentialOption")
+                }
+            } catch (e: IOException) {
+                failure = failure ?: e
+                emptyList()
+            }
         }
+        if (entries.isEmpty()) failure?.let { throw it }
+        return entries
     }
 
     override fun onBeginCreateCredentialRequest(
@@ -152,35 +162,17 @@ class PasskeyProviderService : CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<BeginCreateCredentialResponse, CreateCredentialException>,
     ) {
-        Log.d(javaClass.simpleName, "onBeginCreateCredentialRequest called")
-        try {
-            processCreateCredentialRequest(request) {
-                callback.onResult(BeginCreateCredentialResponse(it))
-            }
-        } catch (e: Exception) {
-            Log.e(javaClass.simpleName, "onBeginCreateCredentialRequest error", e)
-            toastError(e)
-            callback.onError(CreateCredentialUnknownException(e.localizedMessage))
-        }
-    }
-
-    private fun processCreateCredentialRequest(
-        request: BeginCreateCredentialRequest,
-        callback: (List<CreateEntry>) -> Unit
-    ) {
-        when (request) {
-            is BeginCreatePasswordCredentialRequest -> {
-                // Request is password type
-                handleCreatePasswordQuery(request, callback)
-            }
-            is BeginCreatePublicKeyCredentialRequest -> {
-                // Request is passkey type
-                handleCreatePasskeyQuery(request, callback)
-            }
-            else -> {
-                // request type not supported
-                throw IOException("unknown type of BeginCreateCredentialRequest")
-            }
+        answer(
+            callback = callback,
+            error = { CreateCredentialUnknownException(it.localizedMessage) }
+        ) {
+            BeginCreateCredentialResponse(listOf(
+                when (request) {
+                    is BeginCreatePasswordCredentialRequest -> createPasswordEntry(request)
+                    is BeginCreatePublicKeyCredentialRequest -> createPasskeyEntry(request)
+                    else -> throw IOException("unknown type of BeginCreateCredentialRequest")
+                }
+            ))
         }
     }
 
@@ -189,438 +181,223 @@ class PasskeyProviderService : CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<Void?, ClearCredentialException>
     ) {
-        // nothing to do
+        // Nothing to clear, but the app that signs out waits for the answer
+        callback.onResult(null)
     }
 
     /*
      * * * * PASSWORD * * * *
      */
 
-    private fun buildPasswordSearchInfo(
-        callingAppInfo: CallingAppInfo?,
-        callback: (SearchInfo) -> Unit
-    ) {
-        lifecycleScope.launch {
-            withContext(Dispatchers.IO) {
-                getOrigin(
-                    callingAppInfo = callingAppInfo,
-                    context = applicationContext
-                ) { appOrigin ->
-                    withContext(Dispatchers.Main) {
-                        callback.invoke(buildSearchInfo(
-                            applicationId = appOrigin.androidOrigins.firstOrNull()?.packageName,
-                            webDomain = appOrigin.webOrigins.firstOrNull()?.origin
-                        ))
-                    }
+    private suspend fun buildPasswordSearchInfo(callingAppInfo: CallingAppInfo?): SearchInfo {
+        var searchInfo = SearchInfo()
+        getOrigin(callingAppInfo = callingAppInfo, context = applicationContext) { appOrigin ->
+            searchInfo = buildSearchInfo(
+                applicationId = appOrigin.androidOrigins.firstOrNull()?.packageName,
+                webDomain = appOrigin.webOrigins.firstOrNull()?.origin
+            )
+        }
+        return searchInfo
+    }
+
+    private suspend fun search(searchInfo: SearchInfo) =
+        SearchHelper.autoSearch(this, mDatabase, searchInfo)
+
+    private suspend fun findPasswords(
+        option: BeginGetPasswordOption,
+        callingAppInfo: CallingAppInfo?
+    ): List<CredentialEntry> {
+        val searchInfo = buildPasswordSearchInfo(callingAppInfo)
+        val found = search(searchInfo)
+        val database = found.database
+        if (database != null && found.items.isNotEmpty()) {
+            return found.items.mapNotNull { entry ->
+                PasswordLauncherActivity.getPendingIntent(
+                    context = applicationContext,
+                    specialMode = SpecialMode.SELECTION,
+                    nodeId = entry.nodeId,
+                    searchInfo = searchInfo,
+                    userVerifiedWithAuth = false
+                )?.let { pendingIntent ->
+                    PasswordCredentialEntry(
+                        context = applicationContext,
+                        username = entry.username.ifEmpty {
+                            getString(R.string.credential_provider_database_username)
+                        },
+                        icon = iconOf(entry, database),
+                        pendingIntent = pendingIntent,
+                        beginGetPasswordOption = option,
+                        displayName = entry.getVisualTitle(),
+                        isAutoSelectAllowed = true
+                    )
                 }
             }
         }
-    }
-
-    private fun populatePasswordData(
-        option: BeginGetPasswordOption,
-        callingAppInfo: CallingAppInfo?,
-        callback: (List<CredentialEntry>) -> Unit
-    ) {
-        buildPasswordSearchInfo(
-            callingAppInfo = callingAppInfo
-        ) { searchInfo ->
-            val passwordEntries: MutableList<CredentialEntry> = mutableListOf()
-            SearchHelper.checkAutoSearchInfo(
-                context = this,
-                database = mDatabase,
+        // Choose one in the open database, or unlock it first
+        return listOfNotNull(
+            PasswordLauncherActivity.getPendingIntent(
+                context = applicationContext,
+                specialMode = SpecialMode.SELECTION,
                 searchInfo = searchInfo,
-                onItemsFound = { database, items ->
-                    Log.d(TAG, "Add pending intent for password selection with found items")
-                    for (passwordEntry in items) {
-                        PasswordLauncherActivity.getPendingIntent(
-                            context = applicationContext,
-                            specialMode = SpecialMode.SELECTION,
-                            nodeId = passwordEntry.nodeId,
-                            searchInfo = searchInfo,
-                            userVerifiedWithAuth = false
-                        )?.let { usagePendingIntent ->
-                            passwordEntries.add(
-                                PasswordCredentialEntry(
-                                    context = applicationContext,
-                                    username = passwordEntry.username.ifEmpty {
-                                        getString(R.string.credential_provider_database_username)
-                                    },
-                                    icon = passwordEntry.buildIcon(
-                                        this@PasskeyProviderService,
-                                        database
-                                    )?.apply {
-                                        setTintBlendMode(BlendMode.DST)
-                                    } ?: defaultIcon,
-                                    pendingIntent = usagePendingIntent,
-                                    beginGetPasswordOption = option,
-                                    displayName = passwordEntry.getVisualTitle(),
-                                    isAutoSelectAllowed = true
-                                )
-                            )
-                        }
-                    }
-                    callback(passwordEntries)
-                },
-                onItemNotFound = { _ ->
-                    Log.w(TAG, "No password found in the database for : $searchInfo")
-                    Log.d(TAG, "Add pending intent for password selection in opened database")
-                    PasswordLauncherActivity.getPendingIntent(
-                        context = applicationContext,
-                        specialMode = SpecialMode.SELECTION,
-                        searchInfo = searchInfo,
-                        userVerifiedWithAuth = false
-                    )?.let { pendingIntent ->
-                        passwordEntries.add(
-                            PasswordCredentialEntry(
-                                context = applicationContext,
-                                username = getString(R.string.credential_provider_database_username),
-                                displayName = getString(R.string.password_selection_description),
-                                icon = defaultIcon,
-                                pendingIntent = pendingIntent,
-                                beginGetPasswordOption = option,
-                                lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = true
-                            )
-                        )
-                    }
-                    callback(passwordEntries)
-                },
-                onDatabaseClosed = {
-                    Log.d(TAG, "Add pending intent for password selection in closed database")
-                    // Database is locked, a public key credential entry is shown to unlock it
-                    PasswordLauncherActivity.getPendingIntent(
-                        context = applicationContext,
-                        specialMode = SpecialMode.SELECTION,
-                        searchInfo = searchInfo,
-                        userVerifiedWithAuth = true
-                    )?.let { pendingIntent ->
-                        passwordEntries.add(
-                            PasswordCredentialEntry(
-                                context = applicationContext,
-                                username = getString(R.string.credential_provider_database_username),
-                                displayName = getString(R.string.credential_provider_locked_database_description),
-                                icon = defaultIcon,
-                                pendingIntent = pendingIntent,
-                                beginGetPasswordOption = option,
-                                lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = true
-                            )
-                        )
-                    }
-                    callback(passwordEntries)
-                }
-            )
-        }
-    }
-
-    private fun MutableList<CreateEntry>.addPendingIntentPasswordCreationNewEntry(
-        accountName: String,
-        searchInfo: SearchInfo?
-    ) {
-        Log.d(TAG, "Add pending intent for registration in opened database to create new item")
-        PasswordLauncherActivity.getPendingIntent(
-            context = applicationContext,
-            specialMode = SpecialMode.REGISTRATION,
-            searchInfo = searchInfo,
-            userVerifiedWithAuth = false
-        )?.let { pendingIntent ->
-            this.add(
-                CreateEntry(
-                    accountName = accountName,
+                userVerifiedWithAuth = database == null
+            )?.let { pendingIntent ->
+                PasswordCredentialEntry(
+                    context = applicationContext,
+                    username = getString(R.string.credential_provider_database_username),
+                    displayName = getString(
+                        if (database == null) R.string.credential_provider_locked_database_description
+                        else R.string.password_selection_description
+                    ),
                     icon = defaultIcon,
                     pendingIntent = pendingIntent,
-                    description = getString(R.string.password_creation_description)
+                    beginGetPasswordOption = option,
+                    lastUsedTime = Instant.now(),
+                    isAutoSelectAllowed = true
                 )
-            )
-        }
+            }
+        )
     }
 
-    private fun handleCreatePasswordQuery(
-        request: BeginCreatePasswordCredentialRequest,
-        callback: (List<CreateEntry>) -> Unit
-    ) {
-        val createEntries: MutableList<CreateEntry> = mutableListOf()
-        val appInfo = request.callingAppInfo
-        buildPasswordSearchInfo(
-            callingAppInfo = appInfo
-        ) { searchInfo ->
-            Log.d(TAG, "Build password search for $searchInfo")
+    private fun iconOf(entry: EntryInfo, database: ContextualDatabase): Icon =
+        entry.buildIcon(this, database)?.apply {
+            setTintBlendMode(BlendMode.DST)
+        } ?: defaultIcon
 
-            val databaseName = mDatabase?.name
-            val accountName =
-                if (databaseName?.isBlank() != false)
-                    getString(R.string.credential_provider_database_username)
-                else databaseName
-            SearchHelper.checkAutoSearchInfo(
-                context = this,
-                database = mDatabase,
-                searchInfo = searchInfo,
-                onItemsFound = { database, _ ->
-                    if (database.isReadOnly) {
-                        throw RegisterInReadOnlyDatabaseException()
-                    } else {
-                        createEntries.addPendingIntentPasswordCreationNewEntry(
-                            accountName = accountName,
-                            searchInfo = searchInfo
-                        )
-                    }
-                    callback(createEntries)
-                },
-                onItemNotFound = { database ->
-                    if (database.isReadOnly) {
-                        throw RegisterInReadOnlyDatabaseException()
-                    } else {
-                        createEntries.addPendingIntentPasswordCreationNewEntry(
-                            accountName = accountName,
-                            searchInfo = searchInfo
-                        )
-                    }
-                    callback(createEntries)
-                },
-                onDatabaseClosed = {
-                    Log.d(TAG, "Add pending intent for password registration in closed database")
-                    PasswordLauncherActivity.getPendingIntent(
-                        context = applicationContext,
-                        specialMode = SpecialMode.REGISTRATION,
-                        searchInfo = searchInfo,
-                        userVerifiedWithAuth = true
-                    )?.let { pendingIntent ->
-                        createEntries.add(
-                            CreateEntry(
-                                accountName = accountName,
-                                icon = defaultIcon,
-                                pendingIntent = pendingIntent,
-                                description = getString(R.string.credential_provider_locked_database_description)
-                            )
-                        )
-                    }
-                    callback(createEntries)
-                }
+    /** The row that starts a creation, in the open database or after its unlock */
+    private fun createEntry(
+        database: ContextualDatabase?,
+        pendingIntent: PendingIntent?,
+        description: Int
+    ): CreateEntry {
+        if (database?.isReadOnly == true)
+            throw RegisterInReadOnlyDatabaseException()
+        return CreateEntry(
+            accountName = mDatabase?.name?.takeIf { it.isNotBlank() }
+                ?: getString(R.string.credential_provider_database_username),
+            icon = defaultIcon,
+            pendingIntent = pendingIntent ?: throw IOException("No intent for the creation"),
+            description = getString(
+                if (database == null) R.string.credential_provider_locked_database_description
+                else description
             )
-        }
+        )
+    }
+
+    private suspend fun createPasswordEntry(request: BeginCreatePasswordCredentialRequest): CreateEntry {
+        val searchInfo = buildPasswordSearchInfo(request.callingAppInfo)
+        val database = search(searchInfo).database
+        return createEntry(
+            database = database,
+            pendingIntent = PasswordLauncherActivity.getPendingIntent(
+                context = applicationContext,
+                specialMode = SpecialMode.REGISTRATION,
+                searchInfo = searchInfo,
+                userVerifiedWithAuth = database == null
+            ),
+            description = R.string.password_creation_description
+        )
     }
 
     /*
      * * * * PASSKEY * * * *
      */
 
-    private fun buildPasskeySearchInfo(
-        relyingParty: String,
-        credentialIds: List<String> = listOf()
-    ): SearchInfo {
-        return SearchInfo().apply {
-            this.relyingParty = relyingParty
+    private suspend fun findPasskeys(option: BeginGetPublicKeyCredentialOption): List<CredentialEntry> {
+        val request = PublicKeyCredentialRequestOptions(option.requestJson)
+        val credentialIds = request.allowCredentials.map { b64Encode(it.id) }
+        val searchInfo = SearchInfo().apply {
+            relyingParty = request.rpId
             this.credentialIds = credentialIds
         }
-    }
-
-    private fun populatePasskeyData(
-        option: BeginGetPublicKeyCredentialOption,
-        callback: (List<CredentialEntry>) -> Unit
-    ) {
-        val passkeyEntries: MutableList<CredentialEntry> = mutableListOf()
-
-        val publicKeyCredentialRequestOptions = PublicKeyCredentialRequestOptions(option.requestJson)
-        val relyingPartyId = publicKeyCredentialRequestOptions.rpId
-        val credentialIdList = publicKeyCredentialRequestOptions.allowCredentials
-            .map { b64Encode(it.id) }
-        val searchInfo = buildPasskeySearchInfo(relyingPartyId, credentialIdList)
-        val userVerification = publicKeyCredentialRequestOptions.userVerification
-        Log.d(TAG, "Build passkey search for UV $userVerification, " +
-                "RP $relyingPartyId and Credential IDs $credentialIdList")
-        SearchHelper.checkAutoSearchInfo(
-            context = this,
-            database = mDatabase,
-            searchInfo = searchInfo,
-            onItemsFound = { database, items ->
-                Log.d(TAG, "Add pending intent for passkey selection with found items")
-                for (passkeyEntry in items) {
-                    PasskeyLauncherActivity.getPendingIntent(
+        val found = search(searchInfo)
+        val database = found.database
+        if (database != null && found.items.isNotEmpty()) {
+            return found.items.mapNotNull { entry ->
+                PasskeyLauncherActivity.getPendingIntent(
+                    context = applicationContext,
+                    specialMode = SpecialMode.SELECTION,
+                    nodeId = entry.nodeId,
+                    searchInfo = searchInfo,
+                    appOrigin = entry.appOrigin,
+                    userVerification = request.userVerification,
+                    userVerifiedWithAuth = false
+                )?.let { pendingIntent ->
+                    PublicKeyCredentialEntry(
                         context = applicationContext,
-                        specialMode = SpecialMode.SELECTION,
-                        nodeId = passkeyEntry.nodeId,
-                        searchInfo = searchInfo,
-                        appOrigin = passkeyEntry.appOrigin,
-                        userVerification = userVerification,
-                        userVerifiedWithAuth = false
-                    )?.let { usagePendingIntent ->
-                        val passkey = passkeyEntry.passkey
-                        passkeyEntries.add(
-                            PublicKeyCredentialEntry(
-                                context = applicationContext,
-                                username = passkey?.username ?: "Unknown",
-                                icon = passkeyEntry.buildIcon(
-                                    this@PasskeyProviderService,
-                                    database
-                                )?.apply {
-                                    setTintBlendMode(BlendMode.DST)
-                                } ?: defaultIcon,
-                                pendingIntent = usagePendingIntent,
-                                beginGetPublicKeyCredentialOption = option,
-                                displayName = passkeyEntry.getVisualTitle(),
-                                isAutoSelectAllowed = true
-                            )
-                        )
-                    }
-                }
-                callback(passkeyEntries)
-            },
-            onItemNotFound = { _ ->
-                Log.w(TAG, "No passkey found in the database with this relying party : $relyingPartyId")
-                if (credentialIdList.isEmpty()) {
-                    Log.d(TAG, "Add pending intent for passkey selection in opened database")
-                    PasskeyLauncherActivity.getPendingIntent(
-                        context = applicationContext,
-                        specialMode = SpecialMode.SELECTION,
-                        searchInfo = searchInfo,
-                        userVerification = userVerification,
-                        userVerifiedWithAuth = false
-                    )?.let { pendingIntent ->
-                        passkeyEntries.add(
-                            PublicKeyCredentialEntry(
-                                context = applicationContext,
-                                username = getString(R.string.credential_provider_database_username),
-                                displayName = getString(R.string.passkey_selection_description),
-                                icon = defaultIcon,
-                                pendingIntent = pendingIntent,
-                                beginGetPublicKeyCredentialOption = option,
-                                lastUsedTime = Instant.now(),
-                                isAutoSelectAllowed = true
-                            )
-                        )
-                    }
-                    callback(passkeyEntries)
-                } else {
-                    throw IOException(
-                        getString(
-                            R.string.error_passkey_credential_id,
-                            relyingPartyId,
-                            credentialIdList
-                        )
+                        username = entry.passkey?.username ?: "Unknown",
+                        icon = iconOf(entry, database),
+                        pendingIntent = pendingIntent,
+                        beginGetPublicKeyCredentialOption = option,
+                        displayName = entry.getVisualTitle(),
+                        isAutoSelectAllowed = true
                     )
                 }
-            },
-            onDatabaseClosed = {
-                Log.d(TAG, "Add pending intent for passkey selection in closed database")
-                // Database is locked, a public key credential entry is shown to unlock it
+            }
+        }
+        // The site only takes passkeys that this database doesn't have
+        if (database != null && credentialIds.isNotEmpty())
+            throw IOException(getString(R.string.error_passkey_credential_id, request.rpId, credentialIds))
+        // Choose one in the open database, or unlock it first
+        return listOfNotNull(
+            if (database == null) {
                 PasskeyLauncherActivity.getPendingIntent(
                     context = applicationContext,
                     specialMode = SpecialMode.SELECTION,
                     searchInfo = searchInfo,
                     userVerifiedWithAuth = true
-                )?.let { pendingIntent ->
-                    passkeyEntries.add(
-                        PublicKeyCredentialEntry(
-                            context = applicationContext,
-                            username = getString(R.string.credential_provider_database_username),
-                            displayName = getString(R.string.credential_provider_locked_database_description),
-                            icon = defaultIcon,
-                            pendingIntent = pendingIntent,
-                            beginGetPublicKeyCredentialOption = option,
-                            lastUsedTime = Instant.now(),
-                            isAutoSelectAllowed = true
-                        )
-                    )
-                }
-                callback(passkeyEntries)
+                )
+            } else {
+                PasskeyLauncherActivity.getPendingIntent(
+                    context = applicationContext,
+                    specialMode = SpecialMode.SELECTION,
+                    searchInfo = searchInfo,
+                    userVerification = request.userVerification,
+                    userVerifiedWithAuth = false
+                )
+            }?.let { pendingIntent ->
+                PublicKeyCredentialEntry(
+                    context = applicationContext,
+                    username = getString(R.string.credential_provider_database_username),
+                    displayName = getString(
+                        if (database == null) R.string.credential_provider_locked_database_description
+                        else R.string.passkey_selection_description
+                    ),
+                    icon = defaultIcon,
+                    pendingIntent = pendingIntent,
+                    beginGetPublicKeyCredentialOption = option,
+                    lastUsedTime = Instant.now(),
+                    isAutoSelectAllowed = true
+                )
             }
         )
     }
 
-    private fun MutableList<CreateEntry>.addPendingIntentPasskeyCreationNewEntry(
-        accountName: String,
-        searchInfo: SearchInfo?,
-        userVerification: UserVerificationRequirement
-    ) {
-        Log.d(TAG, "Add pending intent for registration in opened database to create new item")
-        // TODO add a setting to directly store in a specific group
-        PasskeyLauncherActivity.getPendingIntent(
-            context = applicationContext,
-            specialMode = SpecialMode.REGISTRATION,
-            searchInfo = searchInfo,
-            userVerification = userVerification,
-            userVerifiedWithAuth = false
-        )?.let { pendingIntent ->
-            this.add(
-                CreateEntry(
-                    accountName = accountName,
-                    icon = defaultIcon,
-                    pendingIntent = pendingIntent,
-                    description = getString(R.string.passkey_creation_description)
-                )
-            )
-        }
-    }
-
-    private fun handleCreatePasskeyQuery(
-        request: BeginCreatePublicKeyCredentialRequest,
-        callback: (List<CreateEntry>) -> Unit
-    ) {
-        val databaseName = mDatabase?.name
-        val accountName =
-            if (databaseName?.isBlank() != false)
-                getString(R.string.credential_provider_database_username)
-            else databaseName
-        val createEntries: MutableList<CreateEntry> = mutableListOf()
-        val publicKeyCredentialCreationOptions = PublicKeyCredentialCreationOptions(
+    private suspend fun createPasskeyEntry(request: BeginCreatePublicKeyCredentialRequest): CreateEntry {
+        val options = PublicKeyCredentialCreationOptions(
             requestJson = request.requestJson,
             clientDataHash = request.clientDataHash
         )
-        val relyingPartyId = publicKeyCredentialCreationOptions.relyingPartyEntity.id
-        val searchInfo = buildPasskeySearchInfo(relyingPartyId)
-        val userVerification = publicKeyCredentialCreationOptions.authenticatorSelection.userVerification
-        Log.d(TAG, "Build passkey search for relying party $relyingPartyId")
-        SearchHelper.checkAutoSearchInfo(
-            context = this,
-            database = mDatabase,
-            searchInfo = searchInfo,
-            onItemsFound = { database, _ ->
-                if (database.isReadOnly) {
-                    throw RegisterInReadOnlyDatabaseException()
-                } else {
-                    // To create a new entry
-                    createEntries.addPendingIntentPasskeyCreationNewEntry(
-                        accountName = accountName,
-                        searchInfo = searchInfo,
-                        userVerification = userVerification
-                    )
-                }
-                callback(createEntries)
-            },
-            onItemNotFound = { database ->
-                // To create a new entry
-                if (database.isReadOnly) {
-                    throw RegisterInReadOnlyDatabaseException()
-                } else {
-                    createEntries.addPendingIntentPasskeyCreationNewEntry(
-                        accountName = accountName,
-                        searchInfo = searchInfo,
-                        userVerification = userVerification
-                    )
-                }
-                callback(createEntries)
-            },
-            onDatabaseClosed = {
-                // Launch the passkey launcher activity to open the database
-                Log.d(TAG, "Add pending intent for passkey registration in closed database")
+        val searchInfo = SearchInfo().apply { relyingParty = options.relyingPartyEntity.id }
+        val database = search(searchInfo).database
+        return createEntry(
+            database = database,
+            pendingIntent = if (database == null) {
                 PasskeyLauncherActivity.getPendingIntent(
                     context = applicationContext,
                     specialMode = SpecialMode.REGISTRATION,
                     searchInfo = searchInfo,
                     userVerifiedWithAuth = true
-                )?.let { pendingIntent ->
-                    createEntries.add(
-                        CreateEntry(
-                            accountName = accountName,
-                            icon = defaultIcon,
-                            pendingIntent = pendingIntent,
-                            description = getString(R.string.credential_provider_locked_database_description)
-                        )
-                    )
-                }
-                callback(createEntries)
-            }
+                )
+            } else {
+                PasskeyLauncherActivity.getPendingIntent(
+                    context = applicationContext,
+                    specialMode = SpecialMode.REGISTRATION,
+                    searchInfo = searchInfo,
+                    userVerification = options.authenticatorSelection.userVerification,
+                    userVerifiedWithAuth = false
+                )
+            },
+            description = R.string.passkey_creation_description
         )
     }
 

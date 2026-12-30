@@ -38,6 +38,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
+/** What to do with a file that was changed outside the app since it was read */
+enum class FileChangedAnswer {
+    MERGE, OVERWRITE, CANCEL
+}
+
 class ContextualDatabase: DatabaseInfo() {
 
     // Database file URI
@@ -49,6 +54,12 @@ class ContextualDatabase: DatabaseInfo() {
     // File description
     var snapFileDatabaseInfo: SnapFileDatabaseInfo? = null
         private set
+
+    // Hash of the file when it was last read or written. Null if that isn't known.
+    var fileHash: ByteArray? = null
+
+    /** Asks what to do when the file is another one than expected. Blocks until there is an answer. */
+    var onFileChanged: (() -> FileChangedAnswer)? = null
 
     // To defined if unsaved data still remaining
     private val mDataModifiedSinceLastLoading = MutableStateFlow(false)
@@ -169,6 +180,7 @@ class ContextualDatabase: DatabaseInfo() {
     override fun clearAndClose(filesDirectory: File?) {
         super.clearAndClose(filesDirectory)
         this.fileUri = null
+        this.fileHash = null
     }
 
     companion object : SingletonHolder<ContextualDatabase>(::ContextualDatabase) {

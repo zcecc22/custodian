@@ -150,6 +150,7 @@
     -->
 
     <string name="database_file_key" translatable="false">database_file_key</string>
+    <string name="previous_version_key" translatable="false">previous_version_key</string>
     <string name="default_database_path_key" translatable="false">default_database_path_key</string>
 
     <!-- Sort -->

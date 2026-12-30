@@ -72,7 +72,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.InvalidObjectException
-import java.util.UUID
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PasskeyLauncherViewModel(application: Application): CredentialLauncherViewModel(application) {
@@ -169,12 +168,9 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                 )
             }
             SpecialMode.REGISTRATION -> {
-                // TODO Registration in predefined group
-                // launchRegistration(database, nodeId, mSearchInfo)
                 launchRegistration(
                     intent = intent,
                     database = database,
-                    nodeId = null,
                     searchInfo = searchInfo
                 )
             }
@@ -213,14 +209,16 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                     }
                     SearchHelper.checkAutoSearchInfo(
                         context = getApplication(),
-                        database = database,
+                        knownDatabase = database,
                         searchInfo = searchInfo,
-                        onItemsFound = { _, _ ->
-                            Log.w(
-                                TAG, "Passkey found for auto selection, should not append," +
-                                        "use PasskeyProviderService instead"
-                            )
-                            cancelResult()
+                        onItemsFound = { openedDatabase, _ ->
+                            // Unlocked since the system asked: the picker shows what was found
+                            mCredentialUiState.value =
+                                CredentialState.LaunchGroupActivityForSelection(
+                                    database = openedDatabase,
+                                    searchInfo = pickerSearchInfo,
+                                    typeMode = TypeMode.PASSKEY
+                                )
                         },
                         onItemNotFound = { openedDatabase ->
                             Log.d(
@@ -383,7 +381,6 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
     private suspend fun launchRegistration(
         intent: Intent,
         database: ContextualDatabase?,
-        nodeId: UUID?,
         searchInfo: SearchInfo
     ) {
         withContext(Dispatchers.IO) {
@@ -403,68 +400,42 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
                         passkey = passkey,
                         appOrigin = appInfoToStore
                     )
-                    // If nodeId already provided
-                    nodeId?.let { nodeId ->
-                        autoRegisterPasskeyAndSetResult(database, nodeId, passkey)
-                    } ?: run {
-                        SearchHelper.checkAutoSearchInfo(
-                            context = getApplication(),
-                            database = database,
-                            searchInfo = searchInfo,
-                            onItemsFound = { openedDatabase, _ ->
-                                Log.w(
-                                    TAG, "Passkey found for registration, " +
-                                            "but launch manual registration for a new entry"
+                    SearchHelper.checkAutoSearchInfo(
+                        context = getApplication(),
+                        knownDatabase = database,
+                        searchInfo = searchInfo,
+                        onItemsFound = { openedDatabase, _ ->
+                            Log.w(
+                                TAG, "Passkey found for registration, " +
+                                        "but launch manual registration for a new entry"
+                            )
+                            mCredentialUiState.value =
+                                CredentialState.LaunchGroupActivityForRegistration(
+                                    database = openedDatabase,
+                                    registerInfo = registerInfo,
+                                    typeMode = TypeMode.PASSKEY
                                 )
-                                mCredentialUiState.value =
-                                    CredentialState.LaunchGroupActivityForRegistration(
-                                        database = openedDatabase,
-                                        registerInfo = registerInfo,
-                                        typeMode = TypeMode.PASSKEY
-                                    )
-                            },
-                            onItemNotFound = { openedDatabase ->
-                                Log.d(TAG, "Launch new manual registration in opened database")
-                                mCredentialUiState.value =
-                                    CredentialState.LaunchGroupActivityForRegistration(
-                                        database = openedDatabase,
-                                        registerInfo = registerInfo,
-                                        typeMode = TypeMode.PASSKEY
-                                    )
-                            },
-                            onDatabaseClosed = {
-                                Log.d(TAG, "Manual passkey registration in closed database")
-                                mCredentialUiState.value =
-                                    CredentialState.LaunchFileDatabaseSelectActivityForRegistration(
-                                        registerInfo = registerInfo,
-                                        typeMode = TypeMode.PASSKEY
-                                    )
-                            }
-                        )
-                    }
+                        },
+                        onItemNotFound = { openedDatabase ->
+                            Log.d(TAG, "Launch new manual registration in opened database")
+                            mCredentialUiState.value =
+                                CredentialState.LaunchGroupActivityForRegistration(
+                                    database = openedDatabase,
+                                    registerInfo = registerInfo,
+                                    typeMode = TypeMode.PASSKEY
+                                )
+                        },
+                        onDatabaseClosed = {
+                            Log.d(TAG, "Manual passkey registration in closed database")
+                            mCredentialUiState.value =
+                                CredentialState.LaunchFileDatabaseSelectActivityForRegistration(
+                                    registerInfo = registerInfo,
+                                    typeMode = TypeMode.PASSKEY
+                                )
+                        }
+                    )
                 }
             )
-        }
-    }
-
-    private suspend fun autoRegisterPasskeyAndSetResult(
-        database: ContextualDatabase?,
-        nodeId: UUID,
-        passkey: Passkey
-    ) {
-        withContext(Dispatchers.IO) {
-            mCreationParameters?.let { creationParameters ->
-                // To set the passkey to the database
-                // TODO Overwrite and Register in a predefined group
-                withContext(Dispatchers.Main) {
-                    setResult(Intent())
-                }
-            } ?: run {
-                withContext(Dispatchers.Main) {
-                    Log.e(TAG, "Unable to auto select passkey, usage parameters are empty")
-                    cancelResult()
-                }
-            }
         }
     }
 
@@ -543,7 +514,6 @@ class PasskeyLauncherViewModel(application: Application): CredentialLauncherView
 
     override fun onCleared() {
         mPasskey?.clear()
-        super.onCleared()
     }
 
     companion object {

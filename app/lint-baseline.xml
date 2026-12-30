@@ -2,13 +2,6 @@
 <issues format="6" by="lint 9.5.3" type="baseline" client="gradle" dependencies="false" name="AGP (9.5.3)" variant="all" version="9.5.3">
 
     <issue
-        id="ObsoleteLintCustomCheck"
-        message="Library lint checks out of date;&#xA;these checks **will be skipped**!&#xA;&#xA;Lint found an issue registry (`androidx.lifecycle.lint.LifecycleRuntimeIssueRegistry`)&#xA;which was compiled against an older version of lint&#xA;than this one. This is usually fine, but not in this&#xA;case; some basic verification shows that the lint&#xA;check jar references (for example) the following API&#xA;which is no longer valid in this version of lint:&#xA;org.jetbrains.kotlin.asJava.elements.KtLightModifierList#getKotlinOrigin(): org.jetbrains.kotlin.psi.KtModifierList&#xA;(Referenced from androidx/lifecycle/lint/LifecycleWhenChecksKt.class)&#xA;&#xA;Therefore, this lint check library is **not** included&#xA;in analysis. This affects the following lint checks:&#xA;`UnsafeLifecycleWhenUsage`,`RepeatOnLifecycleWrongUsage`&#xA;&#xA;Recompile the checks against the latest version, or if&#xA;this is a check bundled with a third-party library, see&#xA;if there is a more recent version available.&#xA;&#xA;Version of Lint API this lint check is using is 14.&#xA;The Lint API version currently running is 16 (8.7+).">
-        <location
-            file="$GRADLE_USER_HOME/caches/9.9.4/transforms/08787a0b1aa4bea6e069b1cbd45da3e6/transformed/lifecycle-runtime-ktx-2.6.2/jars/lint.jar"/>
-    </issue>
-
-    <issue
         id="TrimLambda"
         message="The lambda argument (`{ it &lt;= &apos; &apos; }`) is unnecessary"
         errorLine1="                        this.searchQuery = searchQuery.trim { it &lt;= &apos; &apos; }"
@@ -26,7 +19,7 @@
         errorLine2="                                                                       ~~~~">
         <location
             file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
-            line="282"
+            line="289"
             column="72"/>
     </issue>
 
@@ -53,93 +46,13 @@
     </issue>
 
     <issue
-        id="PrivateResource"
-        message="Overriding `@layout/preference_category_material` which is marked as private in androidx.preference:preference:1.2.0. If deliberate, use tools:override=&quot;true&quot;, otherwise pick a different name.">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@layout/image_frame` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="        layout=&quot;@layout/image_frame&quot;/>"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"
-            line="31"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@style/PreferenceSummaryTextStyle` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="            style=&quot;@style/PreferenceSummaryTextStyle&quot;/>"
-        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"
-            line="60"
-            column="20"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="Overriding `@layout/preference_material` which is marked as private in androidx.preference:preference:1.2.0. If deliberate, use tools:override=&quot;true&quot;, otherwise pick a different name.">
-        <location
-            file="src/main/res/layout/preference_material.xml"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@layout/image_frame` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="        layout=&quot;@layout/image_frame&quot;/>"
-        errorLine2="                ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_material.xml"
-            line="31"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@style/PreferenceSummaryTextStyle` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="            style=&quot;@style/PreferenceSummaryTextStyle&quot;/>"
-        errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_material.xml"
-            line="59"
-            column="20"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@layout/preference_material` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="        &lt;item name=&quot;android:layout&quot;>@layout/preference_material&lt;/item>"
-        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/styles.xml"
-            line="158"
-            column="37"/>
-    </issue>
-
-    <issue
-        id="PrivateResource"
-        message="The resource `@layout/preference_category_material` is marked as private in androidx.preference:preference:1.2.0"
-        errorLine1="        &lt;item name=&quot;android:layout&quot;>@layout/preference_category_material&lt;/item>"
-        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/styles.xml"
-            line="169"
-            column="37"/>
-    </issue>
-
-    <issue
         id="PluralsCandidate"
         message="Formatting %d followed by words (&quot;bits&quot;): This should probably be a plural rather than a string"
         errorLine1="    &lt;string name=&quot;password_strength_bits&quot;>%1$d bits&lt;/string>"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="363"
+            line="371"
             column="5"/>
     </issue>
 
@@ -212,7 +125,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="58"
+            line="62"
             column="9"/>
     </issue>
 
@@ -223,7 +136,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
-            line="1318"
+            line="1362"
             column="49"/>
     </issue>
 
@@ -234,7 +147,7 @@
         errorLine2="                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/xyz/frentzel/custodian/activities/GroupActivity.kt"
-            line="1341"
+            line="1385"
             column="49"/>
     </issue>
 
@@ -728,7 +641,7 @@
         errorLine1="    android:background=&quot;?android:attr/selectableItemBackground&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/res/layout/preference_category_material.xml"
+            file="src/main/res/layout/view_preference.xml"
             line="24"
             column="5"/>
     </issue>
@@ -739,7 +652,7 @@
         errorLine1="    android:background=&quot;?android:attr/selectableItemBackground&quot;"
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/res/layout/preference_material.xml"
+            file="src/main/res/layout/view_preference_category.xml"
             line="24"
             column="5"/>
     </issue>
@@ -762,7 +675,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="327"
+            line="335"
             column="13"/>
     </issue>
 
@@ -1259,72 +1172,6 @@
 
     <issue
         id="RtlHardcoded"
-        message="Redundant attribute `layout_alignLeft`; already defining `layout_alignStart` with `targetSdkVersion` 37"
-        errorLine1="            android:layout_alignLeft=&quot;@android:id/title&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"
-            line="54"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `paddingLeft`; already defining `paddingStart` with `targetSdkVersion` 37"
-        errorLine1="        android:paddingLeft=&quot;16dp&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"
-            line="70"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `paddingRight`; already defining `paddingEnd` with `targetSdkVersion` 37"
-        errorLine1="        android:paddingRight=&quot;0dp&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_category_material.xml"
-            line="72"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `layout_alignLeft`; already defining `layout_alignStart` with `targetSdkVersion` 37"
-        errorLine1="            android:layout_alignLeft=&quot;@android:id/title&quot;"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_material.xml"
-            line="53"
-            column="13"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `paddingLeft`; already defining `paddingStart` with `targetSdkVersion` 37"
-        errorLine1="        android:paddingLeft=&quot;16dp&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_material.xml"
-            line="69"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
-        message="Redundant attribute `paddingRight`; already defining `paddingEnd` with `targetSdkVersion` 37"
-        errorLine1="        android:paddingRight=&quot;0dp&quot;"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/layout/preference_material.xml"
-            line="71"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="RtlHardcoded"
         message="Redundant attribute `layout_alignRight`; already defining `layout_alignEnd` with `targetSdkVersion` 37"
         errorLine1="        android:layout_alignRight=&quot;@+id/container_add_group&quot;"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -1453,6 +1300,72 @@
             file="src/main/res/layout/view_main_credentials.xml"
             line="89"
             column="13"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `layout_alignLeft`; already defining `layout_alignStart` with `targetSdkVersion` 37"
+        errorLine1="            android:layout_alignLeft=&quot;@android:id/title&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference.xml"
+            line="48"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `paddingLeft`; already defining `paddingStart` with `targetSdkVersion` 37"
+        errorLine1="        android:paddingLeft=&quot;16dp&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference.xml"
+            line="64"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `paddingRight`; already defining `paddingEnd` with `targetSdkVersion` 37"
+        errorLine1="        android:paddingRight=&quot;0dp&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference.xml"
+            line="66"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `layout_alignLeft`; already defining `layout_alignStart` with `targetSdkVersion` 37"
+        errorLine1="            android:layout_alignLeft=&quot;@android:id/title&quot;"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference_category.xml"
+            line="49"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `paddingLeft`; already defining `paddingStart` with `targetSdkVersion` 37"
+        errorLine1="        android:paddingLeft=&quot;16dp&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference_category.xml"
+            line="65"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="RtlHardcoded"
+        message="Redundant attribute `paddingRight`; already defining `paddingEnd` with `targetSdkVersion` 37"
+        errorLine1="        android:paddingRight=&quot;0dp&quot;"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/view_preference_category.xml"
+            line="67"
+            column="9"/>
     </issue>
 
 </issues>

@@ -11,7 +11,10 @@ itself.
   is never deleted.
 - **If the file can't be reached,** for example because its cloud app is offline, the unlock screen says so. Try
   again later, or choose another file if you moved it.
-- **If the file changed elsewhere** while it was open here, Custodian tells you and lets you reload or merge.
+- **If the file changed elsewhere** while it was open here, Custodian doesn't save over it. It asks whether to merge
+  both versions, overwrite the other one, or cancel.
+- **To go back to the version before the last save:** Settings → Previous version saves a copy of it. Custodian keeps
+  one, still encrypted, and deletes it when you change the master password or the database file.
 
 Keep backups: a lost file can't be recovered. If the file picker doesn't open, the phone has no file manager
 that supports it. Install one that does.
@@ -45,6 +48,12 @@ Trusted browsers.
 An entry shows its passkey as one row with the website and the username. When you edit the entry you can delete the
 passkey, but not change it: a new one always comes from the website or app.
 
+## Exchange with Vault
+
+In an open database, choose "Save a copy for Vault" from the menu. The copy always has the format that Vault can
+import, and your own file keeps its settings. The copy is protected by the master password alone, also if your
+database needs a key file.
+
 ## User verification
 
 Some websites ask for proof that it is you before a passkey is used. Custodian then asks for your fingerprint
@@ -54,6 +63,9 @@ or screen lock. If those aren't available, it asks for the first characters of t
 
 In Settings, turn on "Fill in with Custodian" and choose it in Android's list. Tap a login field to see matching
 entries, also in the suggestions of your keyboard. An entry matches by its URL, or by the app you filled it in for.
+
+An app on the blocklist is that app only. A website on it includes the ones below it: `bank.com` also blocks
+`www.bank.com`, but not `mybank.com`.
 
 Browsers may need their own setting. In Chrome: Settings → Autofill services → Autofill using another service.
 

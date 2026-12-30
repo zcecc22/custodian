@@ -192,7 +192,9 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                         }
                     )
                 } else {
-                    if (result.exception !is NoMemoryDatabaseException &&
+                    // A failed merge leaves the open database as it was
+                    if (actionTask == DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK &&
+                        result.exception !is NoMemoryDatabaseException &&
                         result.exception !is KDFMemoryDatabaseException) {
                         lockAndExit()
                     }
@@ -215,8 +217,8 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
         mDatabaseViewModel.saveDatabase(save = true)
     }
 
-    fun saveDatabaseTo(uri: Uri) {
-        mDatabaseViewModel.saveDatabase(save = true, saveToUri = uri)
+    fun saveDatabaseTo(uri: Uri, forVault: Boolean = false) {
+        mDatabaseViewModel.saveDatabase(save = true, saveToUri = uri, forVault = forVault)
     }
 
     fun mergeDatabase() {

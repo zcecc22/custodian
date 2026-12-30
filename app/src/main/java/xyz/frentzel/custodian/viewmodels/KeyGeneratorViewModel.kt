@@ -82,7 +82,6 @@ class KeyGeneratorViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        super.onCleared()
         _keyGenerated.value?.clear()
     }
 }

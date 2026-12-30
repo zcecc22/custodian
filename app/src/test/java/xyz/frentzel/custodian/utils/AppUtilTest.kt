@@ -128,4 +128,14 @@ class AppUtilTest {
         assertTrue(parallelism > 0)
         assertEquals(Runtime.getRuntime().availableProcessors().toLong(), parallelism)
     }
+
+    @Test
+    fun onlyWhatIsBlockedIsBlocked() {
+        val apps = setOf("com.bank")
+        assertEquals(false, AppUtil.isAppAllowed("com.bank", apps))
+        listOf("com.bank.other", "com.bankrupt", null).forEach { assertEquals(it, true, AppUtil.isAppAllowed(it, apps)) }
+        val sites = setOf("bank.com")
+        listOf("bank.com", "www.Bank.com").forEach { assertEquals(it, false, AppUtil.isSiteAllowed(it, sites)) }
+        listOf("mybank.com", "bank.com.example", null).forEach { assertEquals(it, true, AppUtil.isSiteAllowed(it, sites)) }
+    }
 }
