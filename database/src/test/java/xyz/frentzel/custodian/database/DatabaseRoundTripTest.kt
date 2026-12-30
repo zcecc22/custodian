@@ -377,6 +377,77 @@ class DatabaseRoundTripTest {
 
     /** A cloud app can return nothing to write to. That must not look like a save. */
     @Test
+    fun copiedGroupOpensAgain() {
+        val database = Database().apply {
+            createData("T", "R", null)
+            val outer = createGroup()!!.apply { title = "outer" }
+            addGroupTo(outer, rootGroup!!)
+            val inner = createGroup()!!.apply { title = "inner" }
+            addGroupTo(inner, outer)
+            listOf(outer, inner).forEach { group ->
+                addEntryTo(createEntry()!!.apply { title = "in ${group.title}" }, group)
+            }
+            copyGroupTo(outer, rootGroup!!)
+        }
+        fun shape(group: Group): String =
+            group.title + group.getChildEntries().map { it.title } + group.getChildGroups().map { shape(it) }
+        val expected = "R[][outer[in outer][inner[in inner][]], outer (~)[in outer (~)][inner (~)[in inner (~)][]]]"
+        assertEquals(expected, shape(database.rootGroup!!))
+        val bytes = java.io.ByteArrayOutputStream()
+        database.saveData(java.io.File.createTempFile("copy", null), { bytes }, credential(), limits)
+        assertEquals(expected, shape(open(bytes.toByteArray()).rootGroup!!))
+    }
+
+    @Test
+    fun failedPasswordChangeKeepsTheOldOne() {
+        val database = open(entryWithEverything(KdfFactory.aesKdf))
+        try {
+            database.saveData(java.io.File.createTempFile("new", null), { null }, credential("new password"), limits)
+            org.junit.Assert.fail("saved to nothing")
+        } catch (_: xyz.frentzel.custodian.database.exception.DatabaseException) {}
+        open(database.save())
+    }
+
+    /** Pasted text can hold characters that XML does not allow */
+    @Test
+    fun oddCharactersDoNotStopASave() {
+        val odd = "a\u0000\u0008\u000B\uFFFE\uD83D\uDE00\uD83D b"
+        val clean = "a\uD83D\uDE00 b"
+        // A protected value is not written as text, and stays as it is
+        val secret = "a\u0000\u0008\uD83D\uDE00"
+        for (kdf in listOf(KdfFactory.aesKdf, argon2(Argon2Kdf.Type.ARGON2_D))) {
+            val database = open(entryWithEverything(kdf))
+            val group = database.createGroup()!!.apply { title = odd; notes = odd }
+            database.addGroupTo(group, database.rootGroup!!)
+            database.addEntryTo(database.createEntry()!!.apply {
+                title = odd; username = odd; password = secret.toCharArray(); url = odd; notes = odd
+                putExtraField(Field(odd, ProtectedString(false, odd)))
+            }, group)
+            database.name = odd
+            val saved = open(database.save()).rootGroup!!.group(clean)
+            assertEquals(clean, saved.notes)
+            val entry = saved.entry(clean)
+            assertEquals(listOf(clean, secret, clean),
+                listOf(entry.username, String(entry.password), entry.url))
+            assertEquals(clean, entry.field(clean).protectedValue.toString())
+        }
+    }
+
+    /** A preview can read an attachment while a save reads it too */
+    @Test
+    fun attachmentIsReadTwiceAtTheSameTime() {
+        val cache = xyz.frentzel.custodian.database.element.binary.BinaryCache()
+        val binary = xyz.frentzel.custodian.database.element.binary.BinaryFile(java.io.File.createTempFile("bin", null))
+        val content = ByteArray(200_000) { (it * 7).toByte() }
+        binary.getOutputDataStream(cache).use { it.write(content) }
+        binary.getInputDataStream(cache).use { first ->
+            val start = ByteArray(1000).also { java.io.DataInputStream(first).readFully(it) }
+            binary.getInputDataStream(cache).use { it.read(ByteArray(5000)) }
+            org.junit.Assert.assertArrayEquals(content, start + first.readBytes())
+        }
+    }
+
+    @Test
     fun saveToNothingFails() {
         val database = newDatabase(KdfFactory.aesKdf, EncryptionAlgorithm.AESRijndael)
         assertThrows(DatabaseOutputException::class.java) {

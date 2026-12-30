@@ -237,11 +237,11 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
         if (header!!.version >= FILE_VERSION_40) {
             writeDateInstant(DatabaseKDBXXML.ElemSettingsChanged, mDatabaseKDBX.settingsChanged)
         }
-        writeString(DatabaseKDBXXML.ElemDbName, mDatabaseKDBX.name, true)
+        writeString(DatabaseKDBXXML.ElemDbName, mDatabaseKDBX.name)
         writeDateInstant(DatabaseKDBXXML.ElemDbNameChanged, mDatabaseKDBX.nameChanged)
-        writeString(DatabaseKDBXXML.ElemDbDesc, mDatabaseKDBX.description, true)
+        writeString(DatabaseKDBXXML.ElemDbDesc, mDatabaseKDBX.description)
         writeDateInstant(DatabaseKDBXXML.ElemDbDescChanged, mDatabaseKDBX.descriptionChanged)
-        writeString(DatabaseKDBXXML.ElemDbDefaultUser, mDatabaseKDBX.defaultUserName, true)
+        writeString(DatabaseKDBXXML.ElemDbDefaultUser, mDatabaseKDBX.defaultUserName)
         writeDateInstant(DatabaseKDBXXML.ElemDbDefaultUserChanged, mDatabaseKDBX.defaultUserNameChanged)
         writeLong(DatabaseKDBXXML.ElemDbMntncHistoryDays, mDatabaseKDBX.maintenanceHistoryDays.toLong())
         writeString(DatabaseKDBXXML.ElemDbColor, mDatabaseKDBX.color)
@@ -415,16 +415,10 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
     }
 
     @Throws(IllegalArgumentException::class, IllegalStateException::class, IOException::class)
-    private fun writeString(name: String, value: String, filterXmlChars: Boolean = false) {
-        var xmlString = value
-
+    private fun writeString(name: String, value: String) {
         xml.startTag(null, name)
-
-        if (filterXmlChars) {
-            xmlString = safeXmlString(xmlString)
-        }
-
-        xml.text(xmlString)
+        // A character that XML doesn't allow would stop the save
+        xml.text(safeXmlString(value))
         xml.endTag(null, name)
     }
 
@@ -529,7 +523,7 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
         writeLong(DatabaseKDBXXML.ElemAutoTypeObfuscation, autoType.obfuscationOptions.toLong())
 
         if (autoType.defaultSequence.isNotEmpty()) {
-            writeString(DatabaseKDBXXML.ElemAutoTypeDefaultSeq, autoType.defaultSequence, true)
+            writeString(DatabaseKDBXXML.ElemAutoTypeDefaultSeq, autoType.defaultSequence)
         }
 
         autoType.doForEachAutoTypeItem { key, value ->
@@ -583,7 +577,7 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
             val encoded = randomStream?.processBytes(data) ?: ByteArray(0)
             xml.text(String(Base64.encode(encoded, BASE64_FLAG)))
         } else {
-            xml.text(value.toString())
+            xml.text(safeXmlString(value.toString()))
         }
 
         xml.endTag(null, DatabaseKDBXXML.ElemValue)
@@ -760,26 +754,24 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
         }
     }
 
+    /** Without the characters that XML doesn't allow. An emoji is a pair of surrogates, and stays. */
     private fun safeXmlString(text: String): String {
-        if (text.isEmpty()) {
-            return text
-        }
-        val stringBuilder = StringBuilder()
-        var character: Char
-        for (element in text) {
-            character = element
-            val hexChar = character.code
-            if (
-                    hexChar in 0x20..0xD7FF ||
-                    hexChar == 0x9 ||
-                    hexChar == 0xA ||
-                    hexChar == 0xD ||
-                    hexChar in 0xE000..0xFFFD
-            ) {
-                stringBuilder.append(character)
+        return buildString(text.length) {
+            var i = 0
+            while (i < text.length) {
+                val character = text.codePointAt(i)
+                if (character in 0x20..0xD7FF
+                    || character == 0x9
+                    || character == 0xA
+                    || character == 0xD
+                    || character in 0xE000..0xFFFD
+                    || character in 0x10000..0x10FFFF
+                ) {
+                    appendCodePoint(character)
+                }
+                i += Character.charCount(character)
             }
         }
-        return stringBuilder.toString()
     }
 
     companion object {

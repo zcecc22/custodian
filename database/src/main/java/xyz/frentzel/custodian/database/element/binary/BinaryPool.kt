@@ -219,6 +219,13 @@ abstract class BinaryPool<T> {
         doForEachOrderedBinaryWithoutDuplication(action, { true })
     }
 
+    internal fun copyContent(): Map<T, BinaryData> = LinkedHashMap(pool)
+
+    internal fun restoreContent(content: Map<T, BinaryData>) {
+        pool.clear()
+        pool.putAll(content)
+    }
+
     fun isEmpty(): Boolean {
         return pool.isEmpty()
     }

@@ -132,6 +132,9 @@ class CopyEntryDatabaseException : DatabaseException()
 class CopyGroupDatabaseException : DatabaseException()
 class MissingParentDatabaseException : DatabaseException()
 
+/** The entry or group was deleted meanwhile */
+class MissingNodeDatabaseException : DatabaseException()
+
 open class DatabaseInputException : DatabaseException {
     constructor() : super()
     constructor(string: String) : super(string)

@@ -541,7 +541,8 @@ open class Database {
     fun reloadData(
         databaseStream: InputStream,
         limits: Limits,
-        progressTaskUpdater: ProgressTaskUpdater?
+        progressTaskUpdater: ProgressTaskUpdater?,
+        beforeReplace: () -> Unit = {}
     ) {
         try {
             // Retrieve the stream from the old database
@@ -558,6 +559,7 @@ open class Database {
                             databaseKDBX.copyMasterKeyFrom(thisDatabaseKDBX)
                         }
                     }
+                    beforeReplace()
                     setDatabaseKDBX(databaseKDBX)
                 }
             )
@@ -610,6 +612,7 @@ open class Database {
         masterCredential: MasterCredential?,
         limits: Limits
     ) {
+        val undoKeys = masterCredential?.let { mDatabaseKDBX?.undoKeys() }
         try {
             kdfEngine?.checkLimits(limits)
             // Save in a temp memory to avoid exception
@@ -643,6 +646,8 @@ open class Database {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Unable to save database", e)
+            // Without a file that has the new password, the old one stays
+            undoKeys?.invoke()
             if (e is DatabaseException)
                 throw e
             throw DatabaseOutputException(e)
@@ -884,23 +889,24 @@ open class Database {
      * @param newParent
      */
     fun copyGroupTo(groupToCopy: Group, newParent: Group): Group {
-        val groupCopied = Group(groupToCopy)
-        groupCopied.setNodeId(mDatabaseKDBX?.newGroupId() ?: NodeIdUUID())
-        groupCopied.parent = newParent
-        groupCopied.title += " (~)"
-        addGroupTo(groupCopied, newParent)
-
-        // Copy entries
-        groupToCopy.getChildEntries().forEach {
-            copyEntryTo(it, groupCopied)
+        // First the whole list, as the new parent can be in the group itself
+        class Source(val group: Group) {
+            val entries = group.getChildEntries()
+            val groups = group.getChildGroups().map { Source(it) }
         }
-
-        // Copy sub-groups
-        groupToCopy.getChildGroups().forEach {
-            copyGroupTo(it, groupCopied)
+        fun copy(source: Source, parent: Group): Group {
+            val groupCopied = Group(source.group)
+            // The new group starts with the children of the other one
+            groupCopied.removeChildren()
+            groupCopied.setNodeId(mDatabaseKDBX?.newGroupId() ?: NodeIdUUID())
+            groupCopied.parent = parent
+            groupCopied.title += " (~)"
+            addGroupTo(groupCopied, parent)
+            source.entries.forEach { copyEntryTo(it, groupCopied) }
+            source.groups.forEach { copy(it, groupCopied) }
+            return groupCopied
         }
-
-        return groupCopied
+        return copy(Source(groupToCopy), newParent)
     }
 
     fun moveEntryTo(entryToMove: Entry, newParent: Group) {
@@ -989,20 +995,9 @@ open class Database {
         group.afterAssignNewParent()
     }
 
-    fun undoRecycle(entry: Entry, parent: Group) {
-        recycleBin?.let {
-            removeEntryFrom(entry, it)
-        }
-        addEntryTo(entry, parent)
-        entry.afterAssignNewParent()
-    }
-
-    fun undoRecycle(group: Group, parent: Group) {
-        recycleBin?.let {
-            removeGroupFrom(group, it)
-        }
-        addGroupTo(group, parent)
-        group.afterAssignNewParent()
+    /** Remembers the tree, and returns the function that puts it back */
+    fun undoPoint(): () -> Unit {
+        return mDatabaseKDBX?.undoPoint() ?: {}
     }
 
     fun startManageEntry(entry: Entry?) {

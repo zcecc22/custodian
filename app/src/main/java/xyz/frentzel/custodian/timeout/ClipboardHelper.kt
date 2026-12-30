@@ -31,26 +31,29 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.settings.PreferencesUtil
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val TAG = "ClipboardHelper"
 private const val DEFAULT_LABEL = ""
 
+/** Only the last copy counts, or the timer of an older one would clear it too soon */
+private var clearJob: Job? = null
+
 private fun Context.clipboardManager() = ContextCompat.getSystemService(
     applicationContext,
     ClipboardManager::class.java
 )
 
-private fun Context.getClipboardText(): String {
-    val clipboardManager = clipboardManager()
-    if (clipboardManager?.hasPrimaryClip() == true) {
-        val data = clipboardManager.primaryClip
-        if (data != null && data.itemCount > 0) {
-            return data.getItemAt(0).coerceToText(applicationContext)?.toString() ?: ""
-        }
-    }
-    return ""
+/**
+ * Whether the clipboard surely holds something else than [value]. Android lets only the app in front
+ * read it, and after copying that is mostly another one: then nobody can tell, and it must be cleared.
+ */
+private fun Context.clipboardHoldsOther(value: String): Boolean {
+    val data = clipboardManager()?.primaryClip ?: return false
+    return data.itemCount > 0
+            && data.getItemAt(0).coerceToText(applicationContext)?.toString() != value
 }
 
 /**
@@ -76,12 +79,13 @@ fun Context.timeoutCopyToClipboard(
         return
     }
 
+    clearJob?.cancel()
     val clipboardTimeout = PreferencesUtil.getClipboardTimeout(applicationContext)
     if (clipboardTimeout > 0) {
         val valueString = value.toString()
-        ProcessLifecycleOwner.get().lifecycleScope.launch {
+        clearJob = ProcessLifecycleOwner.get().lifecycleScope.launch {
             delay(clipboardTimeout)
-            if (getClipboardText() == valueString) {
+            if (!clipboardHoldsOther(valueString)) {
                 cleanClipboard()
             }
         }

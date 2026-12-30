@@ -50,6 +50,9 @@ open class SaveDatabaseRunnable(
 ) : ActionRunnable() {
 
     private var mMasterCredential: MasterCredential? = null
+    /** The file had changed, and what was in it is now also in the open database */
+    protected var merged = false
+        private set
     var afterSaveDatabase: ((Result) -> Unit)? = null
 
     override fun onStartRun() {}
@@ -71,7 +74,7 @@ open class SaveDatabaseRunnable(
                 } else {
                     write { contentResolver.getUriOutputStream(copyUri) }
                 }
-            } catch (e: DatabaseException) {
+            } catch (e: Exception) {
                 setError(e)
             }
         } else if (dataModified) {
@@ -133,6 +136,10 @@ open class SaveDatabaseRunnable(
                     throw e
                 }
                 database.fileHash = currentHash
+                database.wasReloaded = true
+                merged = true
+                // Until the save that follows ends well
+                database.indicateNotSavedData()
             }
             FileChangedAnswer.OVERWRITE -> {}
             FileChangedAnswer.CANCEL -> {

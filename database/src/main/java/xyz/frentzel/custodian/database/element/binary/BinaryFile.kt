@@ -35,12 +35,6 @@ class BinaryFile : BinaryData {
 
     private var mDataFile: File? = null
 
-    // Cipher to encrypt temp file
-    @Transient
-    private var cipherEncryption: Cipher = Cipher.getInstance(LoadedKey.BINARY_CIPHER)
-    @Transient
-    private var cipherDecryption: Cipher = Cipher.getInstance(LoadedKey.BINARY_CIPHER)
-
     constructor(dataFile: File,
                 compressed: Boolean = false,
                 protected: Boolean = false) : super(compressed, protected) {
@@ -73,6 +67,8 @@ class BinaryFile : BinaryData {
         val cipherKey = binaryCache.loadedCipherKey
         return when {
             file != null && file.length() > 0 -> {
+                // One for each stream, as a preview can read during a save
+                val cipherDecryption = Cipher.getInstance(LoadedKey.BINARY_CIPHER)
                 cipherDecryption.init(Cipher.DECRYPT_MODE, cipherKey.key, IvParameterSpec(cipherKey.iv))
                 Base64InputStream(CipherInputStream(FileInputStream(file), cipherDecryption), BASE64_FLAG)
             }
@@ -85,6 +81,7 @@ class BinaryFile : BinaryData {
         val cipherKey = binaryCache.loadedCipherKey
         return when {
             file != null -> {
+                val cipherEncryption = Cipher.getInstance(LoadedKey.BINARY_CIPHER)
                 cipherEncryption.init(Cipher.ENCRYPT_MODE, cipherKey.key, IvParameterSpec(cipherKey.iv))
                 BinaryCountingOutputStream(Base64OutputStream(CipherOutputStream(FileOutputStream(file), cipherEncryption), BASE64_FLAG))
             }

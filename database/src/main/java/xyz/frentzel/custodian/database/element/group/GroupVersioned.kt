@@ -150,6 +150,14 @@ abstract class GroupVersioned
         this.childEntries.clear()
     }
 
+    /** Puts the children back as they were, without giving them a new place */
+    @Synchronized
+    internal fun restoreChildren(groups: List<Group>, entries: List<Entry>) {
+        removeChildren()
+        childGroups.addAll(groups)
+        childEntries.addAll(entries)
+    }
+
     override fun indexInParent(): Int {
         return if (indexInParent == -1)
             getChildGroups().indexOf(this)

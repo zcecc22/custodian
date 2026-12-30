@@ -61,7 +61,7 @@ class DateInstant : Parcelable {
     }
 
     constructor(instant: Instant, type: Type = Type.DATE_TIME) {
-        mInstant = instant.truncatedTo(ChronoUnit.MILLIS)
+        mInstant = instant.truncatedTo(ChronoUnit.SECONDS)
         mType = type
     }
 
@@ -295,8 +295,8 @@ class DateInstant : Parcelable {
             .appendValue(ChronoField.HOUR_OF_DAY, 2).appendLiteral(':')
             .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
 
-        // The databases store no more than milliseconds
-        private fun now(): Instant = Instant.now().truncatedTo(ChronoUnit.MILLIS)
+        // A file stores whole seconds. With more here, a merge would take an entry for newer than itself.
+        private fun now(): Instant = Instant.now().truncatedTo(ChronoUnit.SECONDS)
 
         fun Long.fromDotNetSeconds(): DateInstant {
             // Switch corrupted dates to a date that won't cause issues on the client

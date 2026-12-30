@@ -24,12 +24,12 @@ It has no browser, fingerprint, cloud app or real speed.
 9. **Exchange with Vault**: a login with a passkey, there and back, with "Save a copy for Vault". Then sign in with it.
 10. **A file in a cloud app**: change it on a computer while it is open here, then save. Custodian must ask. Some cloud apps
     may show an old copy for a while, or change the file themselves, which would make it ask too often.
+11. **Clipboard**: copy a password, switch to another app and wait 20 s. Pasting must give nothing.
+12. **Swipe the app away** right after a save: the database must be locked.
 
-## Before the first release (user)
+## For the user
 
-1. Run `tools/gen-signing-key.sh`, back the folder up, and add the secrets and the variable (`docs/RELEASING.md`).
-2. Sign and push `v0.1.0`.
-3. On git.frentzel.xyz, change the default branch from `master` to `main`.
+1. On git.frentzel.xyz, change the default branch from `master` to `main`.
 
 ## Backlog
 

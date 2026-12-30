@@ -44,12 +44,12 @@ class ReloadDatabaseRunnable(
             mDatabase.apply {
                 val databaseStream = context.contentResolver.getUriInputStream(fileUri)
                     ?: throw UnknownDatabaseLocationException()
-                // Clear before database load
-                clearIndexesAndBinaries(binaryDir)
                 reloadData(
                     databaseStream = HashedInputStream(databaseStream) { hash = it },
                     limits = context.getLimits(),
-                    progressTaskUpdater = progressTaskUpdater
+                    progressTaskUpdater = progressTaskUpdater,
+                    // Only now, as a file that can't be read must not empty the open database
+                    beforeReplace = { clearIndexesAndBinaries(binaryDir) }
                 )
                 wasReloaded = true
                 fileHash = hash

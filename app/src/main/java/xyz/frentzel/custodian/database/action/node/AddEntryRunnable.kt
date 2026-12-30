@@ -68,13 +68,6 @@ class AddEntryRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            mNewEntry?.let { newEntry ->
-                newEntry.parent?.let {
-                    database.removeEntryFrom(newEntry, it)
-                }
-            }
-        }
         return ActionNodesValues(
             newEntriesIds = mNewEntry?.nodeId?.let { listOf(it) }
         )

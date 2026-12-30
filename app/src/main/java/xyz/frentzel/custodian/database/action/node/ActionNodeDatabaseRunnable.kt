@@ -42,7 +42,10 @@ abstract class ActionNodeDatabaseRunnable(
      */
     abstract fun nodeAction()
 
+    private var undo: (() -> Unit)? = null
+
     override fun onStartRun() {
+        undo = database.undoPoint()
         try {
             nodeAction()
         } catch (e: Exception) {
@@ -52,11 +55,16 @@ abstract class ActionNodeDatabaseRunnable(
     }
 
     /**
-     * Function do get the finish node action
+     * The groups and entries of this action. A failed one is already undone.
      */
-    abstract fun nodeFinish(): ActionNodesValues
+    open fun nodeFinish(): ActionNodesValues = ActionNodesValues()
 
     override fun onFinishRun() {
+        // The open database must be as the file, or a later save would write what the user cancelled.
+        // After a merge it stays, with what came from the other version.
+        if (!result.isSuccess && !merged)
+            undo?.invoke()
+        undo = null
         super.onFinishRun()
         afterActionNodesFinish?.apply {
             onActionNodesFinish(result, nodeFinish())

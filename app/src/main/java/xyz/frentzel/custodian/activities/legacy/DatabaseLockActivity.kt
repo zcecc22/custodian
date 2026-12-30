@@ -47,8 +47,6 @@ import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.GroupInfo
 import xyz.frentzel.custodian.services.DatabaseTaskNotificationService
 import xyz.frentzel.custodian.tasks.ActionRunnable
-import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
-import xyz.frentzel.custodian.database.exception.NoMemoryDatabaseException
 import xyz.frentzel.custodian.timeout.TimeoutHelper
 import xyz.frentzel.custodian.utils.LOCK_ACTION
 import xyz.frentzel.custodian.utils.LockReceiver
@@ -191,14 +189,8 @@ abstract class DatabaseLockActivity : DatabaseModeActivity() {
                                 R.string.reload_success
                         }
                     )
-                } else {
-                    // A failed merge leaves the open database as it was
-                    if (actionTask == DatabaseTaskNotificationService.ACTION_DATABASE_RELOAD_TASK &&
-                        result.exception !is NoMemoryDatabaseException &&
-                        result.exception !is KDFMemoryDatabaseException) {
-                        lockAndExit()
-                    }
                 }
+                // A failed one leaves the open database as it was
             }
             else -> {
                 if (result.isSuccess

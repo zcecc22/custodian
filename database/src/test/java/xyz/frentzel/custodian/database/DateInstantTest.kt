@@ -48,7 +48,7 @@ class DateInstantTest {
 
     @Test
     fun invalidIso8601IsNow() {
-        val before = System.currentTimeMillis()
+        val before = System.currentTimeMillis() / 1000 * 1000 // dates have whole seconds
         val date = "yesterday".fromISO8601Format().toMilliseconds()
         assertTrue(date in before..System.currentTimeMillis())
     }

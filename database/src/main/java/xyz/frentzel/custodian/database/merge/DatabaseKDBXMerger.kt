@@ -162,6 +162,13 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
             deleteIcon(deletedObject)
             // Attachments are removed and optimized during the database save
         }
+        // A third device must hear of it too
+        deletedObjects.forEach { deletedObject ->
+            if (database.getEntryById(deletedObject.uuid) == null
+                && database.getGroupById(deletedObject.uuid) == null) {
+                database.addDeletedObject(deletedObject)
+            }
+        }
     }
 
     /**
@@ -198,7 +205,7 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
     ): GroupKDBX? {
         var parent = node.parent
         while (parent != null && deletedObjects.containsNode(parent)) {
-            parent = node.parent
+            parent = parent.parent
         }
         return parent
     }
@@ -311,6 +318,39 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
     }
 
     /**
+     * Copies the attachments of [entry], which still refers to the pool of [databaseToMerge], in the main pool
+     */
+    private fun copyAttachments(entry: EntryKDBX, databaseToMerge: DatabaseKDBX) {
+        val newAttachments = entry.getAttachments(databaseToMerge.attachmentPool).map { attachment ->
+            val binaryData = database.buildNewBinaryAttachment(
+                isRAMSufficient.invoke(attachment.binaryData.getSize().toULong()),
+                attachment.binaryData.isCompressed,
+                attachment.binaryData.isProtected
+            )
+            attachment.binaryData.getInputDataStream(databaseToMerge.binaryCache).use { inputStream ->
+                binaryData.getOutputDataStream(database.binaryCache).use { outputStream ->
+                    inputStream.readAllBytes { buffer ->
+                        outputStream.write(buffer)
+                    }
+                }
+            }
+            Attachment(attachment.name, binaryData)
+        }
+        entry.removeAttachments()
+        newAttachments.forEach { entry.putAttachment(it, database.attachmentPool) }
+    }
+
+    /**
+     * Two devices can move two groups into each other. One of them must stay where it is,
+     * or both would be cut off from the tree.
+     */
+    private fun moveGroup(group: GroupKDBX, newParent: GroupKDBX) {
+        if (newParent == group || newParent.isContainedIn(group)) return
+        database.removeGroupFrom(group, group.parent)
+        database.addGroupTo(group, newParent)
+    }
+
+    /**
      * Utility method to merge a KDBX entry
      */
     private fun mergeEntry(nodeToMerge: EntryKDBX, databaseToMerge: DatabaseKDBX) {
@@ -319,34 +359,20 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
         val deletedObject = database.getDeletedObject(entryId)
 
         databaseToMerge.getEntryById(entryId)?.let { srcEntryToMerge ->
-            // Retrieve parent in current database
-            val parentEntryToMerge: GroupKDBX = getAttachedParent(srcEntryToMerge.parent)
+            // The parent in the current database. Only when it is needed, as this makes a missing one.
+            val parentEntryToMerge by lazy { getAttachedParent(srcEntryToMerge.parent) }
             val entryToMerge = EntryKDBX().apply {
                 updateWith(srcEntryToMerge, copyHistory = true, updateParents = false)
             }
 
-            // Copy attachments in main pool
-            val newAttachments = mutableListOf<Attachment>()
-            entryToMerge.getAttachments(databaseToMerge.attachmentPool).forEach { attachment ->
-                val binarySize = attachment.binaryData.getSize()
-                val binaryData = database.buildNewBinaryAttachment(
-                    isRAMSufficient.invoke(binarySize.toULong()),
-                    attachment.binaryData.isCompressed,
-                    attachment.binaryData.isProtected
-                )
-                attachment.binaryData.getInputDataStream(databaseToMerge.binaryCache).use { inputStream ->
-                    binaryData.getOutputDataStream(database.binaryCache).use { outputStream ->
-                        inputStream.readAllBytes { buffer ->
-                            outputStream.write(buffer)
-                        }
-                    }
+            // Copy attachments in main pool. Each version in the history has its own.
+            copyAttachments(entryToMerge, databaseToMerge)
+            entryToMerge.setHistory(entryToMerge.getHistory().map { version ->
+                EntryKDBX().apply {
+                    updateWith(version, copyHistory = false, updateParents = false)
+                    copyAttachments(this, databaseToMerge)
                 }
-                newAttachments.add(Attachment(attachment.name, binaryData))
-            }
-            entryToMerge.removeAttachments()
-            newAttachments.forEach { newAttachment ->
-                entryToMerge.putAttachment(newAttachment, database.attachmentPool)
-            }
+            })
 
             if (entry == null) {
                 // If it's a deleted object, but another instance was updated
@@ -413,8 +439,8 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
         val deletedObject = database.getDeletedObject(groupId)
 
         databaseToMerge.getGroupById(groupId)?.let { srcGroupToMerge ->
-            // Retrieve parent in current database
-            val parentGroupToMerge: GroupKDBX = getAttachedParent(srcGroupToMerge.parent)
+            // The parent in the current database. Only when it is needed, as this makes a missing one.
+            val parentGroupToMerge by lazy { getAttachedParent(srcGroupToMerge.parent) }
             val groupToMerge = GroupKDBX().apply {
                 updateWith(srcGroupToMerge, updateParents = false)
             }
@@ -432,14 +458,12 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
                 if (group.lastModificationTime.isBefore(groupToMerge.lastModificationTime)) {
                     group.updateWith(groupToMerge, updateParents = false)
                     // Update the current group location to the verified one
-                    database.removeGroupFrom(group, group.parent)
-                    database.addGroupTo(group, parentGroupToMerge)
-                } else if (group.lastModificationTime.isAfter(group.lastModificationTime)) {
+                    moveGroup(group, parentGroupToMerge)
+                } else if (group.lastModificationTime.isAfter(groupToMerge.lastModificationTime)) {
                     // Don't touch the location
                 } else if (group.lastModificationTime.isEquals(groupToMerge.lastModificationTime)) {
                     // If it's the same modification time, simply move group to the right location
-                    database.removeGroupFrom(group, group.parent)
-                    database.addGroupTo(group, parentGroupToMerge)
+                    moveGroup(group, parentGroupToMerge)
                 }
             }
         }

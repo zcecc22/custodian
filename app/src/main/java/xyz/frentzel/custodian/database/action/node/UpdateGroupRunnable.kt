@@ -20,6 +20,7 @@
 package xyz.frentzel.custodian.database.action.node
 
 import android.content.Context
+import xyz.frentzel.custodian.database.exception.MissingNodeDatabaseException
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.Group
 import xyz.frentzel.custodian.model.GroupInfo
@@ -48,6 +49,8 @@ class UpdateGroupRunnable(
     }
 
     override fun nodeAction() {
+        if (mNewGroup == null)
+            setError(MissingNodeDatabaseException())
         mOldGroup?.let { oldGroup ->
             mNewGroup?.let { newGroup ->
                 if (oldGroup.nodeId == newGroup.nodeId) {
@@ -69,15 +72,6 @@ class UpdateGroupRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            // If we fail to save, back out changes to global structure
-            if (database.rootGroup == mNewGroup) {
-                database.rootGroup = mOldGroup
-            }
-            mOldGroup?.let { oldGroup ->
-                database.updateGroup(oldGroup)
-            }
-        }
         return ActionNodesValues(
             oldGroupsIds = mOldGroup?.nodeId?.let { listOf(it) },
             newGroupsIds = mNewGroup?.nodeId?.let { listOf(it) }

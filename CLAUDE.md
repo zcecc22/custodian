@@ -67,6 +67,9 @@ Those marked * are enforced by `tools/check-invariants.sh`.
   covers it. `getBinaryDir()` is emptied at every open and close: keep nothing there.
 - Autofill and the credential provider answer every request exactly once (`ProviderAnswerTest`).
 - A lock is never lost: one that comes during a database task waits for the task to end (`LockTest`).
+- Database tasks run one after the other, and look up their entries only when it is their turn. The service returns
+  `START_NOT_STICKY` for them: Android must never repeat one after a crash, as creating a database empties the file.
+- An action whose save fails or is cancelled is undone with `Database.undoPoint()`, never by hand. `FailedSaveTest` covers it.
 - "Save a copy for Vault" (`withVaultSettings`) must stay readable by Vault, and leave the open database as it was.
 - A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
   Extend it before touching `database/` or `crypto/`. A file opened as KDBX 4 is saved as KDBX 4, as Vault needs that.

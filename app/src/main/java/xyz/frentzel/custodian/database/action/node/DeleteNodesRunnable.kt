@@ -36,13 +36,8 @@ class DeleteNodesRunnable(
     afterActionNodesFinish: AfterActionNodesFinish,
 ) : ActionNodeDatabaseRunnable(context, database, afterActionNodesFinish, save) {
 
-    private var mOldParent: Group? = null
-    private var mCanRecycle: Boolean = false
-
     private var mGroupsToDelete: List<Group> = listOf()
     private var mEntriesToDelete: List<Entry> = listOf()
-    private var mGroupsToDeleteBackup = mutableListOf<Group>()
-    private var mEntriesToDeleteBackup = mutableListOf<Entry>()
 
     init {
         mGroupsToDelete = database.getGroupsByIds(groupsIdsToDelete)
@@ -52,15 +47,12 @@ class DeleteNodesRunnable(
     override fun nodeAction() {
 
         for(nodeToDelete in mGroupsToDelete) {
-            mOldParent = nodeToDelete.parent
+            val oldParent = nodeToDelete.parent
             nodeToDelete.touch(modified = true, touchParents = true)
-            // Create a copy to keep the old ref and remove it visually
-            mGroupsToDeleteBackup.add(Group(nodeToDelete))
             // Remove Node from parent
-            mCanRecycle = database.canRecycle(nodeToDelete)
-            if (mCanRecycle) {
+            if (database.canRecycle(nodeToDelete)) {
                 database.recycle(nodeToDelete, recyclerBinTitle)
-                nodeToDelete.setPreviousParentGroup(mOldParent)
+                nodeToDelete.setPreviousParentGroup(oldParent)
                 nodeToDelete.touch(modified = true, touchParents = true)
             } else {
                 database.deleteGroup(nodeToDelete)
@@ -68,15 +60,12 @@ class DeleteNodesRunnable(
         }
 
         for(nodeToDelete in mEntriesToDelete) {
-            mOldParent = nodeToDelete.parent
+            val oldParent = nodeToDelete.parent
             nodeToDelete.touch(modified = true, touchParents = true)
-            // Create a copy to keep the old ref and remove it visually
-            mEntriesToDeleteBackup.add(Entry(nodeToDelete))
             // Remove Node from parent
-            mCanRecycle = database.canRecycle(nodeToDelete)
-            if (mCanRecycle) {
+            if (database.canRecycle(nodeToDelete)) {
                 database.recycle(nodeToDelete, recyclerBinTitle)
-                nodeToDelete.setPreviousParentGroup(mOldParent)
+                nodeToDelete.setPreviousParentGroup(oldParent)
                 nodeToDelete.touch(modified = true, touchParents = true)
             } else {
                 database.deleteEntry(nodeToDelete)
@@ -89,28 +78,9 @@ class DeleteNodesRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            if (mCanRecycle) {
-                mOldParent?.let {
-                    mGroupsToDeleteBackup.forEach { backupNode ->
-                        database.undoRecycle(backupNode, it)
-                    }
-                    mEntriesToDeleteBackup.forEach { backupNode ->
-                        database.undoRecycle(backupNode, it)
-                    }
-                }
-            }
-            // else {
-                // Let's not bother recovering from a failure to save a deleted tree. It is too much work.
-                // TODO database.undoDeleteGroupFrom(mGroup, mParent);
-            // }
-        }
-
-        // Return a copy of unchanged nodes as old param
-        // and nodes deleted or moved in recycle bin as new param
         return ActionNodesValues(
-            oldGroupsIds = mGroupsToDeleteBackup.map { it.nodeId },
-            oldEntriesIds = mEntriesToDeleteBackup.map { it.nodeId },
+            oldGroupsIds = mGroupsToDelete.map { it.nodeId },
+            oldEntriesIds = mEntriesToDelete.map { it.nodeId },
             newGroupsIds = mGroupsToDelete.map { it.nodeId },
             newEntriesIds = mEntriesToDelete.map { it.nodeId }
         )

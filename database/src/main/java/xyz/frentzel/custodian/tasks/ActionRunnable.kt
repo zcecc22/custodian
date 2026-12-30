@@ -37,9 +37,14 @@ abstract class ActionRunnable: Runnable {
         try {
             onStartRun()
             onActionRun()
-            onFinishRun()
         } catch (runException: Exception) {
             setError(runException)
+        }
+        // Also after an error: this undoes a failed action and wipes the credentials
+        try {
+            onFinishRun()
+        } catch (finishException: Exception) {
+            setError(finishException)
         }
     }
 

@@ -41,6 +41,7 @@ import xyz.frentzel.custodian.database.exception.KDFIterationDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
 import xyz.frentzel.custodian.database.exception.KDFParallelismDatabaseException
 import xyz.frentzel.custodian.database.exception.LocalizedException
+import xyz.frentzel.custodian.database.exception.MissingNodeDatabaseException
 import xyz.frentzel.custodian.database.exception.MissingParentDatabaseException
 import xyz.frentzel.custodian.database.exception.MoveEntryDatabaseException
 import xyz.frentzel.custodian.database.exception.MoveGroupDatabaseException
@@ -85,6 +86,7 @@ fun LocalizedException.getLocalizedMessage(resources: Resources): String? =
         is CopyEntryDatabaseException -> resources.getString(R.string.error_copy_entry_here)
         is CopyGroupDatabaseException -> resources.getString(R.string.error_copy_group_here)
         is MissingParentDatabaseException -> resources.getString(R.string.error_missing_parent)
+        is MissingNodeDatabaseException -> resources.getString(R.string.error_missing_node)
         is DatabaseInputException -> resources.getString(R.string.error_load_database)
         is DatabaseOutputException -> resources.getString(R.string.error_save_database)
         else -> localizedMessage

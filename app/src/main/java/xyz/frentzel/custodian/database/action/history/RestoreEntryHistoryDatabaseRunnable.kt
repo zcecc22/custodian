@@ -20,6 +20,7 @@
 package xyz.frentzel.custodian.database.action.history
 
 import android.content.Context
+import xyz.frentzel.custodian.database.exception.MissingNodeDatabaseException
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.action.node.UpdateEntryRunnable
 import xyz.frentzel.custodian.database.element.Entry
@@ -60,19 +61,16 @@ class RestoreEntryHistoryDatabaseRunnable (
                     save = save,
                     afterActionNodesFinish = null,
                 )
-
-                updateEntryRunnable?.onStartRun()
-            } ?: setError("Entry to restore cannot be null")
+            } ?: setError(MissingNodeDatabaseException())
         } catch (e: Exception) {
             setError(e)
         }
     }
 
     override fun onActionRun() {
-        updateEntryRunnable?.onActionRun()
-    }
-
-    override fun onFinishRun() {
-        updateEntryRunnable?.onFinishRun()
+        updateEntryRunnable?.let {
+            it.run()
+            result = it.result
+        }
     }
 }

@@ -54,7 +54,7 @@ class CipherDatabaseAction(context: Context) {
 
     private fun run(task: () -> Unit, notify: (CipherDatabaseListener) -> Unit) {
         CoroutineScope(Dispatchers.Main).launch {
-            withContext(Dispatchers.IO) { task() }
+            withContext(storedDataDispatcher) { task() }
             listeners.toList().forEach(notify)
         }
     }

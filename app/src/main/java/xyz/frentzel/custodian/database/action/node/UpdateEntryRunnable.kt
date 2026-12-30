@@ -20,6 +20,7 @@
 package xyz.frentzel.custodian.database.action.node
 
 import android.content.Context
+import xyz.frentzel.custodian.database.exception.MissingNodeDatabaseException
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.model.EntryInfo
@@ -90,16 +91,12 @@ class UpdateEntryRunnable(
             attachmentsToRemove.forEach {
                 database.removeAttachmentIfNotUsed(it)
             }
+        } else {
+            setError(MissingNodeDatabaseException())
         }
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            // If we fail to save, back out changes to global structure
-            mOldEntry?.let { oldEntry ->
-                database.updateEntry(oldEntry)
-            }
-        }
         return ActionNodesValues(
             oldEntriesIds = mOldEntry?.nodeId?.let { listOf(it) },
             newEntriesIds = mNewEntry?.nodeId?.let { listOf(it) } ?: listOf()

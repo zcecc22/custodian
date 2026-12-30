@@ -65,13 +65,6 @@ class AddGroupRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            mNewGroup?.let { newGroup ->
-                newGroup.parent?.let { parent ->
-                    database.removeGroupFrom(newGroup, parent)
-                }
-            }
-        }
         return ActionNodesValues(
             newGroupsIds = mNewGroup?.nodeId?.let { listOf(it) }
         )

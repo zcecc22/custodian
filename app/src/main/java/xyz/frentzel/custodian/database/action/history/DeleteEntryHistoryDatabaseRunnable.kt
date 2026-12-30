@@ -20,8 +20,9 @@
 package xyz.frentzel.custodian.database.action.history
 
 import android.content.Context
+import xyz.frentzel.custodian.database.exception.MissingNodeDatabaseException
 import xyz.frentzel.custodian.database.ContextualDatabase
-import xyz.frentzel.custodian.database.action.SaveDatabaseRunnable
+import xyz.frentzel.custodian.database.action.node.ActionNodeDatabaseRunnable
 import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.database.element.EntryId
 import xyz.frentzel.custodian.utils.AppUtil.getLimits
@@ -32,11 +33,11 @@ class DeleteEntryHistoryDatabaseRunnable (
     mainEntryId: EntryId,
     private val entryHistoryPosition: Int,
     save: Boolean,
-) : SaveDatabaseRunnable(
+) : ActionNodeDatabaseRunnable(
     context,
     database,
+    afterActionNodesFinish = null,
     save,
-    mainCredential = null,
 ) {
 
     private var mMainEntry: Entry? = null
@@ -47,15 +48,10 @@ class DeleteEntryHistoryDatabaseRunnable (
         }
     }
 
-    override fun onStartRun() {
-        try {
-            database.kdfEngine?.checkLimits(context.getLimits())
-            mMainEntry?.let {
-                database.removeEntryHistory(it, entryHistoryPosition)
-            }
-        } catch (e: Exception) {
-            setError(e)
-        }
-        super.onStartRun()
+    override fun nodeAction() {
+        database.kdfEngine?.checkLimits(context.getLimits())
+        mMainEntry?.let {
+            database.removeEntryHistory(it, entryHistoryPosition)
+        } ?: throw MissingNodeDatabaseException()
     }
 }

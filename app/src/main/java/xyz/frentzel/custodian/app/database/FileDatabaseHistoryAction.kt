@@ -34,6 +34,9 @@ import xyz.frentzel.custodian.utils.UriUtil.takeUriPermission
 import xyz.frentzel.custodian.utils.parseUri
 import xyz.frentzel.custodian.viewmodels.FileDatabaseInfo
 
+/** One after the other, in the order they came: a late "forget the key file" would drop the new one */
+internal val storedDataDispatcher = Dispatchers.IO.limitedParallelism(1)
+
 /**
  * What the app remembers about its one database: where it is, its key file and how it was opened.
  */
@@ -42,8 +45,10 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
     private val databaseFileHistoryDao = AppDatabase.getInstance(applicationContext).fileDatabaseHistoryDao
     private val cipherDatabaseDao = AppDatabase.getInstance(applicationContext).cipherDatabaseDao
 
+    private val permissionLock = Any()
+
     private fun launchIO(task: () -> Unit) {
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(storedDataDispatcher).launch {
             try {
                 task()
             } catch (e: Exception) {
@@ -54,7 +59,7 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
 
     fun getDatabaseFile(databaseUri: Uri, databaseFileResult: (DatabaseFile) -> Unit) {
         CoroutineScope(Dispatchers.Main).launch {
-            databaseFileResult.invoke(withContext(Dispatchers.IO) {
+            databaseFileResult.invoke(withContext(storedDataDispatcher) {
                 val entity = databaseFileHistoryDao.getByDatabaseUri(databaseUri.toString())
                 val fileDatabaseInfo = FileDatabaseInfo(applicationContext, databaseUri)
                 DatabaseFile(
@@ -75,8 +80,10 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
      */
     fun setDatabase(databaseUri: Uri, keyFileUri: Uri?) {
         val isAnother = PreferencesUtil.getDatabaseUri(applicationContext) != databaseUri
-        PreferencesUtil.setDatabaseUri(applicationContext, databaseUri)
-        applicationContext.contentResolver.takeUriPermission(databaseUri)
+        synchronized(permissionLock) {
+            PreferencesUtil.setDatabaseUri(applicationContext, databaseUri)
+            applicationContext.contentResolver.takeUriPermission(databaseUri)
+        }
         if (isAnother)
             PreviousVersion.delete(applicationContext)
         launchIO {
@@ -118,10 +125,13 @@ class FileDatabaseHistoryAction(private val applicationContext: Context) {
         launchIO { releaseOtherPermissions() }
     }
 
-    private fun releaseOtherPermissions() {
+    /** Not while [setDatabase] changes the file, or this would release the access to the new one */
+    private fun releaseOtherPermissions(): Unit = synchronized(permissionLock) {
         val databaseUri = PreferencesUtil.getDatabaseUri(applicationContext)
-        val keyFileUri = databaseUri
-            ?.let { databaseFileHistoryDao.getByDatabaseUri(it.toString()) }?.keyFileUri?.parseUri()
+        val known = databaseUri?.let { databaseFileHistoryDao.getByDatabaseUri(it.toString()) }
+        // Just changed, and its key file isn't stored yet: the job that stores it also cleans up
+        if (databaseUri != null && known == null) return
+        val keyFileUri = known?.keyFileUri?.parseUri()
         val resolver = applicationContext.contentResolver
         resolver.persistedUriPermissions
             .map { it.uri }

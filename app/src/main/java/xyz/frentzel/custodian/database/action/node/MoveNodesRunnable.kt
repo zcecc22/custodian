@@ -20,7 +20,6 @@
 package xyz.frentzel.custodian.database.action.node
 
 import android.content.Context
-import android.util.Log
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.database.element.EntryId
@@ -49,9 +48,6 @@ class MoveNodesRunnable(
     private var mGroupsToMove: List<Group> = listOf()
     private var mEntriesToMove: List<Entry> = listOf()
 
-    private val mOriginalGroupParents = mutableMapOf<GroupId, Group>()
-    private val mOriginalEntryParents = mutableMapOf<EntryId, Group>()
-
     init {
         database.getGroupById(parentId)?.let { newParent ->
             mNewParent = newParent
@@ -75,7 +71,6 @@ class MoveNodesRunnable(
                 && nodeToMove != newParent
                 && !newParent.isContainedIn(nodeToMove)
             ) {
-                mOriginalGroupParents[nodeToMove.nodeId] = oldParent
                 database.moveGroupTo(nodeToMove, newParent)
                 nodeToMove.setPreviousParentGroup(oldParent)
                 nodeToMove.touch(modified = true, touchParents = true)
@@ -93,7 +88,6 @@ class MoveNodesRunnable(
                 // and root can contain entry
                 && (newParent != database.rootGroup || database.rootCanContainsEntry())
             ) {
-                mOriginalEntryParents[nodeToMove.nodeId] = oldParent
                 database.moveEntryTo(nodeToMove, newParent)
                 nodeToMove.setPreviousParentGroup(oldParent)
                 nodeToMove.touch(modified = true, touchParents = true)
@@ -105,35 +99,9 @@ class MoveNodesRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            try {
-                // Restore groups in reverse order of move
-                mGroupsToMove.reversed().forEach { nodeToMove ->
-                    mOriginalGroupParents[nodeToMove.nodeId]?.let { originalParent ->
-                        if (nodeToMove.parent != originalParent) {
-                            database.moveGroupTo(nodeToMove, originalParent)
-                        }
-                    }
-                }
-                // Restore entries
-                mEntriesToMove.reversed().forEach { nodeToMove ->
-                    mOriginalEntryParents[nodeToMove.nodeId]?.let { originalParent ->
-                        if (nodeToMove.parent != originalParent) {
-                            database.moveEntryTo(nodeToMove, originalParent)
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to restore the nodes", e)
-            }
-        }
         return ActionNodesValues(
             newGroupsIds = mGroupsToMove.map { it.nodeId },
             newEntriesIds = mEntriesToMove.map { it.nodeId }
         )
-    }
-
-    companion object {
-        private val TAG = MoveNodesRunnable::class.java.name
     }
 }

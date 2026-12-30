@@ -260,6 +260,17 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
     }
 
     @Throws(DatabaseOutputException::class)
+    /** Remembers the keys, and returns the function that puts them back */
+    fun undoKeys(): () -> Unit {
+        val compositeKey = mCompositeKey.copyOf()
+        val kept = Pair(masterKey.copyOf(), checkKey.copyOf())
+        return {
+            mCompositeKey = compositeKey
+            masterKey = kept.first
+            checkKey = kept.second
+        }
+    }
+
     fun deriveCompositeKey(
     ) {
         this.masterKey = mCompositeKey.toMasterKey()
@@ -841,6 +852,74 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
             mFieldReferenceEngine.clear()
         } catch (e: Exception) {
             Log.e(TAG, "Unable to clear cache", e)
+        }
+    }
+
+    /**
+     * Remembers the groups, the entries, where they are, and what was deleted.
+     * The returned function puts all of that back, for an action whose save failed.
+     */
+    @Synchronized
+    fun undoPoint(): () -> Unit {
+        val root = rootGroup
+        val undoIndexes = undoIndexes()
+        val groups = getGroupIndexes().map { group ->
+            val restore = undoNode(group)
+            val childGroups = group.getChildGroups()
+            val childEntries = group.getChildEntries()
+            val previousParent = group.previousParentGroup
+            val locationChanged = group.locationChanged
+            val put: () -> Unit = {
+                restore()
+                group.restoreChildren(childGroups, childEntries)
+                group.previousParentGroup = previousParent
+                group.locationChanged = locationChanged
+            }
+            put
+        }
+        val entries = getEntryIndexes().map { entry ->
+            val restore = undoNode(entry)
+            val history = entry.getHistory()
+            val previousParent = entry.previousParentGroup
+            val locationChanged = entry.locationChanged
+            val put: () -> Unit = {
+                restore()
+                entry.setHistory(history)
+                entry.previousParentGroup = previousParent
+                entry.locationChanged = locationChanged
+            }
+            put
+        }
+        val deleted = deletedObjects.toList()
+        val binUUID = recycleBinUUID
+        val binChanged = recycleBinChanged
+        val attachments = attachmentPool.copyContent()
+        return {
+            synchronized(this) {
+                clearIndexes()
+                rootGroup = root
+                undoIndexes()
+                groups.forEach { it() }
+                entries.forEach { it() }
+                deletedObjects.clear()
+                deletedObjects.addAll(deleted)
+                recycleBinUUID = binUUID
+                recycleBinChanged = binChanged
+                attachmentPool.restoreContent(attachments)
+            }
+        }
+    }
+
+    private fun undoNode(node: NodeVersioned<UUID, GroupKDBX, EntryKDBX>): () -> Unit {
+        val parent = node.parent
+        val index = node.indexInParent
+        val modified = node.lastModificationTime
+        val accessed = node.lastAccessTime
+        return {
+            node.parent = parent
+            node.indexInParent = index
+            node.lastModificationTime = modified
+            node.lastAccessTime = accessed
         }
     }
 

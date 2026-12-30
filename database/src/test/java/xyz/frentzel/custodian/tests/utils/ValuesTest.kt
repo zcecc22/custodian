@@ -167,15 +167,17 @@ class ValuesTest : TestCase() {
     }
 
     fun testDateCompare() {
-        val dateInstantA = DateInstant().apply {
+        // The seconds and milliseconds of the same moment, or the test depends on the clock
+        val now = DateInstant()
+        val dateInstantA = DateInstant(now).apply {
             setDate(2024, 12, 2)
             setTime(5, 13)
         }
-        val dateInstantB = DateInstant().apply {
+        val dateInstantB = DateInstant(now).apply {
             setDate(2024, 12, 2)
             setTime(5, 10)
         }
-        val dateInstantC = DateInstant().apply {
+        val dateInstantC = DateInstant(now).apply {
             setDate(2024, 12, 2)
             setTime(5, 10)
         }

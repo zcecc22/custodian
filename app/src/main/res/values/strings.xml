@@ -138,6 +138,7 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="error_move_entry_here">You cannot move an entry here.</string>
     <string name="error_copy_entry_here">You cannot copy an entry here.</string>
     <string name="error_copy_group_here">You cannot copy a group here.</string>
+    <string name="error_missing_node">This is no longer in the database.</string>
     <string name="error_missing_parent">This action cannot be performed without a parent.</string>
     <string name="error_save_database">Could not save the database.</string>
     <string name="error_string_type">This text does not match the requested item.</string>

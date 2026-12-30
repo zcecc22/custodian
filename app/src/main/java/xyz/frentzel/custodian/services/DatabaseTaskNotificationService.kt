@@ -28,6 +28,7 @@ import android.os.Bundle
 import android.os.IBinder
 import android.os.Parcelable
 import android.util.Log
+import androidx.core.app.ServiceCompat
 import xyz.frentzel.custodian.R
 import xyz.frentzel.custodian.activities.FileDatabaseSelectActivity
 import xyz.frentzel.custodian.app.database.CipherDatabaseAction
@@ -79,10 +80,10 @@ import xyz.frentzel.custodian.utils.getSerializableExtraCompat
 import xyz.frentzel.custodian.utils.putParcelableList
 import xyz.frentzel.custodian.utils.sendInternalBroadcast
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.Serializable
 import java.util.concurrent.CompletableFuture
@@ -104,7 +105,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
 
     private var mActionRunning = 0
     private var mSavingActionsRunning = 0
-    private var mTaskRemovedRequested = false
+    private val mActionMutex = Mutex()
     private var mSaveState = false
 
     private var mProgressMessage: ProgressMessage = ProgressMessage(R.string.database_opened)
@@ -193,7 +194,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         val question = CompletableFuture<FileChangedAnswer>()
         mainScope.launch {
             mFileChangedQuestion = question
-            mActionTaskListeners.forEach { it.onFileChangedQuestion() }
+            mActionTaskListeners.toList().forEach { it.onFileChangedQuestion() }
         }
         return try {
             question.get(QUESTION_TIMEOUT_MINUTES, TimeUnit.MINUTES)
@@ -206,7 +207,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
     }
 
     fun checkDatabase() {
-        mDatabaseListeners.forEach { databaseListener ->
+        mDatabaseListeners.toList().forEach { databaseListener ->
             databaseListener.onDatabaseRetrieved(mDatabase)
         }
     }
@@ -242,7 +243,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                                 "$previousDatabaseInfo != $lastFileDatabaseInfo ")
                         // Call listener to indicate a change in database info
                         if (!mSaveState) {
-                            mDatabaseInfoListeners.forEach { listener ->
+                            mDatabaseInfoListeners.toList().forEach { listener ->
                                 listener.onDatabaseInfoChanged(
                                     previousDatabaseInfo,
                                     lastFileDatabaseInfo,
@@ -270,7 +271,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         mDatabase?.let { database ->
             // Check if action / sub-action is running
             if (mActionRunning > 0) {
-                mActionTaskListeners.forEach { actionTaskListener ->
+                mActionTaskListeners.toList().forEach { actionTaskListener ->
                     actionTaskListener.onActionStarted(
                         database, mProgressMessage
                     )
@@ -279,7 +280,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 }
             } else {
                 /* Do not stop here, service cannot be connected
-                mActionTaskListeners.forEach { actionTaskListener ->
+                mActionTaskListeners.toList().forEach { actionTaskListener ->
                     actionTaskListener.onActionStopped(
                         database
                     )
@@ -307,7 +308,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         database.onFileChanged = ::askAboutFileChanged
         if (mDatabase != database) {
             mDatabase = database
-            mDatabaseListeners.forEach { listener ->
+            mDatabaseListeners.toList().forEach { listener ->
                 listener.onDatabaseRetrieved(mDatabase)
             }
         }
@@ -335,7 +336,36 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             stopService()
         }
 
-        val actionRunnable: ActionRunnable? = when (intentAction) {
+        if (intent != null && intentAction != null) {
+            // Counted at once, so that a lock can't come between this and the start of the task
+            mActionRunning++
+            TimeoutHelper.temporarilyDisableTimeout()
+            mainScope.launch {
+                // One after the other, in the order they came
+                mActionMutex.withLock {
+                    executeAction(intent, intentAction, database, isSavingAction)
+                }
+            }
+        } else {
+            updateSavingActionRunning(isSavingAction, increment = false)
+        }
+
+        return if (intentAction == null) {
+            START_STICKY
+        } else {
+            // Never again by itself: after a crash, Android would repeat every command since the
+            // service started, and creating the database again would empty the file
+            START_NOT_STICKY
+        }
+    }
+
+    /** Looks up the entries and groups, so only when the task before it has ended */
+    private fun buildAction(
+        intent: Intent,
+        intentAction: String,
+        database: ContextualDatabase
+    ): ActionRunnable? {
+        return when (intentAction) {
             ACTION_DATABASE_CREATE_TASK -> buildDatabaseCreateActionTask(intent, database)
             ACTION_DATABASE_LOAD_TASK -> buildDatabaseLoadActionTask(intent, database)
             ACTION_DATABASE_MERGE_TASK -> buildDatabaseMergeActionTask(intent, database)
@@ -361,120 +391,97 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             ACTION_DATABASE_SAVE -> buildDatabaseSaveActionTask(intent, database)
             else -> null
         }
+    }
 
-        // Build and launch the action
-        if (actionRunnable != null) {
-            mainScope.launch {
-                executeAction(
-                    this@DatabaseTaskNotificationService,
-                    {
-                        mActionRunning++
-                        TimeoutHelper.temporarilyDisableTimeout()
-
-                        sendInternalBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
-                            putExtra(DATABASE_TASK_TITLE_KEY, mProgressMessage.titleId)
-                            putExtra(DATABASE_TASK_MESSAGE_KEY, mProgressMessage.messageId)
-                            putExtra(DATABASE_TASK_WARNING_KEY, mProgressMessage.warningId)
-                        })
-
-                        mActionTaskListeners.forEach { actionTaskListener ->
-                            actionTaskListener.onActionStarted(
-                                database,
-                                mProgressMessage
-                            )
-                        }
-                    },
-                    {
-                        actionRunnable
-                    },
-                    { result ->
-                        val save = !database.isReadOnly
-                                && (intentAction == ACTION_DATABASE_SAVE
-                                || intent?.getBooleanExtra(SAVE_DATABASE_KEY, false) == true)
-                        try {
-                            // To indicate a save action
-                            if (result.data == null)
-                                result.data = Bundle()
-                            result.data?.putBoolean(SAVE_DATABASE_KEY, save)
-
-                            mActionTaskListeners.forEach { actionTaskListener ->
-                                mTaskRemovedRequested = false
-                                actionTaskListener.onActionFinished(
-                                    database,
-                                    intentAction!!,
-                                    result
-                                )
-                            }
-                        } finally {
-                            // Save the database info after performing action
-                            if (save)
-                                saveDatabaseInfo()
-                            else {
-                                when (intentAction) {
-                                    ACTION_DATABASE_CREATE_TASK,
-                                    ACTION_DATABASE_LOAD_TASK,
-                                    ACTION_DATABASE_MERGE_TASK,
-                                    ACTION_DATABASE_RELOAD_TASK,
-                                    ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> {
-                                        saveDatabaseInfo()
-                                    }
-                                }
-                            }
-                            removeIntentData(intent)
-                            updateSavingActionRunning(isSavingAction, increment = false)
-                            TimeoutHelper.releaseTemporarilyDisableTimeout()
-                            // Stop service after save if user remove task
-                            if (save && mTaskRemovedRequested) {
-                                stopService()
-                            } else if (TimeoutHelper.checkTimeAndLockIfTimeout(this@DatabaseTaskNotificationService)) {
-                                if (!database.loaded) {
-                                    stopService()
-                                } else {
-                                    // Restart the service to open lock notification
-                                    try {
-                                        startService(
-                                            Intent(
-                                                applicationContext,
-                                                DatabaseTaskNotificationService::class.java
-                                            )
-                                        )
-                                    } catch (e: IllegalStateException) {
-                                        Log.w(
-                                            TAG,
-                                            "Cannot restart the database task service",
-                                            e
-                                        )
-                                    }
-                                }
-                            }
-                            mTaskRemovedRequested = false
-                        }
-                        sendInternalBroadcast(DATABASE_STOP_TASK_ACTION)
-                        mActionRunning--
-                        if (mActionRunning == 0) {
-                            mActionTaskListeners.forEach { actionTaskListener ->
-                                actionTaskListener.onActionStopped(database)
-                            }
-                            TimeoutHelper.lockIfPostponed(this@DatabaseTaskNotificationService)
-                        }
-                    }
+    private suspend fun executeAction(
+        intent: Intent,
+        intentAction: String,
+        database: ContextualDatabase,
+        isSavingAction: Boolean
+    ) {
+        val save = !database.isReadOnly
+                && (intentAction == ACTION_DATABASE_SAVE
+                || intent.getBooleanExtra(SAVE_DATABASE_KEY, false))
+        try {
+            sendInternalBroadcast(Intent(DATABASE_START_TASK_ACTION).apply {
+                putExtra(DATABASE_TASK_TITLE_KEY, mProgressMessage.titleId)
+                putExtra(DATABASE_TASK_MESSAGE_KEY, mProgressMessage.messageId)
+                putExtra(DATABASE_TASK_WARNING_KEY, mProgressMessage.warningId)
+            })
+            mActionTaskListeners.toList().forEach { actionTaskListener ->
+                actionTaskListener.onActionStarted(
+                    database,
+                    mProgressMessage
                 )
             }
-        } else {
-            updateSavingActionRunning(isSavingAction, increment = false)
-        }
 
-        return when (intentAction) {
-            ACTION_DATABASE_LOAD_TASK,
-            ACTION_DATABASE_MERGE_TASK,
-            ACTION_DATABASE_RELOAD_TASK,
-            null,
-            -> {
-                START_STICKY
+            buildAction(intent, intentAction, database)?.let { actionRunnable ->
+                withContext(Dispatchers.IO) {
+                    actionRunnable.run()
+                }
+                val result = actionRunnable.result
+                // To indicate a save action
+                if (result.data == null)
+                    result.data = Bundle()
+                result.data?.putBoolean(SAVE_DATABASE_KEY, save)
+
+                mActionTaskListeners.toList().forEach { actionTaskListener ->
+                    actionTaskListener.onActionFinished(
+                        database,
+                        intentAction,
+                        result
+                    )
+                }
             }
-            else -> {
-                // Relaunch action if failed
-                START_REDELIVER_INTENT
+        } finally {
+            // Save the database info after performing action
+            if (save)
+                saveDatabaseInfo()
+            else {
+                when (intentAction) {
+                    ACTION_DATABASE_CREATE_TASK,
+                    ACTION_DATABASE_LOAD_TASK,
+                    ACTION_DATABASE_MERGE_TASK,
+                    ACTION_DATABASE_RELOAD_TASK,
+                    ACTION_DATABASE_ASSIGN_CREDENTIAL_TASK -> {
+                        saveDatabaseInfo()
+                    }
+                }
+            }
+            removeIntentData(intent)
+            updateSavingActionRunning(isSavingAction, increment = false)
+            mActionRunning--
+            // Another task can still be waiting, and must not find the database closed
+            if (mActionRunning == 0) {
+                TimeoutHelper.releaseTemporarilyDisableTimeout()
+                if (TimeoutHelper.checkTimeAndLockIfTimeout(this)) {
+                    if (!database.loaded) {
+                        stopService()
+                    } else {
+                        // Restart the service to open lock notification
+                        try {
+                            startService(
+                                Intent(
+                                    applicationContext,
+                                    DatabaseTaskNotificationService::class.java
+                                )
+                            )
+                        } catch (e: IllegalStateException) {
+                            Log.w(
+                                TAG,
+                                "Cannot restart the database task service",
+                                e
+                            )
+                        }
+                    }
+                }
+            }
+            sendInternalBroadcast(DATABASE_STOP_TASK_ACTION)
+            if (mActionRunning == 0) {
+                mActionTaskListeners.toList().forEach { actionTaskListener ->
+                    actionTaskListener.onActionStopped(database)
+                }
+                TimeoutHelper.lockIfPostponed(this)
             }
         }
     }
@@ -599,33 +606,9 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
         intent?.removeExtra(NEW_ELEMENT_KEY)
     }
 
-    /**
-     * Execute action with a coroutine
-     */
-    private suspend fun executeAction(
-        progressTaskUpdater: ProgressTaskUpdater,
-        onPreExecute: () -> Unit,
-        onExecute: (ProgressTaskUpdater?) -> ActionRunnable?,
-        onPostExecute: (result: ActionRunnable.Result) -> Unit,
-    ) {
-        onPreExecute.invoke()
-        withContext(Dispatchers.IO) {
-            onExecute.invoke(progressTaskUpdater)?.apply {
-                val asyncResult: Deferred<ActionRunnable.Result> = async {
-                    // Run the actionRunnable
-                    run()
-                    result
-                }
-                withContext(Dispatchers.Main) {
-                    onPostExecute.invoke(asyncResult.await())
-                }
-            }
-        }
-    }
-
     private fun notifyProgressMessage() {
         mDatabase?.let { database ->
-            mActionTaskListeners.forEach { actionTaskListener ->
+            mActionTaskListeners.toList().forEach { actionTaskListener ->
                 actionTaskListener.onActionUpdated(
                     database, mProgressMessage
                 )
@@ -658,7 +641,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
             // Remove the database during the lock
             // And notify each subscriber
             mDatabase = null
-            mDatabaseListeners.forEach { listener ->
+            mDatabaseListeners.toList().forEach { listener ->
                 listener.onDatabaseRetrieved(null)
             }
             // Remove the lock timer (no more needed if it exists)
@@ -670,9 +653,20 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         if (TimeoutHelper.temporarilyDisableLock) {
-            mTaskRemovedRequested = true
+            // Closes the database when the task has ended
+            TimeoutHelper.postponeLock()
         }
         super.onTaskRemoved(rootIntent)
+    }
+
+    /** Android 15 and later stop this kind of service after some hours. Nothing would lock the database then. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        if (TimeoutHelper.temporarilyDisableLock) {
+            TimeoutHelper.postponeLock()
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } else {
+            stopService()
+        }
     }
 
     private fun buildDatabaseCreateActionTask(
@@ -840,8 +834,10 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 mainCredential = intent.getParcelableExtraCompat(MAIN_CREDENTIAL_KEY) ?: MainCredential(),
                 databaseCopyUri = null
             ).apply {
-                afterSaveDatabase = {
-                    eraseCredentials(databaseUri)
+                afterSaveDatabase = { result ->
+                    // Otherwise the old password still opens it
+                    if (result.isSuccess)
+                        eraseCredentials(databaseUri)
                 }
             }
         } else {

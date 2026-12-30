@@ -229,6 +229,20 @@ abstract class DatabaseVersioned<
     }
 
     @Synchronized
+    protected fun getEntryIndexes(): Collection<Entry> {
+        return entryIndexes.values.toList()
+    }
+
+    protected fun undoIndexes(): () -> Unit {
+        val groups = LinkedHashMap(groupIndexes)
+        val entries = LinkedHashMap(entryIndexes)
+        return {
+            groupIndexes = groups
+            entryIndexes = entries
+        }
+    }
+
+    @Synchronized
     open fun clearIndexes() {
         this.groupIndexes.clear()
         this.entryIndexes.clear()

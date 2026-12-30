@@ -97,11 +97,10 @@ class AttachmentFileNotificationService: LockNotificationService() {
         mDatabaseTaskProvider?.onDatabaseRetrieved = { database ->
             this.mDatabase = database
             // Execute each command in wait state
-            val commandIterator = this.mPendingCommands.iterator()
-            while (commandIterator.hasNext()) {
-                val command = commandIterator.next()
-                actionRequested(command)
-                commandIterator.remove()
+            if (database != null) {
+                val commands = this.mPendingCommands.toList()
+                this.mPendingCommands.clear()
+                commands.forEach { actionRequested(it) }
             }
         }
     }
@@ -124,7 +123,7 @@ class AttachmentFileNotificationService: LockNotificationService() {
             mPendingCommands.add(intent)
         }
 
-        return START_REDELIVER_INTENT
+        return START_NOT_STICKY
     }
 
     private fun actionRequested(intent: Intent?) {

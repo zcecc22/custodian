@@ -507,6 +507,8 @@ class DatabaseInputKDBX(database: DatabaseKDBX)
             }
 
             KdbContext.Group -> if (name.equals(DatabaseKDBXXML.ElemUuid, ignoreCase = true)) {
+                // The root group is already there with a temporary ID
+                ctxGroup?.let { mDatabase.removeGroupIndex(it) }
                 ctxGroup?.nodeId = NodeIdUUID(readUuid(xpp))
                 ctxGroup?.let { mDatabase.addGroupIndex(it) }
             } else if (name.equals(DatabaseKDBXXML.ElemName, ignoreCase = true)) {

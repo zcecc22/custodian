@@ -20,7 +20,6 @@
 package xyz.frentzel.custodian.database.action.node
 
 import android.content.Context
-import android.util.Log
 import xyz.frentzel.custodian.database.ContextualDatabase
 import xyz.frentzel.custodian.database.element.Entry
 import xyz.frentzel.custodian.database.element.EntryId
@@ -100,33 +99,11 @@ class CopyNodesRunnable(
     }
 
     override fun nodeFinish(): ActionNodesValues {
-        if (!result.isSuccess) {
-            // If we fail to save, try to delete the copy
-            mEntriesCopied.forEach {
-                try {
-                    database.deleteEntry(it)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Unable to delete the copied entry", e)
-                }
-            }
-            // Restore groups in reverse order of creation
-            mGroupsCopied.reversed().forEach {
-                try {
-                    database.deleteGroup(it)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Unable to delete the copied group", e)
-                }
-            }
-        }
         return ActionNodesValues(
             oldGroupsIds = groupsIdsToCopy,
             oldEntriesIds = entriesIdsToCopy,
             newGroupsIds = mGroupsCopied.map { it.nodeId },
             newEntriesIds = mEntriesCopied.map { it.nodeId }
         )
-    }
-
-    companion object {
-        private val TAG = CopyNodesRunnable::class.java.name
     }
 }

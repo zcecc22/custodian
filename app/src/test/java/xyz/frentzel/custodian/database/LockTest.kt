@@ -2,6 +2,7 @@ package xyz.frentzel.custodian.database
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Service
 import android.content.Intent
 import android.net.Uri
 import android.os.Looper
@@ -104,5 +105,63 @@ class LockTest {
         TimeoutHelper.temporarilyDisableTimeout()
         LockReceiver {}.onReceive(app, Intent(Intent.ACTION_SCREEN_OFF))
         assertEquals(1, shadowOf(app.getSystemService(AlarmManager::class.java)).scheduledAlarms.size)
+    }
+
+    private fun command(action: String) =
+        Intent(app, DatabaseTaskNotificationService::class.java).setAction(action)
+
+    @Test
+    fun tasksRunOneAfterTheOther() {
+        open()
+        val id = database.createGroup()!!.apply { title = "old" }.also { database.addGroupTo(it, database.rootGroup!!) }.nodeId
+        val controller = Robolectric.buildService(DatabaseTaskNotificationService::class.java).create()
+        val finished = mutableListOf<String>()
+        controller.get().ActionTaskBinder().addActionTaskListener(
+            object : DatabaseTaskNotificationService.ActionTaskListener {
+                override fun onActionStarted(database: ContextualDatabase, progressMessage: ProgressMessage) {
+                    if (finished.isEmpty()) LockReceiver { throw AssertionError("closed too early") }.onReceive(app, Intent(LOCK_ACTION))
+                }
+                override fun onActionUpdated(database: ContextualDatabase, progressMessage: ProgressMessage) {}
+                override fun onActionStopped(database: ContextualDatabase?) {}
+                override fun onActionFinished(database: ContextualDatabase, actionTask: String, result: ActionRunnable.Result) {
+                    assertTrue("closed before $actionTask", database.loaded)
+                    assertTrue(actionTask, result.isSuccess)
+                    finished += actionTask
+                }
+            })
+        val rename = DatabaseTaskNotificationService.ACTION_DATABASE_UPDATE_GROUP_TASK
+        val touch = DatabaseTaskNotificationService.ACTION_DATABASE_TOUCH_GROUP_TASK
+        controller.get().onStartCommand(command(rename)
+            .putExtra(DatabaseTaskNotificationService.GROUP_KEY,
+                database.getGroupInfoFrom(database.getGroupById(id)!!).apply { title = "renamed" })
+            .putExtra(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, true), 0, 1)
+        controller.get().onStartCommand(command(touch)
+            .putExtra(DatabaseTaskNotificationService.GROUP_ID_KEY, id), 0, 2)
+        controller.get().onStartCommand(command(DatabaseTaskNotificationService.ACTION_DATABASE_SAVE)
+            .putExtra(DatabaseTaskNotificationService.SAVE_DATABASE_KEY, true), 0, 3)
+
+        val end = System.currentTimeMillis() + 20_000
+        while (database.loaded && System.currentTimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        assertEquals(listOf(rename, touch, DatabaseTaskNotificationService.ACTION_DATABASE_SAVE), finished)
+        assertFalse("still open", database.loaded)
+        val reopened = Database().apply {
+            loadData(file.inputStream(), MasterCredential("abc".toCharArray()), false, false, app.cacheDir, limits, false, null)
+        }
+        assertEquals(listOf("renamed"), reopened.rootGroup!!.getChildGroups().map { it.title })
+    }
+
+    /** After a crash Android would send them again, and creating the database empties the file */
+    @Test
+    fun commandsAreNotRepeatedAfterACrash() {
+        val service = Robolectric.buildService(DatabaseTaskNotificationService::class.java).create().get()
+        listOf(
+            DatabaseTaskNotificationService.ACTION_DATABASE_CREATE_TASK,
+            DatabaseTaskNotificationService.ACTION_DATABASE_SAVE,
+            DatabaseTaskNotificationService.ACTION_DATABASE_LOAD_TASK,
+        ).forEach { assertEquals(it, Service.START_NOT_STICKY, service.onStartCommand(command(it), 0, 1)) }
+        shadowOf(Looper.getMainLooper()).idle()
     }
 }
