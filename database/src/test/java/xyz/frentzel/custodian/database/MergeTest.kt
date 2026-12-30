@@ -159,4 +159,14 @@ class MergeTest {
         repeat(2) { DatabaseKDBXMerger(mine).merge(file) }
         assertEquals(0, mine.getEntryById(NodeIdUUID(id))!!.getHistory().size)
     }
+
+    /** The name was "Recycle bin" before: the same group is used again */
+    @Test
+    fun aRecycleBinIsFoundByNameInAnyCase() {
+        val id = UUID.randomUUID()
+        val mine = database().apply { group(id, rootGroup!!).title = "Recycle bin" }
+        mine.ensureRecycleBinExists("Recycle Bin")
+        assertEquals(id, mine.recycleBin!!.id)
+        assertEquals("Recycle bin", mine.recycleBin!!.title)
+    }
 }

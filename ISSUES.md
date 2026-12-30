@@ -18,7 +18,7 @@ It has no browser, fingerprint, cloud app or real speed.
 5. **One database**: restart, change the file and cancel, change it for real, and start with the file in a cloud app
    that is offline.
 6. **Links and sharing**: an `otpauth://` link, and a URL shared to Custodian.
-7. **Rewritten controls**: the entry form (also rotated), the settings, the tabs of the icon picker for groups, image
+7. **Rewritten controls**: the entry form (also rotated, and adding and removing a URL), the settings, the tabs of the icon picker for groups, image
    attachments.
 8. **Every screen in the new theme**, above all entry, entry editor, groups, dialogs and notifications.
 9. **Exchange with Vault**: a login with a passkey, there and back, with "Save a copy for Vault". Then sign in with it.

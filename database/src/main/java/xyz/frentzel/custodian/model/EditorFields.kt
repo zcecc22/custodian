@@ -4,6 +4,8 @@ import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.Tag
 import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.security.ProtectedString
+import xyz.frentzel.custodian.model.AppOriginEntryField.WEB_DOMAIN_FIELD_NAME
+import xyz.frentzel.custodian.model.EntryInfo.Companion.suffixFieldNamePosition
 import xyz.frentzel.custodian.model.PasskeyEntryFields.isPasskey
 import xyz.frentzel.custodian.otp.OtpElement
 import xyz.frentzel.custodian.otp.OtpEntryFields
@@ -15,20 +17,66 @@ import xyz.frentzel.custodian.otp.OtpType
 
 /**
  * What the entry editor shows of an entry's custom fields: one text for the one-time code, one row
- * for the passkey, and the rest read-only. The custom fields themselves stay in the entry as they
- * were read. Only [setOtpText] and removing the passkey change them.
+ * for the passkey, a row per further URL, and the rest read-only. The custom fields themselves stay in
+ * the entry as they were read. Only [setOtpText], [setUrls] and removing the passkey change them.
  */
 object EditorFields {
+
+    // URL_1, URL_2… (KeePassDX, Vault) and KP2A_URL, KP2A_URL_1… (Keepass2Android, KeePassXC). Vault's urls.js
+    // reads the same names. "URL" alone is the main one.
+    private val EXTRA_URL = Regex("""(KP2A_)?URL(?:_(\d{1,9}))?""", RegexOption.IGNORE_CASE)
+
+    /** The convention and number of a further URL's field, null for any other field */
+    private fun Field.extraUrlPosition(): Pair<Int, Int>? {
+        val (convention, number) = EXTRA_URL.matchEntire(name.trim())?.destructured ?: return null
+        if (convention.isEmpty() && number.isEmpty()) return null
+        return (if (convention.isEmpty()) 0 else 1) to (number.toIntOrNull() ?: 0)
+    }
+
+    /**
+     * The URLs beyond the main one, in the order of their names, each once
+     */
+    fun EntryInfo.extraUrls(): List<String> = customFields
+        .mapNotNull { field -> field.extraUrlPosition()?.let { it to field.protectedValue.toString().trim() } }
+        .sortedWith(compareBy({ it.first.first }, { it.first.second }))
+        .map { it.second }.filter { it.isNotEmpty() }.distinct()
+
+    /**
+     * Set the main URL and the further ones, which become URL_1, URL_2… without a gap, as reading stops at one.
+     * Their fields stay as they were read if [extraUrls] are the same. The first one takes the place of a blank main URL.
+     */
+    fun EntryInfo.setUrls(mainUrl: String, extraUrls: List<String>) {
+        val typed = extraUrls.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        val promoted = mainUrl.isBlank() && typed.isNotEmpty()
+        val newUrl = if (promoted) typed.first() else mainUrl
+        val others = if (promoted) typed.drop(1) else typed
+        val sameOthers = others == extraUrls()
+        if (newUrl == url && sameOthers)
+            return
+        url = newUrl
+        if (!sameOthers) {
+            customFields.removeAll { it.extraUrlPosition() != null }
+            others.forEachIndexed { index, value ->
+                customFields.add(Field(
+                    WEB_DOMAIN_FIELD_NAME + suffixFieldNamePosition(index + 1),
+                    ProtectedString(false, value)
+                ))
+            }
+        }
+        appOrigin = AppOriginEntryField.parseFields(url) { name ->
+            customFields.lastOrNull { it.name == name }?.protectedValue?.charArrayValue
+        }
+    }
 
     private fun Field.isOtpData(): Boolean = isOTP() && name != OTP_TOKEN_FIELD
 
     fun EntryInfo.containsOtp(): Boolean = customFields.any { it.isOtpData() }
 
     /**
-     * Custom fields that are neither the one-time code nor the passkey
+     * Custom fields that are neither the one-time code, the passkey nor a URL
      */
     fun EntryInfo.otherFields(): List<Field> =
-        customFields.filterNot { it.isOTP() || it.isPasskey() }
+        customFields.filterNot { it.isOTP() || it.isPasskey() || it.extraUrlPosition() != null }
 
     /**
      * The one-time code's secret as an editable text: the stored otpauth:// link,

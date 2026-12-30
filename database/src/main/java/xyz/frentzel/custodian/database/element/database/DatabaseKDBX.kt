@@ -709,7 +709,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         if (recycleBin == null) {
             // Create recycle bin only if a group with a valid name don't already exists
             val firstGroupWithValidName = getGroupIndexes().firstOrNull {
-                it.title == recyclerBinTitle
+                // Files have it as "Recycle bin" too
+                it.title.equals(recyclerBinTitle, ignoreCase = true)
             }
             val recycleBinGroup = if (firstGroupWithValidName == null) {
                 val newRecycleBinGroup = createGroup().apply {

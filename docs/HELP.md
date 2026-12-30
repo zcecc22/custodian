@@ -7,7 +7,7 @@ from then on Custodian goes straight to it. The file stays where you keep it: on
 offers its files to Android's file picker, such as Nextcloud. Custodian has no network access and doesn't sync by
 itself.
 
-- **To use another file:** Settings → Database file. The old one stays until the new one is unlocked, and its file
+- **To use another file:** Settings → Database File. The old one stays until the new one is unlocked, and its file
   is never deleted.
 - **If the file can't be reached,** for example because its cloud app is offline, the unlock screen says so. Try
   again later, or choose another file if you moved it.
@@ -28,9 +28,9 @@ The master password, a key file, or both protect the database. Nobody can reset 
   apart from the database. Any file works, but one with random content is best.
 - Hardware keys are not supported.
 
-## Device unlock
+## Device Unlock
 
-Turn on Settings → Device unlock. On the unlock screen, type the password once and confirm with your fingerprint,
+Turn on Settings → Device Unlock. On the unlock screen, type the password once and confirm with your fingerprint,
 your face or the phone's PIN. Custodian then keeps the password encrypted with a key in the phone's Keystore.
 
 Whoever knows the PIN of the phone can then open the database. You still need the master password: Android
@@ -62,7 +62,7 @@ or screen lock. If those aren't available, it asks for the first characters of t
 ## Autofill
 
 In Settings, turn on "Fill in with Custodian" and choose it in Android's list. Tap a login field to see matching
-entries, also in the suggestions of your keyboard. An entry matches by its URL, or by the app you filled it in for.
+entries, also in the suggestions of your keyboard. An entry matches by any of its URLs, or by the app you filled it in for.
 
 An app on the blocklist is that app only. A website on it includes the ones below it: `bank.com` also blocks
 `www.bank.com`, but not `mybank.com`.
@@ -82,6 +82,6 @@ convenient, but whoever opens the database has both.
 
 ## Fields from other apps
 
-Custodian's entries have a title, username, password, URL, one-time code, passkey and notes. What another KeePass app
+Custodian's entries have a title, username, password, URLs, one-time code, passkey and notes. What another KeePass app
 added, such as more fields, attachments, an expiry date, tags or an own icon, stays in the file. You can look at the
 extra fields, and open, save or delete attachments, but not add any.

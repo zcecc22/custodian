@@ -2,6 +2,7 @@ package xyz.frentzel.custodian.view
 
 import android.view.View
 import android.content.Context
+import android.graphics.Rect
 import android.text.InputFilter
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
@@ -11,6 +12,7 @@ import android.util.TypedValue
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.content.ContextCompat
@@ -203,6 +205,13 @@ open class TextEditFieldView @JvmOverloads constructor(
         actionImageButton.setOnClickListener(onActionClickListener)
         actionImageButton.visibility = if (onActionClickListener == null) GONE else VISIBLE
     }
+
+    fun setActionDescription(@StringRes textId: Int) {
+        actionImageButton.contentDescription = context.getString(textId)
+    }
+
+    override fun onRequestFocusInDescendants(direction: Int, previouslyFocusedRect: Rect?): Boolean =
+        valueView.requestFocus(direction, previouslyFocusedRect)
 
     override var isFieldVisible: Boolean
         get() {

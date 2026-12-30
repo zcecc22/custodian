@@ -7,7 +7,9 @@ import xyz.frentzel.custodian.database.element.CustomDataItem
 import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.icon.IconImage
 import xyz.frentzel.custodian.model.DatabaseInfo
+import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
+import xyz.frentzel.custodian.model.EditorFields.setUrls
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.Passkey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
@@ -314,6 +316,18 @@ class DatabaseRoundTripTest {
         val after = edit(entryWithEverything(argon2(Argon2Kdf.Type.ARGON2_ID))) { assertTrue(setOtpText(" ")) }.everything()
         assertTrue("otp" !in after.fields())
         assertEquals(passkeyFields.keys, after.fields().keys.filter { it.startsWith("KPEX_") }.toSet())
+    }
+
+    @Test
+    fun furtherUrlsSurviveASave() {
+        listOf(KdfFactory.aesKdf, argon2(Argon2Kdf.Type.ARGON2_ID)).forEach { kdf ->
+            val urls = listOf("https://a.example/?x=1&y=<é>", "https://b.example")
+            val database = edit(entryWithEverything(kdf)) { setUrls("https://main.example", urls) }
+            val entry = database.everything()
+            assertEquals("https://main.example", entry.url)
+            assertEquals(urls, database.getEntryInfoFrom(entry).extraUrls())
+            assertEquals(urls, listOf("URL_1", "URL_2").map { entry.field(it).protectedValue.toString() })
+        }
     }
 
     private fun Database.copyForVault(): ByteArray {

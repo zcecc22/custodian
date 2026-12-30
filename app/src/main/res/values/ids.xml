@@ -7,6 +7,8 @@
     <item name="entry_edit_password" type="id" />
     <item name="entry_edit_otp" type="id" />
     <item name="entry_edit_url" type="id" />
+    <item name="entry_edit_extra_urls" type="id" />
+    <item name="entry_edit_url_add" type="id" />
     <item name="entry_edit_notes" type="id" />
     <item name="entry_edit_passkey" type="id" />
     <item name="entry_edit_passkey_delete" type="id" />

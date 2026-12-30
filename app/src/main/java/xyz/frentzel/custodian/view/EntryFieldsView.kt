@@ -14,6 +14,7 @@ import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.database.element.template.TemplateField
 import xyz.frentzel.custodian.database.helper.getLocalizedName
+import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.otherFields
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.FieldProtection
@@ -21,7 +22,7 @@ import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskeyField
 import xyz.frentzel.custodian.otp.OtpElement
 
 /**
- * An entry's fields, read-only: username, password, one-time code, passkey, website, expiry and
+ * An entry's fields, read-only: username, password, one-time code, passkey, websites, expiry and
  * notes, each only if it has a value. Fields that another app added are behind one closed row.
  */
 class EntryFieldsView @JvmOverloads constructor(
@@ -67,6 +68,7 @@ class EntryFieldsView @JvmOverloads constructor(
             onOtpUpdatedListener?.invoke(null)
         addSection(
             standardField(TemplateField.LABEL_URL, entryInfo.url.toCharArray()),
+            *entryInfo.extraUrls().map { standardField(TemplateField.LABEL_URL, it.toCharArray()) }.toTypedArray(),
             if (entryInfo.expires) DateTimeFieldView(context).apply {
                 label = context.getString(R.string.entry_expires)
                 isExpirable = true

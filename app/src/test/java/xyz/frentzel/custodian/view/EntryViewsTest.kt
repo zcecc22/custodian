@@ -38,6 +38,8 @@ class EntryViewsTest {
         url = "https://example.org"
         notes = "a note"
         customFields.addAll(PASSKEY.map { (name, value) -> Field(name, ProtectedString(true, value)) })
+        customFields.add(Field("KP2A_URL", ProtectedString(false, "https://b.example")))
+        customFields.add(Field("URL_1", ProtectedString(false, "https://a.example")))
         customFields.add(Field("Recovery", ProtectedString(true, "1234")))
         customFields.add(Field("Empty", ProtectedString(false, "")))
         setOtpText("JBSWY3DPEHPK3PXP")
@@ -72,6 +74,25 @@ class EntryViewsTest {
         assertEquals(entry, saved)
         assertEquals(entry.customFields.map { it.name to it.protectedValue.toString() },
             saved.customFields.map { it.name to it.protectedValue.toString() })
+    }
+
+    @Test
+    fun furtherUrlsAreRowsWithoutTheirFieldNames() {
+        val form = EntryEditView(context).apply { setEntryInfo(entry()) }
+        listOf(form, EntryFieldsView(context).apply { setEntryInfo(entry()) }).forEach { view ->
+            val shown = texts(view)
+            assertTrue(shown.none { it.contains("KP2A") || it.contains("URL_") })
+            assertTrue(shown.containsAll(listOf("https://a.example", "https://b.example")))
+        }
+        val rows = form.findViewById<ViewGroup>(R.id.entry_edit_extra_urls)
+        rows.removeViewAt(0)
+        form.findViewById<View>(R.id.entry_edit_url_add).performClick()
+        (rows.getChildAt(1) as TextEditFieldView).value = "https://c.example".toCharArray()
+        form.findViewById<View>(R.id.entry_edit_url_add).performClick()
+        val saved = form.getEntryInfo()!!
+        assertEquals("https://example.org", saved.url)
+        assertEquals(listOf("URL_1" to "https://b.example", "URL_2" to "https://c.example"),
+            saved.customFields.filter { "URL" in it.name }.map { it.name to it.protectedValue.toString() })
     }
 
     @Test

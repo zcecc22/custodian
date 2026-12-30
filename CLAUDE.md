@@ -54,7 +54,7 @@ Those marked * are enforced by `tools/check-invariants.sh`.
 - One database: `PreferencesUtil.getDatabaseUri()`. `FileDatabaseHistoryAction.setDatabase()` changes it, only after an
   unlock or a creation, and drops what was kept about the old one. An unreachable file never loses its place.
   `OneDatabaseTest` covers it.
-- One entry form (`EntryEditView`): title, username, password, one-time code, passkey row, URL, notes. A passkey is read-only
+- One entry form (`EntryEditView`): title, username, password, one-time code, passkey row, URLs, notes. A passkey is read-only
   and can only be deleted. `KPEX_*` names and values are never shown (`EntryViewsTest`). Everything the form doesn't show
   stays in the `EntryInfo` as read, and is saved like that (`EditorFields.kt`).
 - Libraries: the platform first, then AndroidX, Material and Bouncy Castle. Stable versions only*. Google and
@@ -82,6 +82,8 @@ Other KeePass apps read these, and so do existing files.
 - Passkeys: `KPEX_PASSKEY_*` (`model/PasskeyEntryFields.kt`).
 - One-time passwords: `otp` and the older field names in `otp/OtpEntryFields.kt`.
 - Templates: `_etm_*` (`database/element/template/TemplateEngineCompatible.kt`).
+- Further URLs: `URL_1`, `URL_2`…, written without a gap. `KP2A_URL*` is read too (`EditorFields.kt`, the same rules as
+  Vault's `urls.js`). The interface shows each as a plain "URL".
 - App origin: `AndroidApp*` (`model/AppOriginEntryField.kt`).
 - The XML element names in `database/file/DatabaseKDBXXML.kt`, and custom data, which is kept as it was read.
 - Entry colours aren't shown, but are kept on save.
@@ -106,3 +108,11 @@ Selenized Dark, as in Caret (`../caret`): background `#103c48`, cards and dialog
 emphasis `#cad8d9`, and cyan `#41c7b9` as the one accent, also for Material's secondary role (blue is under 4.5:1 on
 cards). Red is for errors, yellow for warnings, green for "safe". The logo is `ic_launcher_foreground.xml`; its paths are
 repeated in the monochrome icon and `docs/logo.svg`.
+
+The system draws the fingerprint and PIN sheet (`AuthenticationPrompt`) in the colours of the phone. An app can't change them.
+
+Technical terms are capitalised in the interface, mid-sentence too, as in Caret (the user's rule): Database, Database File, Password, Username, Passkey, Keyfile, Master Key, Private and Public Key, One-time Code, Secret, Credential, Signature,
+Authentication, Autofill, Device Unlock, User Verification, Clipboard, Recycle Bin, Blocklist, Web Domain, Encryption Algorithm, Key Derivation
+Function, Transformation Rounds, Memory Usage, Parallelism, Sign In ("signs in" and "signing in" stay lowercase). Button labels
+capitalise every main word ("Choose Another File"); titles, menu items and switches don't. Everyday words stay lowercase: entry,
+group, file, app, browser, attachment, history, and a fingerprint of a finger.

@@ -120,6 +120,7 @@ class ScreenshotTest {
             notes = "Main account"
             setPasskey(Passkey("me@example.org", "key".toCharArray(), "id", "user", "example.org", null, null))
             customFields.add(Field("Recovery code", ProtectedString(true, "1234".toCharArray())))
+            customFields.add(Field("KP2A_URL", ProtectedString(false, "https://login.example.com")))
             setOtpText("JBSWY3DPEHPK3PXP")
             attachments = mutableListOf(attachment("recovery-codes.txt"))
         }

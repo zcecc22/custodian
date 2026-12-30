@@ -10,9 +10,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.security.ProtectedString
+import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.otherFields
 import xyz.frentzel.custodian.model.EditorFields.otpText
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
+import xyz.frentzel.custodian.model.EditorFields.setUrls
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.otp.OtpEntryFields
 
@@ -83,5 +85,29 @@ class EditorFieldsTest {
     fun otherFieldsLeaveOutCodeAndPasskey() {
         val info = entry("otp" to "x", "KPEX_PASSKEY_FLAG_BE" to "1", "KPEX_PASSKEY_LATER" to "1", "Unknown" to "1")
         assertEquals(listOf("Unknown"), info.otherFields().map { it.name })
+    }
+
+    @Test
+    fun furtherUrls() {
+        val info = entry("KP2A_URL_1" to "d", "URL_10" to "b", "KP2A_URL" to "c", "URL_2" to "a", "URL_3" to "",
+            "URL" to "x", "MY_URL" to "x", "URL_X" to "x")
+        info.url = "main"
+        assertEquals(listOf("a", "b", "c", "d"), info.extraUrls())
+        assertEquals(listOf("URL", "MY_URL", "URL_X"), info.otherFields().map { it.name })
+
+        // Another main URL leaves the fields as they were read
+        val names = info.names()
+        info.setUrls("new", info.extraUrls())
+        assertEquals("new", info.url)
+        assertEquals(names, info.names())
+
+        info.setUrls(" ", listOf("a", " ", "c ", "c"))
+        assertEquals("a", info.url)
+        assertEquals(listOf("c"), info.extraUrls())
+        assertEquals(listOf("URL", "MY_URL", "URL_X", "URL_1"), info.names())
+        assertEquals(2, info.appOrigin!!.webOrigins.size)
+
+        info.setUrls("a", emptyList())
+        assertEquals(listOf("URL", "MY_URL", "URL_X"), info.names())
     }
 }

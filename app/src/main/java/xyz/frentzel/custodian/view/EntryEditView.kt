@@ -7,20 +7,22 @@ import android.util.AttributeSet
 import android.util.SparseArray
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import xyz.frentzel.custodian.R
-import xyz.frentzel.custodian.model.AppOriginEntryField
+import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.otherFields
 import xyz.frentzel.custodian.model.EditorFields.otpText
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
+import xyz.frentzel.custodian.model.EditorFields.setUrls
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
 import xyz.frentzel.custodian.utils.readParcelableCompat
 
 /**
- * The entry form, always the same: title, username, password, one-time code, website and notes.
+ * The entry form, always the same: title, username, password, one-time code, websites and notes.
  * A passkey is one row that can only be deleted, and an expiry can only be removed. Whatever else
  * the entry holds stays in [entryInfo] as it was read, and is saved like that.
  */
@@ -42,6 +44,13 @@ class EntryEditView @JvmOverloads constructor(
     }
     private val otpView = textField(R.id.entry_edit_otp, R.string.entry_otp_secret, isProtected = true)
     private val urlView = textField(R.id.entry_edit_url, R.string.entry_url)
+    private val extraUrlsView = LinearLayout(context).apply {
+        id = R.id.entry_edit_extra_urls
+        orientation = VERTICAL
+    }
+    private val addUrlButton = textButton(R.id.entry_edit_url_add, R.string.entry_url_add) {
+        addUrlView("").requestFocus()
+    }
     private val notesView = textField(R.id.entry_edit_notes, R.string.entry_notes, lines = 0)
 
     private val passkeyView = PasskeyTextFieldView(context).apply {
@@ -84,7 +93,7 @@ class EntryEditView @JvmOverloads constructor(
         addView(section(titleView))
         addView(section(usernameView, passwordView, otpView))
         addView(passkeySection)
-        addView(section(urlView, notesView))
+        addView(section(urlView, extraUrlsView, addUrlButton, notesView))
         addView(expirySection)
         addView(otherFieldsSection)
         populateViews()
@@ -112,18 +121,34 @@ class EntryEditView @JvmOverloads constructor(
 
     private fun section(vararg fields: View) = SectionView(context).apply {
         fields.forEachIndexed { index, field ->
-            field.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                topMargin = if (index == 0) 0 else resources.getDimensionPixelSize(R.dimen.field_spacing)
-            }
+            if (field is TextEditFieldView)
+                field.layoutParams = fieldLayoutParams(isFirst = index == 0)
             addView(field)
         }
     }
+
+    private fun fieldLayoutParams(isFirst: Boolean = false) =
+        LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = if (isFirst) 0 else resources.getDimensionPixelSize(R.dimen.field_spacing)
+        }
+
+    /** A row for a further URL, saved with the entry unless it is blank */
+    private fun addUrlView(url: String): TextEditFieldView =
+        textField(View.generateViewId(), R.string.entry_url).apply {
+            layoutParams = fieldLayoutParams()
+            value = url.toCharArray()
+            setOnActionClickListener({ extraUrlsView.removeView(this) }, R.drawable.ic_close_white_24dp)
+            setActionDescription(R.string.entry_url_remove)
+            extraUrlsView.addView(this)
+        }
 
     private fun textButton(viewId: Int, textId: Int, onClick: () -> Unit) =
         MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             id = viewId
             setText(textId)
-            // Its text starts where the text above does
+            // Its text starts where the text above does, also if it is short
+            minWidth = 0
+            minimumWidth = 0
             layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
                 marginStart = -paddingStart
                 bottomMargin = -resources.getDimensionPixelSize(R.dimen.field_spacing)
@@ -162,6 +187,8 @@ class EntryEditView @JvmOverloads constructor(
         passwordView.value = entryInfo.password
         otpView.value = otpText.toCharArray()
         urlView.value = entryInfo.url.toCharArray()
+        extraUrlsView.removeAllViews()
+        entryInfo.extraUrls().forEach { addUrlView(it) }
         notesView.value = entryInfo.notes.toCharArray()
 
         passkeySection.isVisible = entryInfo.containsPasskey()
@@ -187,13 +214,9 @@ class EntryEditView @JvmOverloads constructor(
             username = String(usernameView.value)
             password = passwordView.value
             notes = String(notesView.value)
-            val newUrl = String(urlView.value)
-            if (newUrl != url) {
-                url = newUrl
-                appOrigin = AppOriginEntryField.parseFields(newUrl) { name ->
-                    customFields.lastOrNull { it.name == name }?.protectedValue?.charArrayValue
-                }
-            }
+            setUrls(String(urlView.value), extraUrlsView.children.map {
+                String((it as TextEditFieldView).value)
+            }.toList())
         }
     }
 
