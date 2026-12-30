@@ -41,6 +41,9 @@ object TimeoutHelper {
     var temporarilyDisableLock = false
         private set
 
+    /** A lock that was asked for while [temporarilyDisableLock] was on */
+    private var lockPostponed = false
+
     private fun getLockPendingIntent(context: Context): PendingIntent {
         return PendingIntent.getBroadcast(context.applicationContext,
             REQUEST_ID,
@@ -175,5 +178,23 @@ object TimeoutHelper {
      */
     fun releaseTemporarilyDisableTimeout() {
         temporarilyDisableLock = false
+    }
+
+    /**
+     * Nothing closes the database in the middle of a task, but the lock must not get lost either:
+     * it follows when the last task is done
+     */
+    fun postponeLock() {
+        lockPostponed = true
+    }
+
+    /**
+     * To call when no task runs anymore
+     */
+    fun lockIfPostponed(context: Context) {
+        if (lockPostponed) {
+            lockPostponed = false
+            context.sendInternalBroadcast(LOCK_ACTION)
+        }
     }
 }

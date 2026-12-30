@@ -455,6 +455,7 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                             mActionTaskListeners.forEach { actionTaskListener ->
                                 actionTaskListener.onActionStopped(database)
                             }
+                            TimeoutHelper.lockIfPostponed(this@DatabaseTaskNotificationService)
                         }
                     }
                 )

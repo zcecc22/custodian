@@ -48,51 +48,52 @@ open class LockReceiver(private var lockAction: () -> Unit) : BroadcastReceiver(
     private var mLockPendingIntent: PendingIntent? = null
 
     override fun onReceive(context: Context, intent: Intent) {
-        // If allowed, lock and exit
-        if (!TimeoutHelper.temporarilyDisableLock) {
-            intent.action?.let {
-                when (it) {
-                    Intent.ACTION_SCREEN_ON -> {
+        intent.action?.let {
+            when (it) {
+                Intent.ACTION_SCREEN_ON -> {
+                    cancelLockPendingIntent(context)
+                }
+                Intent.ACTION_SCREEN_OFF -> {
+                    if (PreferencesUtil.isLockDatabaseWhenScreenShutOffEnable(context)) {
+                        val lockPendingIntent = PendingIntent.getBroadcast(context,
+                            4575,
+                            Intent(intent).apply {
+                                action = LOCK_ACTION
+                                setPackage(context.packageName)
+                            },
+                            PendingIntent.FLAG_IMMUTABLE
+                        )
+                        this.mLockPendingIntent = lockPendingIntent
+                        // Launch the effective action after a small time
+                        val first: Long = System.currentTimeMillis() + context.getString(R.string.timeout_screen_off).toLong()
+                        (context.getSystemService(ALARM_SERVICE) as AlarmManager?)?.let { alarmManager ->
+                            if (!alarmManager.canScheduleExactAlarms()) {
+                                alarmManager.set(
+                                    AlarmManager.RTC_WAKEUP,
+                                    first,
+                                    lockPendingIntent
+                                )
+                            } else {
+                                alarmManager.setExact(
+                                    AlarmManager.RTC_WAKEUP,
+                                    first,
+                                    lockPendingIntent
+                                )
+                            }
+                        }
+                    } else {
                         cancelLockPendingIntent(context)
                     }
-                    Intent.ACTION_SCREEN_OFF -> {
-                        if (PreferencesUtil.isLockDatabaseWhenScreenShutOffEnable(context)) {
-                            val lockPendingIntent = PendingIntent.getBroadcast(context,
-                                4575,
-                                Intent(intent).apply {
-                                    action = LOCK_ACTION
-                                    setPackage(context.packageName)
-                                },
-                                PendingIntent.FLAG_IMMUTABLE
-                            )
-                            this.mLockPendingIntent = lockPendingIntent
-                            // Launch the effective action after a small time
-                            val first: Long = System.currentTimeMillis() + context.getString(R.string.timeout_screen_off).toLong()
-                            (context.getSystemService(ALARM_SERVICE) as AlarmManager?)?.let { alarmManager ->
-                                if (!alarmManager.canScheduleExactAlarms()) {
-                                    alarmManager.set(
-                                        AlarmManager.RTC_WAKEUP,
-                                        first,
-                                        lockPendingIntent
-                                    )
-                                } else {
-                                    alarmManager.setExact(
-                                        AlarmManager.RTC_WAKEUP,
-                                        first,
-                                        lockPendingIntent
-                                    )
-                                }
-                            }
-                        } else {
-                            cancelLockPendingIntent(context)
-                        }
-                    }
-                    LOCK_ACTION -> {
+                }
+                LOCK_ACTION -> {
+                    if (TimeoutHelper.temporarilyDisableLock) {
+                        TimeoutHelper.postponeLock()
+                    } else {
                         lockAction.invoke()
                         AppLifecycleObserver.lockBackgroundEvent = false
                     }
-                    else -> {}
                 }
+                else -> {}
             }
         }
     }

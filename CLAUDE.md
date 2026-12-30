@@ -66,6 +66,7 @@ Those marked * are enforced by `tools/check-invariants.sh`.
   It keeps the version before it (`PreviousVersion`), which goes with a new master password or another file. `SaveTest`
   covers it. `getBinaryDir()` is emptied at every open and close: keep nothing there.
 - Autofill and the credential provider answer every request exactly once (`ProviderAnswerTest`).
+- A lock is never lost: one that comes during a database task waits for the task to end (`LockTest`).
 - "Save a copy for Vault" (`withVaultSettings`) must stay readable by Vault, and leave the open database as it was.
 - A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
   Extend it before touching `database/` or `crypto/`. A file opened as KDBX 4 is saved as KDBX 4, as Vault needs that.
