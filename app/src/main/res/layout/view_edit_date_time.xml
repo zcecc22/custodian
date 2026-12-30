@@ -36,5 +36,6 @@
         android:layout_height="wrap_content"
         app:layout_constraintTop_toTopOf="@+id/expiration_label"
         app:layout_constraintBottom_toBottomOf="@+id/expiration_label"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="6dp"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

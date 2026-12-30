@@ -60,17 +60,11 @@ open class TextFieldView @JvmOverloads constructor(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT
         ).also {
-            it.leftMargin = TypedValue.applyDimension(
+            it.topMargin = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
                 4f,
                 resources.displayMetrics
             ).toInt()
-            it.marginStart = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                4f,
-                resources.displayMetrics
-            ).toInt()
-            
         }
     }
     protected var containerView = RelativeLayout(context).apply {
@@ -83,26 +77,6 @@ open class TextFieldView @JvmOverloads constructor(
                 2f,
                 resources.displayMetrics
             ).toInt()
-            it.leftMargin = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.marginStart = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.rightMargin = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.marginEnd = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
         }
     }
     protected val valueView = AppCompatTextView(context).apply {
@@ -113,7 +87,7 @@ open class TextFieldView @JvmOverloads constructor(
             LayoutParams.WRAP_CONTENT).also {
             it.topMargin = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
-                4f,
+                2f,
                 resources.displayMetrics
             ).toInt()
         }

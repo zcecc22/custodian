@@ -111,14 +111,23 @@ class EntryEditView @JvmOverloads constructor(
     }
 
     private fun section(vararg fields: View) = SectionView(context).apply {
-        fields.forEach { addView(it) }
+        fields.forEachIndexed { index, field ->
+            field.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                topMargin = if (index == 0) 0 else resources.getDimensionPixelSize(R.dimen.field_spacing)
+            }
+            addView(field)
+        }
     }
 
     private fun textButton(viewId: Int, textId: Int, onClick: () -> Unit) =
         MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             id = viewId
             setText(textId)
-            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+            // Its text starts where the text above does
+            layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                marginStart = -paddingStart
+                bottomMargin = -resources.getDimensionPixelSize(R.dimen.field_spacing)
+            }
             setOnClickListener { onClick() }
         }
 

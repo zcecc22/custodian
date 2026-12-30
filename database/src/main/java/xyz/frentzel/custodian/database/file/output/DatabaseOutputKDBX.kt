@@ -175,6 +175,7 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
             if (!root.doForEachChild(
                             object : NodeHandler<EntryKDBX>() {
                                 override fun operate(node: EntryKDBX): Boolean {
+                                    if (mDatabaseKDBX.isLeftOut(node)) return true
                                     try {
                                         writeEntry(node, false)
                                     } catch (ex: IOException) {
@@ -186,6 +187,7 @@ class DatabaseOutputKDBX(private val mDatabaseKDBX: DatabaseKDBX)
                             },
                             object : NodeHandler<GroupKDBX>() {
                                 override fun operate(node: GroupKDBX): Boolean {
+                                    if (mDatabaseKDBX.isLeftOut(node)) return true
                                     while (true) {
                                         try {
                                             if (node.parent === groupStack.peek()) {

@@ -417,10 +417,9 @@ open class Database {
 
     fun createData(
         databaseName: String,
-        rootName: String,
-        templateGroupName: String?
+        rootName: String
     ) {
-        setDatabaseKDBX(DatabaseKDBX(databaseName, rootName, templateGroupName))
+        setDatabaseKDBX(DatabaseKDBX(databaseName, rootName))
     }
 
     @Throws(DatabaseInputException::class)

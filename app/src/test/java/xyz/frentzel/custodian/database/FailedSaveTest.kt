@@ -60,7 +60,7 @@ class FailedSaveTest {
     @Before
     fun open() {
         Database().apply {
-            createData("T", "R", null)
+            createData("T", "R")
             val a = group("a", rootGroup!!)
             entry("in a", group("inner", a))
             entry("one", a)

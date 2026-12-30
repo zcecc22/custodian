@@ -62,8 +62,9 @@ class MainCredentialDialogFragment : DatabaseDialogFragment() {
             val root = activity.layoutInflater.inflate(R.layout.fragment_main_credential, null)
             mainCredentialView = root.findViewById(R.id.main_credential_view)
             databaseUri?.let {
-                root.findViewById<TextView>(R.id.title_database)?.text =
-                    it.getDocumentInfo(requireContext())?.name
+                it.getDocumentInfo(requireContext())?.name?.let { name ->
+                    root.findViewById<TextView>(R.id.title_database)?.text = name
+                }
 
                 builder.setView(root)
                     // Add action buttons

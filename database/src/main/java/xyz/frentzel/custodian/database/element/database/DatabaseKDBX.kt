@@ -19,6 +19,8 @@
  */
 package xyz.frentzel.custodian.database.element.database
 
+import java.util.IdentityHashMap
+import java.util.Collections
 import android.util.Log
 import xyz.frentzel.custodian.encrypt.HashManager
 import xyz.frentzel.custodian.database.crypto.EncryptionAlgorithm
@@ -179,7 +181,6 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
     constructor(
         databaseName: String,
         rootName: String,
-        templatesGroupName: String? = null,
     ) {
         name = databaseName
         kdbxVersion = FILE_VERSION_31
@@ -188,11 +189,6 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
             icon.standard = getStandardIcon(IconImageStandard.FOLDER_ID)
         }
         rootGroup = group
-        if (templatesGroupName != null) {
-            val templatesGroup = mTemplateEngine.createNewTemplatesGroup(templatesGroupName)
-            entryTemplatesGroup = templatesGroup.id
-            entryTemplatesGroupChanged = templatesGroup.lastModificationTime
-        }
     }
 
     override val version: String
@@ -279,6 +275,29 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
     val isPasswordAlone: Boolean
         get() = mCompositeKey.passwordData != null && mCompositeKey.keyFileData == null
 
+    /** What the file being written leaves out: the templates, in a copy for Vault */
+    private var leftOut: Set<NodeKDBXInterface> = emptySet()
+
+    fun isLeftOut(node: NodeKDBXInterface): Boolean = node in leftOut
+
+    private fun findTemplates(): Set<NodeKDBXInterface> {
+        val found = Collections.newSetFromMap(IdentityHashMap<NodeKDBXInterface, Boolean>())
+        getTemplatesGroup()?.takeIf { it !== rootGroup }?.doForEachChildAndForIt(
+            object : NodeHandler<EntryKDBX>() {
+                override fun operate(node: EntryKDBX): Boolean { found.add(node); return true }
+            },
+            object : NodeHandler<GroupKDBX>() {
+                override fun operate(node: GroupKDBX): Boolean { found.add(node); return true }
+            })
+        rootGroup?.doForEachChild(object : NodeHandler<EntryKDBX>() {
+            override fun operate(node: EntryKDBX): Boolean {
+                if (TemplateEngineCompatible.isTemplate(node)) found.add(node)
+                return true
+            }
+        }, null)
+        return found
+    }
+
     @Throws(EmptyKeyDatabaseException::class)
     fun withVaultSettings(write: () -> Unit) {
         val password = mCompositeKey.passwordData ?: throw EmptyKeyDatabaseException()
@@ -290,7 +309,10 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
         val keptMasterKey = masterKey
         val keptFinalKey = finalKey
         val keptHmacKey = hmacKey
+        val keptTemplatesGroup = entryTemplatesGroup
         try {
+            leftOut = findTemplates()
+            entryTemplatesGroup = UUID_ZERO
             encryptionAlgorithm = EncryptionAlgorithm.AESRijndael
             if (engine !is AesKdf) {
                 kdfEngine = AesKdf().apply { setKeyRounds(VAULT_KEY_ROUNDS) }
@@ -306,6 +328,8 @@ class DatabaseKDBX : DatabaseVersioned<UUID, UUID, GroupKDBX, EntryKDBX> {
             masterKey = keptMasterKey
             finalKey = keptFinalKey
             hmacKey = keptHmacKey
+            entryTemplatesGroup = keptTemplatesGroup
+            leftOut = emptySet()
             settingsChanged = keptSettingsChanged
         }
     }

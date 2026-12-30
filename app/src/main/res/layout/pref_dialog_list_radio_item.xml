@@ -22,9 +22,10 @@
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp">
+    android:layout_margin="0dp">
     <RadioButton
         android:id="@+id/pref_dialog_list_radio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:minHeight="48dp"/>
 </LinearLayout>

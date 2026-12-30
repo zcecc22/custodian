@@ -116,8 +116,9 @@ class MainCredentialActivity : DatabaseModeActivity() {
         setContentView(R.layout.activity_main_credential)
 
         toolbar = findViewById(R.id.toolbar)
-        toolbar?.title = getString(R.string.app_name)
         setSupportActionBar(toolbar)
+        // The name of the file is in its own view
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         filenameView = findViewById(R.id.filename)
         deviceUnlockButton = findViewById(R.id.fragment_device_unlock_container_view)

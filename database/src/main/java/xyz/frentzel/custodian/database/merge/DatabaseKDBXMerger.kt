@@ -28,6 +28,7 @@ import xyz.frentzel.custodian.database.element.group.GroupKDBX
 import xyz.frentzel.custodian.database.element.node.NodeHandler
 import xyz.frentzel.custodian.database.element.node.NodeVersioned
 import xyz.frentzel.custodian.utils.readAllBytes
+import xyz.frentzel.custodian.database.element.database.DatabaseVersioned.Companion.UUID_ZERO
 import java.io.IOException
 import java.util.UUID
 
@@ -61,12 +62,16 @@ class DatabaseKDBXMerger(private var database: DatabaseKDBX) {
             database.isKeyChangeForceOnce = databaseToMerge.isKeyChangeForceOnce
             database.keyLastChanged = databaseToMerge.keyLastChanged
         }
-        if (database.recycleBinChanged.isBefore(databaseToMerge.recycleBinChanged)) {
+        // A file that names no such group, like an export from Vault, has no date for it either, and was
+        // given the current one. It must not make the open database forget its own group.
+        if ((databaseToMerge.recycleBinUUID != UUID_ZERO || !databaseToMerge.isRecycleBinEnabled)
+            && database.recycleBinChanged.isBefore(databaseToMerge.recycleBinChanged)) {
             database.isRecycleBinEnabled = databaseToMerge.isRecycleBinEnabled
             database.recycleBinUUID = databaseToMerge.recycleBinUUID
             database.recycleBinChanged = databaseToMerge.recycleBinChanged
         }
-        if (database.entryTemplatesGroupChanged.isBefore(databaseToMerge.entryTemplatesGroupChanged)) {
+        if (databaseToMerge.entryTemplatesGroup != UUID_ZERO
+            && database.entryTemplatesGroupChanged.isBefore(databaseToMerge.entryTemplatesGroupChanged)) {
             database.entryTemplatesGroup = databaseToMerge.entryTemplatesGroup
             database.entryTemplatesGroupChanged = databaseToMerge.entryTemplatesGroupChanged
         }

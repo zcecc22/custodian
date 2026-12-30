@@ -51,7 +51,7 @@ class LockTest {
 
     private fun open() {
         Database().apply {
-            createData("T", "R", null)
+            createData("T", "R")
             saveData(File(app.cacheDir, "w.tmp"), { file.outputStream() }, MasterCredential("abc".toCharArray()), limits)
         }
         LoadDatabaseRunnable(app, database, Uri.fromFile(file), MainCredential("abc".toCharArray()),

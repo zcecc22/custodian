@@ -19,20 +19,23 @@
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
-	android:padding="20dp"
     android:orientation="vertical"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:importantForAutofill="noExcludeDescendants"
-	tools:targetApi="o">
+	tools:targetApi="o"
+	android:paddingHorizontal="18dp"
+	android:paddingTop="8dp"
+	android:paddingBottom="8dp">
     <androidx.appcompat.widget.AppCompatTextView
 		android:id="@+id/explanation_text"
 		android:layout_height="wrap_content"
 		android:layout_width="wrap_content"
-        android:gravity="center"
 		android:layout_marginBottom="12dp"
 		android:visibility="gone"
-        style="@style/CustodianStyle.Text.Preferences.Explanation"/>
+        style="@style/CustodianStyle.Text.Preferences.Explanation"
+        android:gravity="start"
+        android:layout_marginHorizontal="6dp"/>
 	<androidx.recyclerview.widget.RecyclerView
         android:id="@+id/pref_dialog_list"
 	  	android:layout_height="wrap_content"

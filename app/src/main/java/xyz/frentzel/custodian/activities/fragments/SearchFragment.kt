@@ -129,7 +129,7 @@ class SearchFragment: DatabaseFragment() {
 
         mLayoutManager = LinearLayoutManager(context)
         searchResult?.apply {
-            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+            scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
             layoutManager = mLayoutManager
             adapter = mAdapter
         }

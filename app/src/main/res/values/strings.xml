@@ -42,7 +42,6 @@
     <string name="content_description_keyfile_checkbox">Keyfile checkbox</string>
     <string name="content_description_repeat_toggle_password_visibility">Repeat toggle password visibility</string>
     <string name="content_description_entry_icon">Entry icon</string>
-    <string name="content_description_database_color">Database color</string>
     <string name="content_description_nav_header">Navigation header</string>
     <string name="navigation_drawer_open">Navigation drawer open</string>
     <string name="navigation_drawer_close">Navigation drawer close</string>
@@ -53,9 +52,7 @@
     <string name="content_description_remove_field">Remove field</string>
     <string name="retrieving_db_key">Retrieving database key…</string>
     <string name="database">Database</string>
-    <string name="template_group_name">Templates</string>
     <string name="decrypting_db">Decrypting database content…</string>
-    <string name="digits">Digits</string>
     <string name="html_about_licence">Custodian Password Manager is free software under the &lt;strong&gt;GPLv3&lt;/strong&gt; licence, provided as is, without any warranty.&lt;br/&gt;&lt;br/&gt;
 It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is based on KeePassDroid by Brian Pellin. It is not affiliated with these projects.</string>
     <string name="html_about_privacy">&lt;strong&gt;No user data is retrieved&lt;/strong&gt;, this application does not connect to any server, works only locally and fully respects the privacy of users.</string>
@@ -310,6 +307,10 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="recycle_bin_title">Recycle bin usage</string>
     <string name="recycle_bin_summary">Moves groups and entries to \"Recycle bin\" group before deleting</string>
     <string name="enable">Enable</string>
+    <string name="duration_days">Days</string>
+    <string name="duration_hours">Hours</string>
+    <string name="duration_minutes">Minutes</string>
+    <string name="duration_seconds">Seconds</string>
     <string name="disable">Disable</string>
     <string name="other">Other</string>
     <string name="compression_none">None</string>
@@ -336,8 +337,8 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="unit_gibibyte">GiB</string>
     <string name="at_least_one_char">At least one character from each</string>
     <string name="exclude_ambiguous_chars">Exclude ambiguous characters</string>
-    <string name="consider_chars_filter">Consider characters</string>
-    <string name="ignore_chars_filter">Ignore characters</string>
+    <string name="consider_chars_filter">Also use</string>
+    <string name="ignore_chars_filter">Never use</string>
     <string name="icon_section_standard">Standard</string>
     <string name="icon_section_custom">Custom</string>
     <string name="passkey">Passkey</string>

@@ -252,9 +252,12 @@ class AddNodeButtonView @JvmOverloads constructor(context: Context,
 
         fun startAnimation() {
             view?.let { view ->
+                // A quarter turn, so that the button keeps its shape
+                (view as? FloatingActionButton)?.setImageResource(
+                    if (isRotate) R.drawable.ic_add_white_24dp else R.drawable.ic_close_white_24dp)
                 if (!isRotate) {
                     ViewCompat.animate(view)
-                            .rotation(135.0f)
+                            .rotation(90.0f)
                             .withLayer()
                             .setDuration(animationDuration)
                             .setInterpolator(interpolator)

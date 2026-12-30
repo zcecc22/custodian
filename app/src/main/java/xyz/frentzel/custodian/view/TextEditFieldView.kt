@@ -60,7 +60,7 @@ open class TextEditFieldView @JvmOverloads constructor(
                 LayoutParams.WRAP_CONTENT).also {
             it.topMargin = TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_DIP,
-                    12f,
+                    9f,
                     resources.displayMetrics
             ).toInt()
             it.addRule(ALIGN_PARENT_RIGHT)

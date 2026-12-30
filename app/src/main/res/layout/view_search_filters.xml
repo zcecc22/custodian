@@ -61,13 +61,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            app:chipSpacingVertical="16dp"
             android:paddingTop="@dimen/margin_vertical_filters"
             android:paddingStart="@dimen/default_margin"
             android:paddingLeft="@dimen/default_margin"
             android:paddingEnd="@dimen/default_margin"
             android:paddingRight="@dimen/default_margin"
-            android:paddingBottom="@dimen/margin_vertical_filters">
+            android:paddingBottom="@dimen/margin_vertical_filters"
+            app:chipSpacingVertical="12dp">
             <com.google.android.material.chip.Chip
                 android:id="@+id/search_chip_title"
                 android:layout_width="wrap_content"
@@ -135,13 +135,13 @@
         <com.google.android.material.chip.ChipGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingVertical="16dp"
             android:paddingTop="@dimen/margin_vertical_filters"
             android:paddingStart="@dimen/default_margin"
             android:paddingLeft="@dimen/default_margin"
             android:paddingEnd="@dimen/default_margin"
             android:paddingRight="@dimen/default_margin"
-            android:paddingBottom="@dimen/margin_vertical_filters">
+            android:paddingBottom="@dimen/margin_vertical_filters"
+            app:chipSpacingVertical="12dp">
             <com.google.android.material.chip.Chip
                 android:id="@+id/search_chip_group_searchable"
                 android:layout_width="wrap_content"

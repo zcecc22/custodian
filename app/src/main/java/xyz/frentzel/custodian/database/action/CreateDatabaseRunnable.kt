@@ -36,7 +36,6 @@ class CreateDatabaseRunnable(
     private val databaseUri: Uri,
     private val databaseName: String,
     private val rootName: String,
-    private val templateGroupName: String?,
     val mainCredential: MainCredential,
     progressTaskUpdater: ProgressTaskUpdater? = null,
 ) : SaveDatabaseRunnable(
@@ -52,7 +51,7 @@ class CreateDatabaseRunnable(
             mDatabase.apply {
                 this.fileUri = databaseUri
                 this.fileHash = null
-                createData(databaseName, rootName, templateGroupName)
+                createData(databaseName, rootName)
             }
         } catch (e: Exception) {
             mDatabase.clearAndClose(context.getBinaryDir())

@@ -29,45 +29,43 @@
 		android:layout_height="wrap_content"
 		android:importantForAutofill="noExcludeDescendants">
 
-		<FrameLayout
+		<LinearLayout
+			android:id="@+id/title_block"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:background="?attr/colorSurface">
-			<LinearLayout
-				android:id="@+id/title_block"
-				android:layout_width="match_parent"
-				android:layout_height="match_parent"
-				android:orientation="vertical"
-				android:padding="@dimen/default_margin"
-				android:gravity="center">
+			android:orientation="vertical"
+			android:gravity="center"
+			android:paddingBottom="12dp"
+			android:paddingTop="24dp"
+			android:paddingHorizontal="24dp">
 
-				<!-- Icon -->
-				<androidx.appcompat.widget.AppCompatImageView
-					android:id="@+id/group_icon"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:layout_gravity="center"
-					android:layout_margin="4dp"
-					android:src="@drawable/ic_blank_32dp"
-					style="@style/CustodianStyle.Icon"/>
+			<!-- Icon -->
+			<androidx.appcompat.widget.AppCompatImageView
+				android:id="@+id/group_icon"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center"
+				android:layout_margin="4dp"
+				android:src="@drawable/ic_blank_32dp"
+				style="@style/CustodianStyle.Icon"/>
 
-				<!-- Name -->
-				<androidx.appcompat.widget.AppCompatTextView
-					android:id="@+id/group_name"
-					android:layout_width="wrap_content"
-					android:layout_height="wrap_content"
-					android:gravity="center"
-					tools:text="Title"
-					style="@style/CustodianStyle.Title.Large.OnSurface" />
-			</LinearLayout>
-		</FrameLayout>
+			<!-- Name -->
+			<androidx.appcompat.widget.AppCompatTextView
+				android:id="@+id/group_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:gravity="center"
+				tools:text="Title"
+				style="@style/CustodianStyle.Title.Large.OnSurface" />
+		</LinearLayout>
 
 		<LinearLayout
 			android:orientation="vertical"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:padding="@dimen/default_margin"
-			tools:targetApi="o">
+			tools:targetApi="o"
+			android:paddingHorizontal="24dp"
+			android:paddingBottom="12dp">
 
 			<!-- Note -->
 			<androidx.appcompat.widget.AppCompatTextView

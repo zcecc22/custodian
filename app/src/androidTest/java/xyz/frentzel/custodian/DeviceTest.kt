@@ -77,7 +77,7 @@ abstract class DeviceTest {
     protected fun newDatabase(vararg entries: EntryInfo.() -> Unit): File {
         val file = databaseFile
         ContextualDatabase().apply {
-            createData("Test", "Root", null)
+            createData("Test", "Root")
             entries.forEach { fill ->
                 val entry = createEntry()!!
                 addEntryTo(updateEntry(entry, getEntryInfoFrom(entry).apply(fill)), rootGroup!!)

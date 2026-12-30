@@ -31,7 +31,7 @@ file. `NOTICE`, the README and About credit KeePassDX and KeePassDroid and say t
 - Releases are shrunk by R8 but keep their names (`app/proguard-rules.pro`). What is found by name needs a rule there.
 - `tools/reproduce.sh --twice` builds the committed state twice and compares. A date, path or random value in the
   APK breaks it.
-- `just screenshots` renders a few screens to `app/build/screenshots`. Look at them after a design change; the
+- `just screenshots` renders every screen and dialog to `app/build/screenshots`. Look at them after a design change; the
   README uses copies in `docs/screenshots`.
 - Lint has a baseline (`app/lint-baseline.xml`) with inherited findings. Never add to it: fix new findings. When
   old ones go, regenerate it with `./gradlew updateLintBaselineDebug`, and check that it only shrank.
@@ -71,6 +71,7 @@ Those marked * are enforced by `tools/check-invariants.sh`.
   `START_NOT_STICKY` for them: Android must never repeat one after a crash, as creating a database empties the file.
 - An action whose save fails or is cancelled is undone with `Database.undoPoint()`, never by hand. `FailedSaveTest` covers it.
 - "Save a copy for Vault" (`withVaultSettings`) must stay readable by Vault, and leave the open database as it was.
+  It leaves templates out. A merge never clears the recycle bin or templates group of the open database (`MergeTest`).
 - A database must survive a save. `DatabaseRoundTripTest` covers each format, cipher and KDF, and a Vault export.
   Extend it before touching `database/` or `crypto/`. A file opened as KDBX 4 is saved as KDBX 4, as Vault needs that.
 - Argon2 allocates on the Java heap: `getKdfLimits()` checks the memory first, so that a big setting is an error message

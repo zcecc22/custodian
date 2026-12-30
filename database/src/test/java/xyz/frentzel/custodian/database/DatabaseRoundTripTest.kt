@@ -31,6 +31,7 @@ import xyz.frentzel.custodian.database.exception.InvalidCredentialsDatabaseExcep
 import xyz.frentzel.custodian.database.exception.KDFMemoryDatabaseException
 import xyz.frentzel.custodian.database.exception.SignatureDatabaseException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -92,7 +93,7 @@ class DatabaseRoundTripTest {
 
     private fun newDatabase(kdf: KdfEngine, algorithm: EncryptionAlgorithm): DatabaseInfo {
         return DatabaseInfo().apply {
-            createData("Name", "Root", null)
+            createData("Name", "Root")
             kdfEngine = kdf
             encryptionAlgorithm = algorithm
             val group = createGroup()!!.apply { title = "Group é" }
@@ -352,6 +353,33 @@ class DatabaseRoundTripTest {
     }
 
     @Test
+    fun copyForVaultLeavesTheTemplatesOut() {
+        fun titles(group: Group): List<String> = group.getChildEntries().map { it.title } +
+                group.getChildGroups().flatMap { listOf(it.title) + titles(it) }
+        listOf(true, false).forEach { groupIsNamed ->
+            val database = newDatabase(KdfFactory.aesKdf, EncryptionAlgorithm.AESRijndael)
+            database.enableTemplates(true, "Templates")
+            // Made from a template, but not one
+            val template = database.rootGroup!!.group("Templates").getChildEntries().first().nodeId.id as UUID
+            database.rootGroup!!.group("Group é").entry("Title <&>")
+                .putExtraField(Field("_etm_template_uuid", ProtectedString(false, template.asHexString()!!)))
+            if (!groupIsNamed) database.enableTemplates(false, "Templates")
+            val before = titles(database.rootGroup!!)
+            database.save()
+
+            val copy = open(database.copyForVault())
+            check(copy)
+            assertEquals(listOf("Group é", "Title <&>") + if (groupIsNamed) emptyList() else listOf("Templates"),
+                titles(copy.rootGroup!!))
+            assertNull(copy.templatesGroup)
+
+            // They stay in the database itself
+            assertEquals(before, titles(open(database.save()).rootGroup!!))
+            assertEquals(groupIsNamed, database.templatesGroup != null)
+        }
+    }
+
+    @Test
     fun copyForVaultLeavesTheKeyFileOut() {
         fun both() = MasterCredential(PASSWORD.toCharArray(), ByteArray(32) { it.toByte() })
         val output = ByteArrayOutputStream()
@@ -379,7 +407,7 @@ class DatabaseRoundTripTest {
     @Test
     fun copiedGroupOpensAgain() {
         val database = Database().apply {
-            createData("T", "R", null)
+            createData("T", "R")
             val outer = createGroup()!!.apply { title = "outer" }
             addGroupTo(outer, rootGroup!!)
             val inner = createGroup()!!.apply { title = "inner" }

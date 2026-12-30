@@ -24,36 +24,44 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:weightSum="3"
-    android:background="?android:attr/selectableItemBackground">
+    android:background="?android:attr/selectableItemBackground"
+    android:minHeight="48dp"
+    android:gravity="center_vertical">
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/entry_history_last_modified"
         tools:text = "Last Modified"
-        style="@style/CustodianStyle.TextAppearance.TextNode"
-        android:gravity="center"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:gravity="start"
+        android:paddingEnd="8dp"
+        android:paddingStart="0dp"
+        style="@style/CustodianStyle.TextAppearance.TextNodeSecondary"/>
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/entry_history_title"
         tools:text = "Title"
-        style="@style/CustodianStyle.TextAppearance.TextNode"
         android:maxLines="6"
         android:ellipsize="end"
-        android:gravity="center"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"/>
+        android:layout_weight="1"
+        android:gravity="start"
+        android:paddingEnd="8dp"
+        android:paddingStart="0dp"
+        style="@style/CustodianStyle.TextAppearance.TextNodeSecondary"/>
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/entry_history_username"
         tools:text = "Username"
-        style="@style/CustodianStyle.TextAppearance.TextNode"
         android:maxLines="6"
         android:ellipsize="end"
-        android:gravity="center"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:gravity="start"
+        android:paddingEnd="8dp"
+        android:paddingStart="0dp"
+        style="@style/CustodianStyle.TextAppearance.TextNodeSecondary"/>
 </LinearLayout>

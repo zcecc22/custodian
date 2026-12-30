@@ -149,6 +149,11 @@ class EntryFieldsView @JvmOverloads constructor(
             text = context.getString(R.string.entry_other_fields, notEmpty.size)
             minHeight = resources.getDimensionPixelSize(R.dimen.button_small_size)
             gravity = Gravity.CENTER_VERTICAL
+            // Tall enough to touch, without making the card taller than its text needs
+            layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+                val margin = -resources.getDimensionPixelSize(R.dimen.field_spacing)
+                setMargins(0, margin, 0, margin)
+            }
             setOnClickListener {
                 otherFieldsOpen = !otherFieldsOpen
                 showViews()

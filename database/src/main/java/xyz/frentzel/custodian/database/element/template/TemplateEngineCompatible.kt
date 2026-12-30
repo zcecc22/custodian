@@ -409,6 +409,11 @@ class TemplateEngineCompatible(database: DatabaseKDBX): TemplateEngine(database)
         private const val TEMPLATE_ATTRIBUTE_NOTES = "Notes"
 
         private const val TEMPLATE_LABEL_VERSION = "_etm_template"
+
+        /** True for a template itself, not for an entry that was made from one */
+        fun isTemplate(entry: EntryKDBX): Boolean =
+            entry.getFieldValue(TEMPLATE_LABEL_VERSION) != null
+
         private const val TEMPLATE_ENTRY_UUID = "_etm_template_uuid"
         private const val TEMPLATE_ATTRIBUTE_POSITION_PREFIX = "_etm_position_"
         private const val TEMPLATE_ATTRIBUTE_TITLE_PREFIX = "_etm_title_"

@@ -52,24 +52,14 @@ class PasskeyTextFieldView @JvmOverloads constructor(
 
     private val relyingPartyView = AppCompatTextView(context).apply {
         setTextAppearance(context,
-            R.style.CustodianStyle_TextAppearance_TextNodePrimary)
+            R.style.CustodianStyle_TextAppearance_TextNode)
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.WRAP_CONTENT
         ).also {
             it.topMargin = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.leftMargin = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.marginStart = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
+                2f,
                 resources.displayMetrics
             ).toInt()
         }
@@ -83,17 +73,7 @@ class PasskeyTextFieldView @JvmOverloads constructor(
             LayoutParams.WRAP_CONTENT).also {
             it.topMargin = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP,
-                4f,
-                resources.displayMetrics
-            ).toInt()
-            it.leftMargin = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
-                resources.displayMetrics
-            ).toInt()
-            it.marginStart = TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP,
-                8f,
+                2f,
                 resources.displayMetrics
             ).toInt()
         }
@@ -105,6 +85,7 @@ class PasskeyTextFieldView @JvmOverloads constructor(
             id = passkeyImageId
             layoutParams = (layoutParams as LayoutParams?)?.also {
                 it.addRule(ALIGN_PARENT_RIGHT)
+                it.addRule(CENTER_VERTICAL)
                 it.addRule(ALIGN_PARENT_END)
             }
         }

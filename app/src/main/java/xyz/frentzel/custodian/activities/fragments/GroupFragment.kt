@@ -107,7 +107,7 @@ class GroupFragment : DatabaseFragment() {
 
         mLayoutManager = LinearLayoutManager(context)
         mNodesRecyclerView?.apply {
-            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+            scrollBarStyle = View.SCROLLBARS_INSIDE_OVERLAY
             layoutManager = mLayoutManager
             adapter = mAdapter
         }

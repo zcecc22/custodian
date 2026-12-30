@@ -139,9 +139,10 @@
             <xyz.frentzel.custodian.view.ToolbarAction
                 android:id="@+id/toolbar_action"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:layout_height="@dimen/bottom_bar_height"
+                android:minHeight="@dimen/bottom_bar_height"/>
 
             <include
                 layout="@layout/view_button_lock"

@@ -50,28 +50,34 @@
 				android:id="@+id/entry_history_last_modified"
 				android:text="@string/entry_modified"
 				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
-				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:layout_weight="1" />
+				android:layout_weight="1"
+				android:gravity="start"
+				android:paddingEnd="8dp"
+				android:paddingStart="0dp"/>
 
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/entry_history_title"
 				android:text="@string/entry_title"
 				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
-				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:layout_weight="1" />
+				android:layout_weight="1"
+				android:gravity="start"
+				android:paddingEnd="8dp"
+				android:paddingStart="0dp"/>
 
 			<androidx.appcompat.widget.AppCompatTextView
 				android:id="@+id/entry_history_username"
 				android:text="@string/entry_user_name"
 				style="@style/CustodianStyle.TextAppearance.LabelTableTextStyle"
-				android:gravity="center"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:layout_weight="1" />
+				android:layout_weight="1"
+				android:gravity="start"
+				android:paddingEnd="8dp"
+				android:paddingStart="0dp"/>
 
 		</LinearLayout>
 

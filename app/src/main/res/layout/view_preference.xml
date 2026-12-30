@@ -20,10 +20,10 @@
     android:layout_height="wrap_content"
     android:minHeight="?android:attr/listPreferredItemHeightSmall"
     android:gravity="center_vertical"
-    android:paddingHorizontal="32dp"
     android:background="?android:attr/selectableItemBackground"
     android:clipToPadding="false"
-    android:baselineAligned="false">
+    android:baselineAligned="false"
+    android:paddingHorizontal="20dp">
 
     <RelativeLayout
         android:layout_width="0dp"

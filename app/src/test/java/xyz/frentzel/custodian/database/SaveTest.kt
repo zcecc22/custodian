@@ -49,7 +49,7 @@ class SaveTest {
     /** What another app, or a sync, does */
     private fun write(vararg titles: String) {
         val bytes = file.takeIf { it.exists() }?.readBytes()
-        val database = if (bytes == null) Database().apply { createData("T", "R", null) } else read(file)
+        val database = if (bytes == null) Database().apply { createData("T", "R") } else read(file)
         titles.forEach { database.add(it) }
         database.saveData(File(app.cacheDir, "w.tmp"), { file.outputStream() }, credential(PASSWORD), limits)
     }

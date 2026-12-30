@@ -87,7 +87,7 @@ class ProviderAnswerTest {
         val bytes = ByteArrayOutputStream()
         fun credential() = MasterCredential("a".toCharArray())
         Database().apply {
-            createData("T", "R", null)
+            createData("T", "R")
             saveData(File(app.cacheDir, "p.tmp"), { bytes }, credential(), limits)
         }
         return database.apply {

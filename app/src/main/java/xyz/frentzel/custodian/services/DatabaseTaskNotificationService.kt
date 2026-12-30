@@ -686,7 +686,6 @@ open class DatabaseTaskNotificationService : LockNotificationService(), Progress
                 databaseUri = databaseUri,
                 databaseName = getString(R.string.database_default_name),
                 rootName = getString(R.string.database),
-                templateGroupName = getString(R.string.template_group_name),
                 mainCredential = mainCredential,
                 progressTaskUpdater = this
             ).apply {

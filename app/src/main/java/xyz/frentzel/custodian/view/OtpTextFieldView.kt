@@ -84,6 +84,7 @@ open class OtpTextFieldView @JvmOverloads constructor(
             layoutParams = (layoutParams as LayoutParams?)?.also {
                 it.addRule(END_OF, labelViewId)
                 it.addRule(RIGHT_OF, labelViewId)
+                it.marginEnd = resources.getDimensionPixelSize(R.dimen.field_spacing)
             }
         }
     }

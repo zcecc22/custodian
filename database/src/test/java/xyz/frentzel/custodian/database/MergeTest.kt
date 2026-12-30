@@ -78,6 +78,23 @@ class MergeTest {
         assertEquals(listOf(kept), mine.rootGroup!!.getChildEntries().map { it.id })
     }
 
+    /** An export from Vault names neither group */
+    @Test
+    fun ownBinAndTemplatesAreKept() {
+        val (bin, templates) = List(2) { UUID.randomUUID() }
+        val mine = database().apply {
+            recycleBinUUID = group(bin, rootGroup!!).id
+            entryTemplatesGroup = group(templates, rootGroup!!).id
+            recycleBinChanged = at(1)
+            entryTemplatesGroupChanged = at(1)
+        }
+
+        DatabaseKDBXMerger(mine).merge(database())
+
+        assertEquals(bin, mine.recycleBinUUID)
+        assertEquals(templates, mine.entryTemplatesGroup)
+    }
+
     @Test
     fun historyKeepsItsOwnAttachments() {
         val id = UUID.randomUUID()
