@@ -42,6 +42,7 @@ import xyz.frentzel.custodian.view.showByFading
 import xyz.frentzel.custodian.viewmodels.DeviceUnlockPromptMode
 import xyz.frentzel.custodian.viewmodels.DeviceUnlockViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class DeviceUnlockFragment: Fragment() {
@@ -51,6 +52,7 @@ class DeviceUnlockFragment: Fragment() {
     private val mDeviceUnlockViewModel: DeviceUnlockViewModel by activityViewModels()
 
     private var mAuthenticationPrompt: AuthenticationPrompt? = null
+    private var mOpenPromptJob: Job? = null
 
     // Only to fix multiple fingerprint menu #332
     private var mAllowDeviceUnlockMenu = false
@@ -123,6 +125,7 @@ class DeviceUnlockFragment: Fragment() {
     }
 
     fun cancelBiometricPrompt() {
+        mOpenPromptJob?.cancel()
         lifecycleScope.launch(Dispatchers.Main) {
             mAuthenticationPrompt?.cancel()
         }
@@ -165,7 +168,9 @@ class DeviceUnlockFragment: Fragment() {
     }
 
     private fun openPrompt(cryptoPrompt: DeviceUnlockCryptoPrompt) {
-        lifecycleScope.launch(Dispatchers.Main) {
+        mOpenPromptJob?.cancel()
+        mOpenPromptJob = lifecycleScope.launch(Dispatchers.Main) {
+            mDeviceUnlockViewModel.awaitScreenSettled()
             try {
                 mAuthenticationPrompt?.show(
                     title = getString(cryptoPrompt.titleId),

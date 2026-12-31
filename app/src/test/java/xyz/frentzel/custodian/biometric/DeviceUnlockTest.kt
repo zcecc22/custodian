@@ -8,6 +8,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import java.time.Duration
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.security.ProviderException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -61,6 +65,32 @@ class DeviceUnlockTest {
         assertEquals(uri, model.databaseUri)
         comeBackWith(false)
         assertNull(model.databaseUri)
+    }
+
+    /** The prompt waits for the opening animation, but not forever if Android never announces its end */
+    @Test
+    fun thePromptWaitsForTheScreen() {
+        val model = DeviceUnlockViewModel(app)
+        val main = shadowOf(Looper.getMainLooper())
+        var shown = 0
+        fun ask() = CoroutineScope(Dispatchers.Main).launch {
+            model.awaitScreenSettled()
+            shown++
+        }
+        ask()
+        main.idle()
+        assertEquals(0, shown)
+        model.setScreenSettled(true)
+        main.idle()
+        assertEquals(1, shown)
+        model.setScreenSettled(false)
+        ask()
+        main.idleFor(Duration.ofSeconds(2))
+        assertEquals(2, shown)
+        // Waited once, so the next one is at once
+        ask()
+        main.idle()
+        assertEquals(3, shown)
     }
 
     @Test

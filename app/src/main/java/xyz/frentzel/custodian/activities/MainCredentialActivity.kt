@@ -548,6 +548,18 @@ class MainCredentialActivity : DatabaseModeActivity() {
         return super.onOptionsItemSelected(item)
     }
 
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        mDeviceUnlockViewModel.setScreenSettled(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A rotation has no opening animation
+        if (!isChangingConfigurations)
+            mDeviceUnlockViewModel.setScreenSettled(false)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         mDeviceUnlockViewModel.disconnect()

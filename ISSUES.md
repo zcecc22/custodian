@@ -14,7 +14,8 @@ It has no browser, fingerprint, cloud app or real speed.
 3. **Passkeys** (Android 14+): create one and sign in, with the question about the browser. Sign in again after editing
    that entry, delete a passkey, then open the file in KeePassXC.
 4. **Device unlock**: one switch now, with a new key, so link the phone again. Unlock with a fingerprint and with
-   the PIN, cancel, rotate while the prompt shows.
+   the PIN, cancel, rotate while the prompt shows. After a cold launch, the sheet that opens by itself must look the
+   same as the one from the Unlock button (it was grey, with uneven borders).
 5. **One database**: restart, change the file and cancel, change it for real, and start with the file in a cloud app
    that is offline.
 6. **Links and sharing**: an `otpauth://` link, and a URL shared to Custodian.

@@ -23,10 +23,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.crypto.Cipher
 
 class DeviceUnlockViewModel(application: Application): AndroidViewModel(application) {
@@ -85,6 +87,22 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
 
     private val _uiState = MutableStateFlow(DeviceUnlockState())
     val uiState: StateFlow<DeviceUnlockState> = _uiState.asStateFlow()
+
+    /** The screen has finished its opening animation */
+    private val isScreenSettled = MutableStateFlow(false)
+
+    fun setScreenSettled(settled: Boolean) {
+        isScreenSettled.value = settled
+    }
+
+    /**
+     * The system can draw its sheet wrongly over a screen that is still opening, so the prompt
+     * waits for the end of the animation. Not for long, as Android doesn't always announce it.
+     */
+    suspend fun awaitScreenSettled() {
+        withTimeoutOrNull(SCREEN_SETTLED_TIMEOUT) { isScreenSettled.first { it } }
+            ?: setScreenSettled(true)
+    }
 
     init {
         AppLifecycleObserver.appJustLaunched
@@ -428,6 +446,7 @@ class DeviceUnlockViewModel(application: Application): AndroidViewModel(applicat
 
     companion object {
         private val TAG = DeviceUnlockViewModel::class.java.simpleName
+        private const val SCREEN_SETTLED_TIMEOUT = 1000L
     }
 }
 
