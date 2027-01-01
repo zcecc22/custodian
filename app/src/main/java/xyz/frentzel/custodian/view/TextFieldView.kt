@@ -21,6 +21,7 @@ package xyz.frentzel.custodian.view
 
 import android.content.Context
 import android.text.InputFilter
+import android.text.TextUtils
 import android.text.util.Linkify
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -209,6 +210,18 @@ open class TextFieldView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Cut a long value after [lines] lines, to call last. Copying still takes all of it. Android can only
+     * end a text with an ellipsis if it isn't selectable.
+     */
+    fun shorten(lines: Int) {
+        valueView.apply {
+            setTextIsSelectable(false)
+            maxLines = lines
+            ellipsize = TextUtils.TruncateAt.END
+        }
+    }
+
     override var onRevealChanged: ((isRevealed: Boolean) -> Unit)? = null
 
     private val clickListener = OnClickListener {
@@ -364,5 +377,7 @@ open class TextFieldView @JvmOverloads constructor(
 
     companion object {
         const val MAX_CHARS_LIMIT = Integer.MAX_VALUE
+        // A post-quantum public key has about 2000 characters
+        const val PUBLIC_KEY_LINES = 4
     }
 }

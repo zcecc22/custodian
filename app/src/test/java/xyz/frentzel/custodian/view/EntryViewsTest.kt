@@ -2,6 +2,7 @@ package xyz.frentzel.custodian.view
 
 import android.content.Context
 import android.os.Parcelable
+import android.text.method.PasswordTransformationMethod
 import android.util.SparseArray
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -22,6 +23,7 @@ import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
 import xyz.frentzel.custodian.model.EntryInfo
+import xyz.frentzel.custodian.model.FieldProtection
 
 /** The entry's form and its read-only page: a passkey is one row, and nothing hidden gets lost */
 @RunWith(RobolectricTestRunner::class)
@@ -43,6 +45,11 @@ class EntryViewsTest {
         customFields.add(Field("Recovery", ProtectedString(true, "1234")))
         customFields.add(Field("Empty", ProtectedString(false, "")))
         setOtpText("JBSWY3DPEHPK3PXP")
+    }
+
+    /** As read from Vault's export, where the private key isn't protected */
+    private fun entryWithKeyPair() = entry().apply {
+        customFields.addAll(KEY_PAIR.map { (name, value) -> Field(name, ProtectedString(false, value)) })
     }
 
     private fun texts(view: View): List<String> = when (view) {
@@ -106,6 +113,66 @@ class EntryViewsTest {
         assertTrue(names.containsAll(listOf("Recovery", "Empty", "otp")))
     }
 
+    private fun textViews(view: View): List<TextView> = when (view) {
+        is TextView -> listOf(view)
+        is ViewGroup -> (0 until view.childCount).flatMap { textViews(view.getChildAt(it)) }
+        else -> emptyList()
+    }
+
+    @Test
+    fun keyPairIsShownWithItsPrivateKeyHidden() {
+        val form = EntryEditView(context).apply { setEntryInfo(entryWithKeyPair()) }
+        val page = EntryFieldsView(context).apply { setEntryInfo(entryWithKeyPair()) }
+        listOf(form, page).forEach { view ->
+            val shown = texts(view)
+            assertTrue(shown.none { it.contains("KEYPAIR_") })
+            assertTrue(shown.containsAll(listOf(context.getString(R.string.key_pair_age), KEY_PAIR["KEYPAIR_PUBLIC"],
+                "SHA256:cVv4wH41KywVLSO0VwcoO5Yj0S7txsSoLV02MDpu+ek")))
+        }
+        val private = KEY_PAIR["KEYPAIR_PRIVATE"]!!
+        assertTrue(texts(form).none { it.contains(private) })
+        val hidden = textViews(page).single { it.text.toString() == private }
+        assertTrue(hidden.transformationMethod is PasswordTransformationMethod)
+        assertFalse(hidden.isTextSelectable)
+
+        var asked: FieldProtection? = null
+        page.onChangeFieldProtectionClickListener = { asked = it }
+        hidden.performClick()
+        assertTrue(asked!!.needUserVerificationToReveal && asked.field.protectedValue.isProtected)
+        page.setFieldProtection(asked.apply { isRevealed = true })
+        assertNull(hidden.transformationMethod)
+    }
+
+    @Test
+    fun longPublicKeyIsCutButCopiedWhole() {
+        val long = "age1pq1" + "q".repeat(1952)
+        val page = EntryFieldsView(context).apply {
+            setEntryInfo(entryWithKeyPair().apply {
+                customFields.single { it.name == "KEYPAIR_PUBLIC" }.protectedValue = ProtectedString(false, long)
+            })
+        }
+        val view = textViews(page).single { it.text.toString() == long }
+        assertEquals(TextFieldView.PUBLIC_KEY_LINES, view.maxLines)
+        var copied: FieldProtection? = null
+        page.onCopyActionClickListener = { copied = it }
+        (view.parent as TextFieldView).getCopyButtonView()!!.performClick()
+        assertEquals(long, copied!!.field.protectedValue.toString())
+    }
+
+    @Test
+    fun keyPairStaysUnlessItIsDeleted() {
+        fun fields(entry: EntryInfo) = entry.customFields.map { it.name to it.protectedValue.toString() }
+        val before = EntryEditView(context).apply { id = 1; setEntryInfo(entryWithKeyPair()) }
+        val state = SparseArray<Parcelable>().also { before.saveHierarchyState(it) }
+        val form = EntryEditView(context).apply { id = 1; restoreHierarchyState(state) }
+        assertEquals(fields(entryWithKeyPair()), fields(form.getEntryInfo()!!))
+
+        assertEquals(View.VISIBLE, form.findViewById<View>(R.id.entry_edit_key_pair).visibility)
+        form.deleteKeyPair()
+        assertEquals(View.GONE, form.findViewById<View>(R.id.entry_edit_key_pair).visibility)
+        assertEquals(fields(entry()), fields(form.getEntryInfo()!!))
+    }
+
     @Test
     fun rotationKeepsHiddenFieldsAndHalfTypedCode() {
         val before = EntryEditView(context).apply {
@@ -130,6 +197,12 @@ class EntryViewsTest {
     }
 
     private companion object {
+        // Made for Vault's tests only
+        val KEY_PAIR = mapOf(
+            "KEYPAIR_TYPE" to "age",
+            "KEYPAIR_PUBLIC" to "age1yuslyumewnzzytdkv6eagvjtgx83lrtkl3yfl7mhc9adn5arny7qyh3a67",
+            "KEYPAIR_PRIVATE" to "AGE-SECRET-KEY-1HM2QATFNXXLPSXC4722KZR4DQZG6ECNKJZ9WM9RQ4DYRS4AAXC5QWJSRX2"
+        )
         val PASSKEY = mapOf(
             "KPEX_PASSKEY_USERNAME" to "me@example.org",
             "KPEX_PASSKEY_PRIVATE_KEY_PEM" to "-----BEGIN PRIVATE KEY-----AAAA",

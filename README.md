@@ -33,6 +33,7 @@ one dark theme. It isn't affiliated with KeePassDX ([credits](#credits)).
   password, a key file or both. Old `.kdb` files must be converted first, for example with KeePassXC.
 - Fills in logins in other apps and browsers, also from the suggestion strip of your keyboard.
 - Creates passkeys and signs in with them, on Android 14 or later. An entry shows its passkey as one row.
+- Shows the age key pairs that Vault stores, with their fingerprint, to copy either key.
 - Shows one-time codes and takes a secret or an `otpauth://` link.
 - Opens the database with your fingerprint, face or phone PIN, if you turn that on.
 - Asks before it saves over a file that something else changed, and can merge the two. Keeps the version before the

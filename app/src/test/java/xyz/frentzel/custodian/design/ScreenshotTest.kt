@@ -323,6 +323,32 @@ class ScreenshotTest {
         save("editor-end", screen)
     }
 
+    /** As Vault stores them, with a made-up post-quantum key of the real length */
+    private fun entryWithKeyPair(): Entry {
+        open()
+        return entry("Backup key", "me", database.rootGroup!!) {
+            password = CharArray(0)
+            val public = "age1pq1" + "qpzry9x8gf2tvdw0s3jn54khce6mua7l".repeat(61)
+            listOf("TYPE" to "age-pq", "PUBLIC" to public, "PRIVATE" to "AGE-SECRET-KEY-PQ-1EXAMPLE")
+                .forEach { (name, value) -> customFields.add(Field("KEYPAIR_$name", ProtectedString(false, value))) }
+        }
+    }
+
+    @Test
+    fun keyPair() {
+        val entry = entryWithKeyPair()
+        save("key-pair", start(EntryActivity::class.java) { putExtra(EntryActivity.KEY_ENTRY, entry.nodeId) })
+    }
+
+    @Test
+    fun keyPairEditor() {
+        val entry = entryWithKeyPair()
+        val editor = start(EntryEditActivity::class.java) { putExtra("entry", entry.nodeId) }
+        save("key-pair-editor", editor)
+        editor.findViewById<View>(R.id.entry_edit_key_pair_delete).performClick()
+        save("dialog-key-pair-delete", editor)
+    }
+
     @Test
     fun generator() = save("generator", start(KeyGeneratorActivity::class.java))
 

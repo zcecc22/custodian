@@ -14,16 +14,20 @@ import xyz.frentzel.custodian.database.element.Field
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.database.element.template.TemplateField
 import xyz.frentzel.custodian.database.helper.getLocalizedName
+import xyz.frentzel.custodian.database.helper.getLocalizedType
 import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.otherFields
 import xyz.frentzel.custodian.model.EntryInfo
 import xyz.frentzel.custodian.model.FieldProtection
+import xyz.frentzel.custodian.model.KeyPair
+import xyz.frentzel.custodian.model.KeyPairEntryFields
+import xyz.frentzel.custodian.model.KeyPairEntryFields.keyPair
 import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskeyField
 import xyz.frentzel.custodian.otp.OtpElement
 
 /**
- * An entry's fields, read-only: username, password, one-time code, passkey, websites, expiry and
- * notes, each only if it has a value. Fields that another app added are behind one closed row.
+ * An entry's fields, read-only: username, password, one-time code, passkey, key pair, websites, expiry
+ * and notes, each only if it has a value. Fields that another app added are behind one closed row.
  */
 class EntryFieldsView @JvmOverloads constructor(
     context: Context,
@@ -66,6 +70,7 @@ class EntryFieldsView @JvmOverloads constructor(
         )
         if (entryInfo.otpModel == null)
             onOtpUpdatedListener?.invoke(null)
+        entryInfo.keyPair()?.let { addKeyPair(it) }
         addSection(
             standardField(TemplateField.LABEL_URL, entryInfo.url.toCharArray()),
             *entryInfo.extraUrls().map { standardField(TemplateField.LABEL_URL, it.toCharArray()) }.toTypedArray(),
@@ -100,6 +105,24 @@ class EntryFieldsView @JvmOverloads constructor(
         })
     }
 
+    private fun addKeyPair(keyPair: KeyPair) = addSection(
+        TextFieldView(context).apply {
+            label = context.getString(R.string.key_pair)
+            setCopyButtonState(TextFieldView.ButtonState.GONE)
+            setProtection(isProtected = false, isRevealedByDefault = true, needUserVerificationToReveal = false)
+            value = keyPair.getLocalizedType(resources).toCharArray()
+        },
+        keyPair.fingerprint()?.let {
+            fieldView(Field(context.getString(R.string.key_pair_fingerprint), ProtectedString(false, it)))
+        },
+        if (keyPair.publicKey.isNotEmpty())
+            fieldView(Field(KeyPairEntryFields.FIELD_PUBLIC, ProtectedString(false, keyPair.publicKey)))
+                .apply { shorten(TextFieldView.PUBLIC_KEY_LINES) }
+        else null,
+        // Hidden whatever the file says: Vault doesn't mark it in a way that is read here
+        fieldView(Field(KeyPairEntryFields.FIELD_PRIVATE, ProtectedString(true, keyPair.privateKey)))
+    )
+
     private fun standardField(
         name: String,
         value: CharArray,
@@ -110,7 +133,7 @@ class EntryFieldsView @JvmOverloads constructor(
         return fieldView(Field(name, ProtectedString(isProtected, value)))
     }
 
-    private fun fieldView(field: Field): View {
+    private fun fieldView(field: Field): TextFieldView {
         val isPassword = field.name == TemplateField.LABEL_PASSWORD
         return (if (isPassword) PasswordTextFieldView(context) else TextFieldView(context)).apply {
             applyFontVisibility()

@@ -11,19 +11,22 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import xyz.frentzel.custodian.R
+import xyz.frentzel.custodian.database.helper.getLocalizedType
 import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.otherFields
 import xyz.frentzel.custodian.model.EditorFields.otpText
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
 import xyz.frentzel.custodian.model.EditorFields.setUrls
 import xyz.frentzel.custodian.model.EntryInfo
+import xyz.frentzel.custodian.model.KeyPairEntryFields.keyPair
+import xyz.frentzel.custodian.model.KeyPairEntryFields.removeKeyPair
 import xyz.frentzel.custodian.model.PasskeyEntryFields.containsPasskey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
 import xyz.frentzel.custodian.utils.readParcelableCompat
 
 /**
  * The entry form, always the same: title, username, password, one-time code, websites and notes.
- * A passkey is one row that can only be deleted, and an expiry can only be removed. Whatever else
+ * A passkey or key pair can only be deleted, and an expiry can only be removed. Whatever else
  * the entry holds stays in [entryInfo] as it was read, and is saved like that.
  */
 class EntryEditView @JvmOverloads constructor(
@@ -34,6 +37,7 @@ class EntryEditView @JvmOverloads constructor(
 
     var onGeneratePasswordClickListener: (() -> Unit)? = null
     var onDeletePasskeyClickListener: (() -> Unit)? = null
+    var onDeleteKeyPairClickListener: (() -> Unit)? = null
 
     private var entryInfo = EntryInfo()
 
@@ -64,6 +68,19 @@ class EntryEditView @JvmOverloads constructor(
         })
     }
 
+    private val keyTypeView = readOnlyField(R.string.key_pair)
+    private val fingerprintView = readOnlyField(R.string.key_pair_fingerprint).apply { applyFontVisibility() }
+    private val publicKeyView = readOnlyField(R.string.public_key).apply { applyFontVisibility() }
+    private val keyPairSection = SectionView(context).apply {
+        id = R.id.entry_edit_key_pair
+        addView(keyTypeView)
+        addView(fingerprintView)
+        addView(publicKeyView)
+        addView(textButton(R.id.entry_edit_key_pair_delete, R.string.key_pair_delete) {
+            onDeleteKeyPairClickListener?.invoke()
+        })
+    }
+
     private val expiryView = DateTimeFieldView(context).apply {
         label = context.getString(R.string.entry_expires)
         isExpirable = true
@@ -78,11 +95,7 @@ class EntryEditView @JvmOverloads constructor(
         })
     }
 
-    private val otherFieldsView = TextFieldView(context).apply {
-        label = context.getString(R.string.entry_other_fields_kept)
-        setCopyButtonState(TextFieldView.ButtonState.GONE)
-        setProtection(isProtected = false, isRevealedByDefault = true, needUserVerificationToReveal = false)
-    }
+    private val otherFieldsView = readOnlyField(R.string.entry_other_fields_kept)
     private val otherFieldsSection = SectionView(context).apply {
         id = R.id.entry_edit_other_fields
         addView(otherFieldsView)
@@ -93,10 +106,17 @@ class EntryEditView @JvmOverloads constructor(
         addView(section(titleView))
         addView(section(usernameView, passwordView, otpView))
         addView(passkeySection)
+        addView(keyPairSection)
         addView(section(urlView, extraUrlsView, addUrlButton, notesView))
         addView(expirySection)
         addView(otherFieldsSection)
         populateViews()
+    }
+
+    private fun readOnlyField(labelId: Int) = TextFieldView(context).apply {
+        label = context.getString(labelId)
+        setCopyButtonState(TextFieldView.ButtonState.GONE)
+        setProtection(isProtected = false, isRevealedByDefault = true, needUserVerificationToReveal = false)
     }
 
     private fun textField(
@@ -181,6 +201,12 @@ class EntryEditView @JvmOverloads constructor(
         populateViews()
     }
 
+    fun deleteKeyPair() {
+        populateEntryInfo()
+        entryInfo.removeKeyPair()
+        populateViews()
+    }
+
     private fun populateViews(otpText: String = entryInfo.otpText()) {
         titleView.value = entryInfo.title.toCharArray()
         usernameView.value = entryInfo.username.toCharArray()
@@ -193,6 +219,18 @@ class EntryEditView @JvmOverloads constructor(
 
         passkeySection.isVisible = entryInfo.containsPasskey()
         passkeyView.setPasskey(entryInfo.passkey)
+
+        val keyPair = entryInfo.keyPair()
+        keyPairSection.isVisible = keyPair != null
+        if (keyPair != null) {
+            keyTypeView.value = keyPair.getLocalizedType(resources).toCharArray()
+            val fingerprint = keyPair.fingerprint()
+            fingerprintView.isVisible = fingerprint != null
+            fingerprintView.value = (fingerprint ?: "").toCharArray()
+            publicKeyView.isVisible = keyPair.publicKey.isNotEmpty()
+            publicKeyView.value = keyPair.publicKey.toCharArray()
+            publicKeyView.shorten(TextFieldView.PUBLIC_KEY_LINES)
+        }
 
         expirySection.isVisible = entryInfo.expires
         if (entryInfo.expires) {

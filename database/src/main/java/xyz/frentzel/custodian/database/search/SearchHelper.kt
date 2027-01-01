@@ -28,6 +28,7 @@ import xyz.frentzel.custodian.model.AppOriginEntryField.isAppId
 import xyz.frentzel.custodian.model.AppOriginEntryField.isAppIdSignature
 import xyz.frentzel.custodian.model.AppOriginEntryField.isWebDomain
 import xyz.frentzel.custodian.model.DatabaseInfo
+import xyz.frentzel.custodian.model.KeyPairEntryFields.isKeyPairData
 import xyz.frentzel.custodian.model.PasskeyEntryFields.isCredentialId
 import xyz.frentzel.custodian.model.PasskeyEntryFields.isPasskey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.isRelyingParty
@@ -266,6 +267,7 @@ class SearchHelper {
                     && !field.isWebDomain()
                     && !field.isOTP()
                     && !field.isPasskey()
+                    && !field.isKeyPairData()
                     && checkSearchQuery(field.protectedValue.charArrayValue, searchParameters)
                 })
                     return true

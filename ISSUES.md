@@ -27,6 +27,8 @@ It has no browser, fingerprint, cloud app or real speed.
     may show an old copy for a while, or change the file themselves, which would make it ask too often.
 11. **Clipboard**: copy a password, switch to another app and wait 20 s. Pasting must give nothing.
 12. **Swipe the app away** right after a save: the database must be locked.
+13. **Key pairs**: an entry with one from Vault. Show and copy the private key, with the fingerprint prompt. Copy a
+    post-quantum public key and check that all 1959 characters arrive. Then "Save a copy for Vault" and import it there.
 
 ## For the user
 

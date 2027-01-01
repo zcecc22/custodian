@@ -11,6 +11,8 @@ import xyz.frentzel.custodian.model.EditorFields.extraUrls
 import xyz.frentzel.custodian.model.EditorFields.setOtpText
 import xyz.frentzel.custodian.model.EditorFields.setUrls
 import xyz.frentzel.custodian.model.EntryInfo
+import xyz.frentzel.custodian.model.KeyPairEntryFields.keyPair
+import xyz.frentzel.custodian.model.KeyPairEntryFields.removeKeyPair
 import xyz.frentzel.custodian.model.Passkey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.removePasskey
 import xyz.frentzel.custodian.model.PasskeyEntryFields.setPasskey
@@ -233,6 +235,36 @@ class DatabaseRoundTripTest {
         assertEquals("-----BEGIN PRIVATE KEY-----\nMIGHAgEA\nxyz\n-----END PRIVATE KEY-----\n", String(passkey.privateKeyPem))
         assertEquals(true, passkey.backupEligibility)
         assertEquals("cHJm", String(passkey.prfSecret!!))
+    }
+
+    /** vault-keypair-export.kdbx is written by Vault's exporter, with the keys of its own tests */
+    @Test
+    fun vaultKeyPairExport() {
+        val bytes = javaClass.getResourceAsStream("/vault-keypair-export.kdbx")!!.readBytes()
+        val database = open(bytes, "correct horse battery staple")
+        fun DatabaseInfo.pair(title: String) = getEntryInfoFrom(rootGroup!!.group("keys").entry(title)).keyPair()
+        listOf(database, open(database.save()), open(database.copyForVault())).forEach {
+            val classic = it.pair("classic")!!
+            assertEquals("age", classic.type)
+            assertEquals("SHA256:cVv4wH41KywVLSO0VwcoO5Yj0S7txsSoLV02MDpu+ek", classic.fingerprint())
+            assertEquals("AGE-SECRET-KEY-1HM2QATFNXXLPSXC4722KZR4DQZG6ECNKJZ9WM9RQ4DYRS4AAXC5QWJSRX2", String(classic.privateKey))
+            val pq = it.pair("pq")!!
+            assertEquals("age-pq", pq.type)
+            assertEquals(1959, pq.publicKey.length)
+            assertEquals("SHA256:NOkc7t+QL3P541GB9a8uL3SOKb9uWLdDrfBa5DrG8ms", pq.fingerprint())
+        }
+    }
+
+    @Test
+    fun deletedKeyPairIsGoneAfterSaving() {
+        val pair = listOf("KEYPAIR_TYPE" to "age", "KEYPAIR_PUBLIC" to "age1x", "KEYPAIR_PRIVATE" to "AGE-SECRET-KEY-1X")
+        val with = edit(entryWithEverything(KdfFactory.aesKdf)) {
+            pair.forEach { (name, value) -> customFields.add(Field(name, ProtectedString(true, value))) }
+        }
+        pair.forEach { (name, value) -> assertEquals(value, with.everything().field(name).protectedValue.toString()) }
+        val before = with.everything().fields()
+        val after = edit(with.save()) { removeKeyPair() }.everything().fields()
+        assertEquals(before - pair.map { it.first }.toSet(), after)
     }
 
     private fun entryWithEverything(kdf: KdfEngine): ByteArray {

@@ -90,7 +90,12 @@ class EntryEditFragment: DatabaseFragment() {
 
         entryView.apply {
             onGeneratePasswordClickListener = mEntryEditViewModel::requestPassword
-            onDeletePasskeyClickListener = ::askToDeletePasskey
+            onDeletePasskeyClickListener = {
+                askToDelete(R.string.passkey_delete, R.string.passkey_delete_warning, ::deletePasskey)
+            }
+            onDeleteKeyPairClickListener = {
+                askToDelete(R.string.key_pair_delete, R.string.key_pair_delete_warning, ::deleteKeyPair)
+            }
         }
 
         // Listen to focus changes to scroll to the focused field
@@ -155,10 +160,10 @@ class EntryEditFragment: DatabaseFragment() {
         attachmentsAdapter.binaryCache = database.binaryCache
     }
 
-    private fun askToDeletePasskey() {
+    private fun askToDelete(buttonId: Int, warningId: Int, delete: () -> Unit) {
         MaterialAlertDialogBuilder(requireContext())
-            .setMessage(R.string.passkey_delete_warning)
-            .setPositiveButton(R.string.passkey_delete) { _, _ -> entryView.deletePasskey() }
+            .setMessage(warningId)
+            .setPositiveButton(buttonId) { _, _ -> delete() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }

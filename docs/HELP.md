@@ -54,6 +54,13 @@ In an open database, choose "Save a copy for Vault" from the menu. The copy alwa
 import, and your own file keeps its settings. The copy is protected by the master password alone, also if your
 database needs a key file.
 
+## Key pairs
+
+Vault can store an age key pair in an entry. Custodian shows its type, fingerprint and public key, and the private key
+once you tap to show it. A long public key is cut short on the screen, but copying takes all of it. When you edit the
+entry you can delete the pair, but not change it: new ones are made in Vault. Files encrypted to a deleted key can't be
+decrypted without another copy of it.
+
 ## User verification
 
 Some websites ask for proof that it is you before a passkey is used. Custodian then asks for your fingerprint
@@ -82,6 +89,6 @@ convenient, but whoever opens the database has both.
 
 ## Fields from other apps
 
-Custodian's entries have a title, username, password, URLs, one-time code, passkey and notes. What another KeePass app
+Custodian's entries have a title, username, password, URLs, one-time code, passkey, key pair and notes. What another KeePass app
 added, such as more fields, attachments, an expiry date, tags or an own icon, stays in the file. You can look at the
 extra fields, and open, save or delete attachments, but not add any.

@@ -51,6 +51,8 @@ import xyz.frentzel.custodian.database.exception.SignatureDatabaseException
 import xyz.frentzel.custodian.database.exception.UnknownDatabaseLocationException
 import xyz.frentzel.custodian.database.exception.VersionDatabaseException
 import xyz.frentzel.custodian.database.exception.XMLMalformedDatabaseException
+import xyz.frentzel.custodian.model.KeyPair
+import xyz.frentzel.custodian.model.KeyPairEntryFields
 import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_CREDENTIAL_ID
 import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_FLAG_BE
 import xyz.frentzel.custodian.model.PasskeyEntryFields.FIELD_FLAG_BS
@@ -99,6 +101,14 @@ fun CompressionAlgorithm.getLocalizedName(resources: Resources): String {
     }
 }
 
+fun KeyPair.getLocalizedType(resources: Resources): String {
+    return when (type) {
+        KeyPairEntryFields.TYPE_AGE_PQ -> resources.getString(R.string.key_pair_age_pq)
+        KeyPairEntryFields.TYPE_AGE -> resources.getString(R.string.key_pair_age)
+        else -> type
+    }
+}
+
 fun TemplateField.getLocalizedName(context: Context?, name: String): String {
     if (context == null
         || TemplateEngine.containsTemplateDecorator(name)
@@ -142,6 +152,9 @@ fun TemplateField.getLocalizedName(context: Context?, name: String): String {
         LABEL_IBAN.equals(name, true) -> context.getString(R.string.international_bank_account_number)
         LABEL_SECURE_NOTE.equals(name, true) -> context.getString(R.string.secure_note)
         LABEL_MEMBERSHIP.equals(name, true) -> context.getString(R.string.membership)
+
+        name == KeyPairEntryFields.FIELD_PUBLIC -> context.getString(R.string.public_key)
+        name == KeyPairEntryFields.FIELD_PRIVATE -> context.getString(R.string.private_key)
 
         PASSKEY_FIELD.equals(name, true) -> context.getString(R.string.passkey)
         FIELD_USERNAME.equals(name, true) -> context.getString(R.string.passkey_username)

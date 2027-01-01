@@ -4,7 +4,7 @@
 **Custodian Password Manager** (`xyz.frentzel.custodian`): a minimal, Selenized-dark password manager for KeePass
 databases on Android, forked from [KeePassDX](https://github.com/Kunzisoft/KeePassDX) 4.6.3 (`e0500775e`). GPLv3.
 The full name is for titles, About, the README and releases; the launcher and running text say "Custodian".
-It is the phone-side sister of the user's Vault (`../server/app-vault`): they exchange `.kdbx` files, nothing else.
+It is the phone-side sister of the user's Vault (`../../server/app-vault`): they exchange `.kdbx` files, nothing else.
 Vault imports only KDBX 4 with AES, AES-KDF and a password alone.
 
 The branch is `main`. Remotes: `github` (`git@github.com:zcecc22/custodian.git`, runs CI and releases) and `origin`
@@ -54,8 +54,10 @@ Those marked * are enforced by `tools/check-invariants.sh`.
 - One database: `PreferencesUtil.getDatabaseUri()`. `FileDatabaseHistoryAction.setDatabase()` changes it, only after an
   unlock or a creation, and drops what was kept about the old one. An unreachable file never loses its place.
   `OneDatabaseTest` covers it.
-- One entry form (`EntryEditView`): title, username, password, one-time code, passkey row, URLs, notes. A passkey is read-only
-  and can only be deleted. `KPEX_*` names and values are never shown (`EntryViewsTest`). Everything the form doesn't show
+- One entry form (`EntryEditView`): title, username, password, one-time code, passkey row, key pair, URLs, notes. A passkey or
+  key pair is read-only and can only be deleted; pairs are made in Vault (the user's decision, 2027-01-01). A private key is
+  hidden until the user asks, also if the file doesn't protect it, and search skips the pair. `KPEX_*` names and values and
+  `KEYPAIR_*` names are never shown (`EntryViewsTest`). Everything the form doesn't show
   stays in the `EntryInfo` as read, and is saved like that (`EditorFields.kt`).
 - Libraries: the platform first, then AndroidX, Material and Bouncy Castle. Stable versions only*. Google and
   Maven Central only, no JitPack*. No native code*. Ask before adding one.
@@ -80,6 +82,7 @@ Those marked * are enforced by `tools/check-invariants.sh`.
 ### Never rename: written inside `.kdbx` files
 Other KeePass apps read these, and so do existing files.
 - Passkeys: `KPEX_PASSKEY_*` (`model/PasskeyEntryFields.kt`).
+- Key pairs: `KEYPAIR_TYPE`, `KEYPAIR_PUBLIC`, `KEYPAIR_PRIVATE` (`model/KeyPairEntryFields.kt`). Vault's `keypair.js` is the spec.
 - One-time passwords: `otp` and the older field names in `otp/OtpEntryFields.kt`.
 - Templates: `_etm_*` (`database/element/template/TemplateEngineCompatible.kt`).
 - Further URLs: `URL_1`, `URL_2`…, written without a gap. `KP2A_URL*` is read too (`EditorFields.kt`, the same rules as
@@ -111,7 +114,7 @@ repeated in the monochrome icon and `docs/logo.svg`.
 
 The system draws the fingerprint and PIN sheet (`AuthenticationPrompt`) in the colours of the phone. An app can't change them.
 
-Technical terms are capitalised in the interface, mid-sentence too, as in Caret (the user's rule): Database, Database File, Password, Username, Passkey, Keyfile, Master Key, Private and Public Key, One-time Code, Secret, Credential, Signature,
+Technical terms are capitalised in the interface, mid-sentence too, as in Caret (the user's rule): Database, Database File, Password, Username, Passkey, Key Pair, Keyfile, Master Key, Private and Public Key, One-time Code, Secret, Credential, Signature,
 Authentication, Autofill, Device Unlock, User Verification, Clipboard, Recycle Bin, Blocklist, Web Domain, Encryption Algorithm, Key Derivation
 Function, Transformation Rounds, Memory Usage, Parallelism, Sign In ("signs in" and "signing in" stay lowercase). Button labels
 capitalise every main word ("Choose Another File"); titles, menu items and switches don't. Everyday words stay lowercase: entry,

@@ -6,6 +6,8 @@ import xyz.frentzel.custodian.database.element.Tags
 import xyz.frentzel.custodian.database.element.security.ProtectedString
 import xyz.frentzel.custodian.model.AppOriginEntryField.WEB_DOMAIN_FIELD_NAME
 import xyz.frentzel.custodian.model.EntryInfo.Companion.suffixFieldNamePosition
+import xyz.frentzel.custodian.model.KeyPairEntryFields.isKeyPairData
+import xyz.frentzel.custodian.model.KeyPairEntryFields.keyPair
 import xyz.frentzel.custodian.model.PasskeyEntryFields.isPasskey
 import xyz.frentzel.custodian.otp.OtpElement
 import xyz.frentzel.custodian.otp.OtpEntryFields
@@ -17,8 +19,8 @@ import xyz.frentzel.custodian.otp.OtpType
 
 /**
  * What the entry editor shows of an entry's custom fields: one text for the one-time code, one row
- * for the passkey, a row per further URL, and the rest read-only. The custom fields themselves stay in
- * the entry as they were read. Only [setOtpText], [setUrls] and removing the passkey change them.
+ * for the passkey, the key pair, a row per further URL, and the rest read-only. The custom fields themselves stay in
+ * the entry as they were read. Only [setOtpText], [setUrls] and removing the passkey or key pair change them.
  */
 object EditorFields {
 
@@ -73,10 +75,15 @@ object EditorFields {
     fun EntryInfo.containsOtp(): Boolean = customFields.any { it.isOtpData() }
 
     /**
-     * Custom fields that are neither the one-time code, the passkey nor a URL
+     * Custom fields that are neither the one-time code, the passkey, the key pair nor a URL.
+     * A key pair that can't be read stays among them, so that it doesn't disappear.
      */
-    fun EntryInfo.otherFields(): List<Field> =
-        customFields.filterNot { it.isOTP() || it.isPasskey() || it.extraUrlPosition() != null }
+    fun EntryInfo.otherFields(): List<Field> {
+        val hasKeyPair = keyPair() != null
+        return customFields.filterNot {
+            it.isOTP() || it.isPasskey() || it.extraUrlPosition() != null || (hasKeyPair && it.isKeyPairData())
+        }
+    }
 
     /**
      * The one-time code's secret as an editable text: the stored otpauth:// link,

@@ -12,6 +12,8 @@
     <item name="entry_edit_notes" type="id" />
     <item name="entry_edit_passkey" type="id" />
     <item name="entry_edit_passkey_delete" type="id" />
+    <item name="entry_edit_key_pair" type="id" />
+    <item name="entry_edit_key_pair_delete" type="id" />
     <item name="entry_edit_expiry" type="id" />
     <item name="entry_edit_expiry_remove" type="id" />
     <item name="entry_edit_other_fields" type="id" />

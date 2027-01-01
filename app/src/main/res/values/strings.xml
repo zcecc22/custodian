@@ -347,6 +347,12 @@ It is a modified version of KeePassDX, © Jeremy Jamet / Kunzisoft, which is bas
     <string name="passkey_incomplete">Incomplete: it can\'t be used to Sign In</string>
     <string name="passkey_delete">Delete Passkey</string>
     <string name="passkey_delete_warning">You won\'t be able to Sign In with this Passkey any more. It is deleted when you save the entry.</string>
+    <string name="key_pair">Key Pair</string>
+    <string name="key_pair_age_pq">age, post-quantum (ML-KEM-768 + X25519)</string>
+    <string name="key_pair_age">age, classic (X25519)</string>
+    <string name="key_pair_fingerprint">Fingerprint</string>
+    <string name="key_pair_delete">Delete Key Pair</string>
+    <string name="key_pair_delete_warning">Files encrypted to this Public Key can\'t be decrypted without another copy of the Private Key. The Key Pair is deleted when you save the entry.</string>
     <string name="credential_provider_service_name">Custodian</string>
     <string name="credential_provider_database_username">Custodian Database</string>
     <string name="credential_provider_locked_database_description">Select to unlock</string>
